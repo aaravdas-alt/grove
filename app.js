@@ -795,7 +795,7 @@ function updateReadProgress() {
 }
 
 function updateLibraryNav() {
-  if (currentView !== 'library') return;
+  if (currentView !== 'library' || navHeld) return;
 
   const paths = get('paths');
   // Paths is current while its section crosses a line a third of the way down the window,
@@ -859,6 +859,16 @@ function dragToScroll(rail) {
 // Page changes cross-fade. Stepping forward or back through lessons, Tree steps
 // or questions slides the page in that direction instead.
 let lastHash = location.hash;
+let lastExploreKey = '';
+// While the page scrolls itself to a section, the nav keeps the section it was sent to.
+let navHeld = false;
+
+function holdNavDuringScroll() {
+  navHeld = true;
+  const release = () => { navHeld = false; window.removeEventListener('scrollend', release); };
+  window.addEventListener('scrollend', release);
+  setTimeout(release, 1200);
+}
 
 function stepPosition(hash) {
   const bare = hash.split('?')[0];
@@ -874,11 +884,21 @@ function stepPosition(hash) {
   return null;
 }
 
+// Hashes that are different spots on one page: moving between them scrolls, it doesn't change page.
+function pageOf(hash) {
+  const bare = hash.slice(1).split('?')[0];
+  if (['', 'home'].includes(bare)) return 'home';
+  if (['library', 'paths', 'archive'].includes(bare)) return 'library';
+  if (['questions', 'questions/puzzles'].includes(bare)) return 'questions';
+  return null;
+}
+
 function navigate() {
   const from = stepPosition(lastHash);
   const to = stepPosition(location.hash);
+  const samePage = pageOf(lastHash) && pageOf(lastHash) === pageOf(location.hash);
   lastHash = location.hash;
-  if (!document.startViewTransition || !currentView || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (samePage || !document.startViewTransition || !currentView || matchMedia('(prefers-reduced-motion: reduce)').matches) {
     route();
     return;
   }
@@ -916,7 +936,10 @@ function route() {
   const home = !hash || hash === 'home';
   const known = home || ['library', 'archive', 'paths', 'saved', 'notebook'].includes(hash) || reading || archivePassage
     || showQuestionsView || showTree || hash.startsWith('path/');
-  const next = !known ? 'not-found' : home ? 'home' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
+  const nextView = !known ? 'not-found' : home ? 'home' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
+  const next = nextView;
+  // Staying on the same page (Library to Paths, say) scrolls smoothly and keeps what's already drawn.
+  const inPage = currentView === next && ['library', 'questions', 'home'].includes(next);
   if (reading && currentView !== 'reader') returnView = ['saved', 'home'].includes(currentView) ? currentView : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
   for (const view of [get('home'), library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found')]) view.hidden = view.id !== next;
@@ -967,17 +990,21 @@ function route() {
     if (showPaths) pageTitle = 'Reading paths';
     returnToExplore = archive.exploreLink(query, showTexts, byAuthor, filters);
     if (hash === 'archive') history.replaceState(history.state, '', returnToExplore);
-    renderExplore(showPaths ? '' : query, byAuthor, filters);
+    const exploreKey = JSON.stringify([showPaths ? '' : query, byAuthor, filters]);
+    if (!inPage || exploreKey !== lastExploreKey) renderExplore(showPaths ? '' : query, byAuthor, filters);
+    lastExploreKey = exploreKey;
     heading = get(showPaths ? 'paths-title' : query || byAuthor || searchGuidance.hasFilters(filters) ? 'explore-title' : showTexts ? 'archive-results-title' : 'explore-title');
   }
   heading.tabIndex = -1;
   document.title = (pageTitle ? pageTitle + ' – ' : '') + 'Grove';
   if (showPuzzleIndex || (next === 'library' && (query || byAuthor || showTexts || showPaths || searchGuidance.hasFilters(filters)))) {
     heading.focus({ preventScroll: true });
-    heading.scrollIntoView({ block: 'start' });
+    if (inPage) holdNavDuringScroll();
+    heading.scrollIntoView({ block: 'start', behavior: inPage ? 'smooth' : 'auto' });
   } else if (currentView || step) {
     heading.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    if (inPage) holdNavDuringScroll();
+    window.scrollTo({ top: 0, behavior: inPage ? 'smooth' : 'auto' });
   }
   currentView = next;
   updateLibraryNav();

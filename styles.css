@@ -793,6 +793,10 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 /* The nav stays put while the page under it changes. */
 .site-header { view-transition-name: site-nav; }
 ::view-transition-group(root) { animation-duration: .6s; }
+/* The nav is live through a page change: no cross-fade, so only its pill moves. */
+::view-transition-old(site-nav), ::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(site-nav), ::view-transition-new(tab-bar) { animation: none; }
+::view-transition-group(site-nav), ::view-transition-group(tab-bar) { animation: none; }
 ::view-transition-old(root) { animation: vt-out .35s var(--out) both; }
 ::view-transition-new(root) { animation: vt-in .6s var(--out) both; }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-10px); filter: blur(6px); } }
