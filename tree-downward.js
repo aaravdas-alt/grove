@@ -222,15 +222,23 @@ const ideaMap = (() => {
     for (const group of ideaGroups) {
       const { branch, ideas } = geometry.get(group.id);
       const stroke = color(group);
-      svg.append(svgElement('path', { d: curve(CX, CY, branch.x, branch.y), class: 'tree-trunk', style: 'stroke:' + stroke, pathLength: 1 }));
+      // In the still drawing each branch is a group, so hovering one can bring it forward.
+      let parent = svg;
+      if (full) {
+        const [sx, sy] = corners[group.id];
+        parent = svgElement('g', { class: 'tree-drawing-branch' });
+        parent.append(svgElement('rect', { x: sx < 0 ? 0 : CX, y: sy < 0 ? 0 : CY, width: CX, height: CY, class: 'tree-hit' }));
+        svg.append(parent);
+      }
+      parent.append(svgElement('path', { d: curve(CX, CY, branch.x, branch.y), class: 'tree-trunk', style: 'stroke:' + stroke, pathLength: 1 }));
       ideas.forEach((idea, index) => {
-        svg.append(svgElement('path', {
+        parent.append(svgElement('path', {
           d: curve(branch.x, branch.y, idea.end, idea.y), class: 'tree-twig', pathLength: 1,
           'data-branch': group.id, style: 'stroke:' + stroke + ';--delay:' + (index * 50) + 'ms'
         }));
-        if (full) svg.append(svgElement('circle', { cx: idea.end, cy: idea.y, r: 7, style: 'fill:' + stroke }));
+        if (full) parent.append(svgElement('circle', { cx: idea.end, cy: idea.y, r: 7, style: 'fill:' + stroke }));
       });
-      if (full) svg.append(svgElement('circle', { cx: branch.x, cy: branch.y, r: 11, style: 'fill:' + stroke }));
+      if (full) parent.append(svgElement('circle', { cx: branch.x, cy: branch.y, r: 11, style: 'fill:' + stroke }));
     }
     svg.append(svgElement('circle', { cx: CX, cy: CY, r: full ? 16 : 0, class: 'tree-root-dot' }));
     return svg;

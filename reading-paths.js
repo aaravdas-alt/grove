@@ -609,9 +609,15 @@ function renderPaths() {
     image.height = 400;
     image.loading = 'lazy';
     image.decoding = 'async';
+    // On hover, the first lessons rise into the bottom of the arch.
+    const peek = pathElement('ol', '', 'path-peek');
+    peek.setAttribute('aria-hidden', 'true');
+    for (const step of path.steps.slice(0, 3)) peek.append(pathElement('li', step.title));
+    const art = pathElement('div', '', 'path-art');
+    art.append(image, peek);
     const copy = pathElement('div', '', 'path-card-copy');
     copy.append(title, pathElement('p', path.description, 'path-description'), footer);
-    link.append(image, copy);
+    link.append(art, copy);
     card.append(link);
     return card;
   });

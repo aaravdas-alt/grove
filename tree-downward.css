@@ -35,8 +35,8 @@
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
 .tree-branch:active { transform: translate(-50%, -50%) scale(.97); }
-.tree-branch[aria-expanded="true"] { background: var(--c); border-color: var(--c); color: #FBFBF8; }
-.tree-branch[aria-expanded="true"] .tree-dot { background: #FBFBF8; }
+.tree-branch[aria-expanded="true"] { background: var(--c); border-color: var(--c); color: var(--on-branch); }
+.tree-branch[aria-expanded="true"] .tree-dot { background: var(--on-branch); }
 .tree-branch-label { display: grid; }
 .tree-branch-name { font: 500 clamp(18px, 2.1cqw, 24px)/1.05 var(--serif); white-space: nowrap; }
 .tree-branch-count { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; }
@@ -61,8 +61,8 @@
   opacity: 1; pointer-events: auto;
   transition: opacity var(--dur) var(--ease-out) var(--delay), transform var(--dur) var(--ease-out) var(--delay), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.tree-idea[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #FBFBF8; }
-.tree-idea[aria-pressed="true"] .tree-dot { background: #FBFBF8; }
+.tree-idea[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--on-branch); }
+.tree-idea[aria-pressed="true"] .tree-dot { background: var(--on-branch); }
 .tree-idea[data-linked="true"] { border-color: var(--c); }
 @media (hover: hover) and (pointer: fine) {
   .tree-branch:not([aria-expanded="true"]):hover, .tree-idea:not([aria-pressed="true"]):hover { border-color: var(--c); }
@@ -80,7 +80,7 @@
 }
 .tree-accordion-head .tree-branch-name { font-size: 28px; }
 .tree-accordion-head .tree-toggle { margin-left: auto; width: 32px; height: 32px; }
-.tree-accordion-head[aria-expanded="true"] .tree-toggle { background: var(--c); border-color: var(--c); color: #FBFBF8; opacity: 1; }
+.tree-accordion-head[aria-expanded="true"] .tree-toggle { background: var(--c); border-color: var(--c); color: var(--on-branch); opacity: 1; }
 .tree-accordion-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-slow) var(--ease-out); }
 .tree-accordion-branch[data-open="true"] .tree-accordion-body { grid-template-rows: 1fr; }
 .tree-accordion-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; overflow: hidden; padding-left: 24px; }
@@ -90,7 +90,7 @@
 
 /* Detail sheet: solid paper over a scrim */
 .tree-scrim {
-  position: fixed; inset: 0; z-index: 60; background: rgba(14, 15, 18, .32);
+  position: fixed; inset: 0; z-index: 60; background: var(--scrim);
   opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease-out);
 }
 .tree-scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
@@ -103,7 +103,7 @@
 }
 .tree-sheet[data-open="true"] { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease-out); }
 .sheet-close { position: absolute; top: 16px; right: 16px; }
-.tree-sheet h2 { margin-right: 44px; font: 400 clamp(40px, 5vw, 56px)/.95 var(--serif); letter-spacing: -.03em; }
+.tree-sheet h2 { overflow-wrap: break-word; margin-right: 44px; font: 400 clamp(40px, 5vw, 56px)/.95 var(--serif); letter-spacing: -.03em; }
 .tree-sheet h2:focus { outline: none; }
 .sheet-meta { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--mute); font-size: 14px; }
 .sheet-names { margin-top: 6px; color: var(--mute); font-size: 14px; }
@@ -133,9 +133,12 @@
   .tree-accordion-body { transition: none; }
 }
 
-@media (max-width: 760px) {
+/* Below this width the map's idea labels crowd their branches, so the accordion takes over. */
+@media (max-width: 1020px) {
   .tree-stage { display: none; }
   .tree-accordion { display: block; }
+}
+@media (max-width: 760px) {
   .tree-header h1 { font-size: clamp(64px, 18vw, 96px); }
   .tree-sheet {
     top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 86vh;

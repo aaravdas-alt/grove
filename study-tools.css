@@ -7,7 +7,7 @@
   background: var(--paper); color: var(--ink);
 }
 .reading-dialog[open], .account-dialog[open] { animation: pop-in var(--dur) var(--ease-out); }
-.reading-dialog::backdrop, .account-dialog::backdrop { background: rgba(14, 15, 18, .4); animation: fade-in var(--dur) var(--ease-out); }
+.reading-dialog::backdrop, .account-dialog::backdrop { background: var(--scrim); animation: fade-in var(--dur) var(--ease-out); }
 .reading-dialog h2, .account-dialog h2 { font-size: 36px; margin-bottom: 8px; }
 .reading-dialog > p + p { margin-top: 12px; }
 .reading-dialog > .secondary-button { margin-top: 20px; }

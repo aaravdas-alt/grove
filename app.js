@@ -144,37 +144,65 @@ function renderLanding() {
   if (landingDrawn) return;
   landingDrawn = true;
   const reading = readings.find((item) => item.id === featuredReading) || readings[0];
-  const passage = reading.passages.find((item) => /unexamined/.test(item.text)) || reading.passages[0];
   get('landing-action').href = '#read/' + reading.id;
+  // The landing's one load moment: the hero settles in once, on first visit.
+  const hero = get('explore-intro');
+  hero.classList.add('is-entering');
+  setTimeout(() => hero.classList.remove('is-entering'), 900);
 
   const lede = get('landing-lede');
   const summary = (books) => 'Each reading is a short passage from a great text with a note in plain English beside it. '
     + 'Grove has ' + readings.length + ' core readings and ' + readingPaths.length + ' reading paths'
     + (books ? ', and you can search ' + books + ' full texts.' : '.');
   lede.textContent = summary();
-  archive.bookCount().then((books) => { lede.textContent = summary(books); }).catch(() => {});
 
+  // A real passage with its real note. The reader can switch between the reading's passages.
+  get('landing-reading-text').textContent = reading.passages.length + ' passages from ' + reading.author + '’s '
+    + reading.work + ', each with the note Grove shows beside it. Choose one to read its note.';
   const figure = get('landing-passage');
-  const quote = document.createElement('blockquote');
-  quote.cite = reading.source;
-  quote.textContent = passage.text;
-  const caption = document.createElement('figcaption');
-  const citation = document.createElement('span');
-  citation.className = 'citation';
-  citation.textContent = reading.section;
-  caption.append(byline(reading.author, reading.work), ' ', citation);
-  const note = document.createElement('div');
-  note.className = 'landing-note';
-  const label = document.createElement('p');
-  label.className = 'note-label';
-  label.textContent = 'The note beside it';
-  const plain = document.createElement('p');
-  plain.textContent = passage.plain;
-  note.append(label, plain);
-  const text = document.createElement('div');
-  text.className = 'landing-quote';
-  text.append(quote, caption);
-  figure.replaceChildren(text, note);
+  const switcher = get('landing-switch');
+  const buttons = reading.passages.map((passage, index) => {
+    const button = pathElement('button', passage.title);
+    button.type = 'button';
+    button.addEventListener('click', () => show(index));
+    return button;
+  });
+  switcher.append(...buttons);
+  function show(index) {
+    const passage = reading.passages[index];
+    buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+    slidePill(switcher.querySelector('.segmented-thumb'), buttons[index]);
+    const quote = pathElement('blockquote', passage.text);
+    quote.cite = reading.source;
+    const caption = pathElement('figcaption');
+    caption.append(byline(reading.author, reading.work), ' ', pathElement('span', reading.section, 'citation'));
+    const text = pathElement('div', '', 'landing-quote');
+    text.append(quote, caption);
+    const note = pathElement('div', '', 'landing-note');
+    note.append(pathElement('p', 'The note beside it', 'note-label'), pathElement('p', passage.plain),
+      pathElement('p', passage.term, 'landing-term'));
+    figure.replaceChildren(text, note);
+  }
+  const famous = reading.passages.findIndex((item) => /unexamined/.test(item.text));
+  requestAnimationFrame(() => show(famous >= 0 ? famous : 0));
+
+  // Counts, all taken from the data files.
+  const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
+  const stats = get('landing-stats');
+  const stat = (value, label) => {
+    const item = pathElement('div');
+    item.append(pathElement('dd', String(value)), pathElement('dt', label));
+    return item;
+  };
+  const books = stat('', 'full texts in the collection');
+  const passages = stat('', 'passages you can search');
+  stats.replaceChildren(stat(readings.length, 'core readings with notes'), stat(readingPaths.length, 'reading paths'),
+    stat(ideas, 'ideas on The Tree'), books, passages);
+  archive.counts().then(({ books: bookTotal, passages: passageTotal }) => {
+    lede.textContent = summary(bookTotal);
+    books.querySelector('dd').textContent = bookTotal.toLocaleString();
+    passages.querySelector('dd').textContent = passageTotal.toLocaleString();
+  }).catch(() => { books.remove(); passages.remove(); });
 
   const lessons = [...new Set(readingPaths.map((path) => path.steps.length))];
   get('paths-intro').textContent = readingPaths.length + ' guided paths, from ' + readingPaths[0].title + ' to '
@@ -182,7 +210,6 @@ function renderLanding() {
       ? 'Each has ' + lessons[0] + ' short lessons, and Grove remembers where you stopped.'
       : 'Grove remembers where you stopped in each one.');
 
-  const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
   get('landing-tree-text').textContent = 'A map of ' + ideas + ' ideas on ' + ideaGroups.length
     + ' branches, all growing from one question: how should we understand and live in the world? Each idea leads to a reading.';
   get('landing-tree').querySelector('.landing-tree-drawing').replaceChildren(ideaMap.drawing());
@@ -339,6 +366,7 @@ function makeCard(reading) {
   const card = get('card-template').content.firstElementChild.cloneNode(true);
   card.querySelector('.card-topic').textContent = reading.topic;
   card.querySelector('.card-time').textContent = reading.minutes + ' min';
+  card.querySelector('.reading-row-art').dataset.art = reading.art;
   const title = card.querySelector('.card-link');
   title.href = '#read/' + reading.id;
   title.textContent = reading.title;
@@ -566,17 +594,85 @@ function setActiveNav(navPage) {
     if (name === navPage) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
   }
+  placePills();
+}
+
+// A pill that slides under the chosen item: the nav's current section and the landing switcher.
+function slidePill(pill, target) {
+  const visible = target && target.offsetWidth > 0;
+  pill.style.opacity = visible ? '1' : '0';
+  if (!visible) return;
+  pill.style.width = target.offsetWidth + 'px';
+  pill.style.height = target.offsetHeight + 'px';
+  pill.style.transform = 'translate(' + target.offsetLeft + 'px, ' + target.offsetTop + 'px)';
+}
+
+function placePills() {
+  slidePill(document.querySelector('.nav-indicator'), document.querySelector('.nav-link[aria-current="page"]'));
+  const switcher = get('landing-switch');
+  slidePill(switcher.querySelector('.segmented-thumb'), switcher.querySelector('[aria-pressed="true"]'));
 }
 
 function updateLibraryNav() {
   if (currentView !== 'library') return;
 
   const paths = get('paths');
-  // Use the section boundary so direct fragment links and heading jumps both count.
-  const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  // Paths is current while its section crosses a line a third of the way down the window,
+  // so a heading jump, a fragment link and plain scrolling all agree.
+  const line = innerHeight / 3;
   const { top, bottom } = paths.getBoundingClientRect();
-  const atPaths = !paths.hidden && top <= offset + 1 && bottom > offset;
-  setActiveNav(atPaths ? 'paths' : 'library');
+  const next = !paths.hidden && top <= line && bottom > line ? 'paths' : 'library';
+  if (!get('nav-' + next).hasAttribute('aria-current')) setActiveNav(next);
+}
+
+// A click on the dimmed backdrop closes a dialog, as Escape does. A press that starts
+// inside the dialog (selecting text, say) and ends outside it does not.
+function closeDialogsFromBackdrop() {
+  let pressedOutside = false;
+  const outside = (dialog, event) => {
+    const box = dialog.getBoundingClientRect();
+    return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  };
+  document.addEventListener('pointerdown', (event) => {
+    pressedOutside = event.target instanceof HTMLDialogElement && outside(event.target, event);
+  });
+  document.addEventListener('click', (event) => {
+    const dialog = event.target;
+    if (!(dialog instanceof HTMLDialogElement) || !dialog.open || !pressedOutside || !outside(dialog, event)) return;
+    // Dialogs that must stay open (an account recovery code) cancel this event.
+    if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+  });
+}
+
+// Mouse users can drag the paths rail sideways; touch and trackpads scroll it natively.
+function dragToScroll(rail) {
+  let moved = false;
+  rail.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    const startX = event.clientX;
+    const startScroll = rail.scrollLeft;
+    moved = false;
+    const move = (next) => {
+      const distance = next.clientX - startX;
+      if (!moved && Math.abs(distance) < 6) return;
+      moved = true;
+      rail.classList.add('is-dragging');
+      rail.scrollLeft = startScroll - distance;
+    };
+    const stop = () => {
+      rail.classList.remove('is-dragging');
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+  });
+  // A drag should not also open the path under the pointer.
+  rail.addEventListener('click', (event) => {
+    if (moved) event.preventDefault();
+    moved = false;
+  }, true);
+  rail.addEventListener('dragstart', (event) => event.preventDefault());
 }
 
 function route() {
@@ -747,7 +843,17 @@ accounts.ready.then(() => {
     });
   }
   window.addEventListener('scroll', updateLibraryNav, { passive: true });
-  window.addEventListener('resize', updateLibraryNav);
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      placePills();
+      updateLibraryNav();
+    });
+  });
+  document.fonts?.ready.then(placePills);
+  closeDialogsFromBackdrop();
+  dragToScroll(get('paths-list'));
   window.addEventListener('hashchange', route);
   route();
   accounts.init();
