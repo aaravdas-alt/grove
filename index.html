@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f7f2">
+  <meta name="description" content="Pages makes philosophy accessible and easy to learn through short passages, plain-language notes, and guided reading paths.">
+  <title>Pages</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=path-art-1">
+  <link rel="stylesheet" href="study-tools.css?v=path-reflections-1">
+  <link rel="stylesheet" href="idea-tree-expanded.css">
+  <link rel="stylesheet" href="tree-history.css">
+  <link rel="stylesheet" href="tree-downward.css">
+  <script defer src="readings.js?v=determinism-1"></script>
+  <script defer src="passage-assistant.js?v=59d376bcbde6"></script>
+  <script defer src="archive.js?v=passage-summaries-1"></script>
+  <script defer src="path-contexts.js?v=51c37e2bce07"></script>
+  <script defer src="path-lessons.js?v=8e88658bcfda"></script>
+  <script defer src="path-reflections.js?v=1"></script>
+  <script defer src="reading-paths.js?v=path-art-1"></script>
+  <script defer src="questions.js?v=accounts-1"></script>
+  <script defer src="glossary.js?v=fad037142e91"></script>
+  <script defer src="study-guides.js?v=9306de47b82a"></script>
+  <script defer src="study-tools.js?v=accounts-1"></script>
+  <script defer src="search-guidance.js?v=determinism-1"></script>
+  <script defer src="accounts.js?v=path-reflections-2"></script>
+  <script defer src="tree-topics.js?v=tree-1"></script>
+  <script defer src="tree-lessons.js?v=1"></script>
+  <script defer src="tree-history.js"></script>
+  <script defer src="tree-downward.js"></script>
+  <script defer src="idea-tree-atlas.js"></script>
+  <script defer src="app.js?v=section-nav-2"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#library">
+        <span class="brand-icon" data-icon="book"></span>
+        <span>Pages</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a id="nav-library" href="#library">Explore</a>
+        <a id="nav-paths" href="#paths">Paths</a>
+        <a id="nav-tree" href="#tree">The Tree</a>
+        <a id="nav-questions" href="#questions">Questions</a>
+        <a id="nav-saved" href="#saved"><span data-icon="bookmark"></span> Saved</a>
+        <a id="nav-notebook" href="#notebook">Notebook</a>
+      </nav>
+      <button type="button" id="account-button" class="secondary-button">Sign in</button>
+      <button type="button" id="reading-settings-button" class="secondary-button" aria-label="Reading settings"><span class="settings-prefix">Reading </span>settings</button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div id="library" class="wrap view">
+      <section id="explore-intro" class="hero" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <h1 id="hero-title">Making philosophy <em>accessible and easy to learn.</em></h1>
+          <p>Start with a short passage or follow a guided reading path, with plain-language notes along the way.</p>
+          <a class="primary hero-button" href="#paths">Browse reading paths <span data-icon="arrow-right"></span></a>
+        </div>
+        <a class="featured-reading" href="#read/examined-life" aria-labelledby="featured-title featured-time" aria-describedby="featured-source">
+          <img src="philosopher.jpg" alt="" class="hero-image" width="1536" height="1024" fetchpriority="high">
+          <div class="featured-caption">
+            <div>
+              <span id="featured-title" class="featured-title">The Examined Life</span>
+              <span id="featured-source" class="featured-source">Plato, <cite>Apology</cite></span>
+            </div>
+            <span class="featured-action"><span id="featured-time">5-minute reading</span><span data-icon="arrow-right"></span></span>
+          </div>
+        </a>
+      </section>
+      <section id="explore" aria-labelledby="explore-title" class="explore">
+        <h2 id="explore-title">Search the library</h2>
+        <form id="search-form" role="search" aria-labelledby="explore-title">
+          <fieldset class="search-modes">
+            <legend class="visually-hidden">Search by</legend>
+            <label><input id="search-all" type="radio" name="search-mode" value="all" checked><span>All texts</span></label>
+            <label><input id="search-author" type="radio" name="search-mode" value="author"><span>Author</span></label>
+          </fieldset>
+          <div class="search-field-wrap">
+          <div class="search-field">
+            <span data-icon="search"></span>
+            <label id="query-label" class="visually-hidden" for="query">Search passages, titles, or authors</label>
+            <input id="query" type="search" placeholder="Try “free will”" autocomplete="off" maxlength="160" aria-controls="query-suggestions" aria-expanded="false">
+            <button type="submit">Search</button>
+          </div>
+          <ul id="query-suggestions" class="query-suggestions" aria-label="Suggested searches" hidden></ul>
+          </div>
+        </form>
+        <details id="search-refinements" class="search-refinements">
+          <summary>Refine search</summary>
+          <div class="search-filters">
+            <label>Within author<select id="search-within-author"><option value="">Any author</option></select></label>
+            <label>Reading time<select id="search-time"><option value="">Any length</option><option value="1">Up to 1 minute</option><option value="3">Up to 3 minutes</option><option value="5">Up to 5 minutes</option><option value="10">Up to 10 minutes</option><option value="20">Up to 20 minutes</option></select></label>
+            <label>Reading level<select id="search-level"><option value="">All readings</option><option value="introductory">Introductory guides</option><option value="original">Original texts</option></select></label>
+            <button id="apply-search-filters" type="button" class="secondary-button">Apply filters</button>
+          </div>
+        </details>
+        <div class="explore-links">
+          <a id="browse-texts" class="read-link" href="#library?texts=1">Browse all texts <span data-icon="arrow-down"></span></a>
+          <a id="clear-search" class="read-link" href="#library" hidden>Clear search</a>
+        </div>
+      </section>
+      <section id="guided-readings" class="results" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div>
+            <h2 id="results-title">Core readings</h2>
+            <p id="result-count" role="status"></p>
+          </div>
+          <label class="duration"><span data-icon="clock"></span><span class="visually-hidden">Time available</span>
+            <select id="duration">
+              <option value="all">Any duration</option>
+              <option value="5">Up to 5 min</option>
+              <option value="10">Up to 10 min</option>
+              <option value="20">Up to 20 min</option>
+            </select>
+          </label>
+        </div>
+        <div id="topics" class="topics guided-topics" role="group" aria-label="Filter guided readings by topic"></div>
+        <a id="archive-topic-link" class="read-link topic-archive-link" href="#library" hidden></a>
+        <div id="reading-list" class="card-grid"></div>
+        <div id="no-results" class="empty" hidden>
+          <h3>No readings match</h3>
+          <p>Choose another topic or allow more reading time.</p>
+          <button type="button" id="clear-filters" class="primary">Clear filters</button>
+        </div>
+      </section>
+      <section id="paths" class="results" aria-labelledby="paths-title">
+        <h2 id="paths-title" tabindex="-1">Reading paths</h2>
+        <ul id="paths-list" class="paths-list"></ul>
+      </section>
+      <div id="archive-guides" class="archive-guides" hidden>
+        <h2>Related guided readings</h2>
+        <div id="archive-guides-list"></div>
+      </div>
+      <section class="results archive-results" aria-labelledby="archive-results-title">
+        <h2 id="archive-results-title" tabindex="-1">Text collection</h2>
+        <p id="archive-status" role="status"></p>
+        <p id="search-suggestion" role="status" hidden></p>
+        <p id="search-interpretation" class="study-hint" hidden></p>
+        <div id="archive-list" class="archive-list"></div>
+        <button id="archive-more" class="primary" type="button" hidden>Show more passages</button>
+      </section>
+    </div>
+    <section id="tree" class="wrap view" aria-label="The Tree" hidden></section>
+    <div id="questions" class="wrap view questions-view" hidden>
+      <div id="questions-overview">
+        <header class="question-header">
+          <h1 id="questions-title">Start with a question.</h1>
+          <p>Pick a question to compare two ways of thinking it through, or try a puzzle and check your answer or compare your reasoning.</p>
+          <a class="read-link questions-jump" href="#questions/puzzles">Try a puzzle <span data-icon="arrow-down"></span></a>
+        </header>
+        <section aria-labelledby="question-list-title" class="questions-section">
+          <h2 id="question-list-title">Questions to explore</h2>
+          <ul id="exploration-questions" class="question-list"></ul>
+        </section>
+        <section aria-labelledby="puzzle-list-title" class="questions-section">
+          <h2 id="puzzle-list-title">Puzzles</h2>
+          <ul id="exploration-puzzles" class="question-list"></ul>
+        </section>
+      </div>
+      <article id="question-detail" hidden></article>
+    </div>
+    <section id="saved" class="wrap view saved-view" aria-labelledby="saved-title" hidden>
+      <div class="section-heading">
+        <div>
+          <h1 id="saved-title">Saved readings</h1>
+          <p id="saved-count"></p>
+        </div>
+      </div>
+      <div id="saved-list" class="card-grid"></div>
+      <div id="saved-excerpts" class="archive-list"></div>
+      <div id="no-saved" class="empty" hidden>
+        <h2>No saved readings yet</h2>
+        <p>Bookmark a passage to find it here later.</p>
+        <a href="#library" class="primary">Explore readings <span data-icon="arrow-right"></span></a>
+      </div>
+    </section>
+    <section id="notebook" class="wrap view notebook-view" hidden aria-labelledby="notebook-title">
+      <header class="reader-header"><h1 id="notebook-title">Your notebook</h1><p id="notebook-count"></p></header>
+      <div class="notebook-toolbar">
+        <label class="study-field">Search notes, authors, or themes<input id="notebook-search" type="search" maxlength="200"></label>
+        <button id="notebook-export" type="button" class="primary">Export notebook</button>
+        <button id="notebook-undo" type="button" class="secondary-button" hidden>Undo removal</button>
+      </div>
+      <p id="notebook-status" class="study-status" role="status"></p>
+      <p id="notebook-empty" class="empty"></p>
+      <div id="notebook-list" class="notebook-list"></div>
+    </section>
+    <section id="path-reader" class="wrap view reader path-reader" hidden aria-labelledby="path-step-title"></section>
+    <section id="path-context" class="wrap view reader path-reader path-context" hidden aria-labelledby="path-context-title"></section>
+    <section id="reader" class="wrap view reader" hidden aria-labelledby="reading-title"></section>
+    <section id="excerpt" class="wrap view reader archive-reader" hidden aria-labelledby="excerpt-title"></section>
+  </main>
+  <dialog id="reading-settings-dialog" class="reading-dialog" aria-labelledby="reading-settings-title">
+    <h2 id="reading-settings-title">Reading settings</h2>
+    <label class="study-field">Text size<select id="setting-size"><option value="16">16 px</option><option value="18">18 px</option><option value="20">20 px</option><option value="22">22 px</option><option value="24">24 px</option><option value="26">26 px</option></select></label>
+    <label class="study-field">Line spacing<select id="setting-spacing"><option value="1.5">Close</option><option value="1.65">Standard</option><option value="1.9">Relaxed</option><option value="2.2">Extra space</option></select></label>
+    <label class="study-field">Reading width<select id="setting-width"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="wide">Wide</option></select></label>
+    <label class="study-field">Appearance<select id="setting-theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></select></label>
+    <p id="settings-status" class="study-status" role="status"></p>
+    <div class="notebook-actions"><button id="reading-settings-reset" type="button" class="secondary-button">Restore defaults</button><button id="reading-settings-close" type="button" class="primary">Done</button></div>
+  </dialog>
+  <footer class="wrap site-footer">
+    <span class="footer-brand"><span data-icon="book"></span> Pages</span>
+    <a href="#library">Back to Explore <span data-icon="arrow-right"></span></a>
+  </footer>
+  <template id="card-template">
+    <article class="card">
+      <div class="card-art"></div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-topic"></span><span class="card-time"></span></div>
+        <h3><a class="card-link"></a></h3>
+        <p class="card-author"></p>
+        <p class="card-description"></p>
+        <div class="card-footer">
+          <a class="read-link">Read <span data-icon="arrow-right"></span></a>
+          <button type="button" class="bookmark icon-button"><span data-icon="bookmark"></span></button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
