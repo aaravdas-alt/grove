@@ -224,7 +224,7 @@ const historyMap = (() => {
       pathElement('span', node.names.replaceAll(' · ', ', '), 'history-names'));
     if (node.art) {
       const art = pathElement('img', '', 'history-portrait');
-      art.src = 'path-art/' + node.art + '.webp';
+      art.src = 'path-art/' + node.art + '.webp?v=grove-14';
       art.alt = '';
       art.width = 60;
       art.height = 60;

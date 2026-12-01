@@ -942,16 +942,17 @@ function route() {
   const showPaths = hash === 'paths' || (hash.startsWith('path/') && !step);
   const pathView = pathPage?.[3] && step?.excerpt ? 'path-context' : 'path-reader';
   const home = !hash || hash === 'home';
-  const known = home || ['library', 'archive', 'paths', 'saved', 'notebook'].includes(hash) || reading || archivePassage
+  const legalPage = ['privacy', 'terms', 'accessibility'].includes(hash) && hash;
+  const known = home || legalPage || ['library', 'archive', 'paths', 'saved', 'notebook'].includes(hash) || reading || archivePassage
     || showQuestionsView || showTree || hash.startsWith('path/');
-  const nextView = !known ? 'not-found' : home ? 'home' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
+  const nextView = !known ? 'not-found' : home ? 'home' : legalPage ? legalPage : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
   const next = nextView;
   // Staying on the same page (Library to Paths, say) scrolls smoothly and keeps what's already drawn.
   const inPage = currentView === next && Boolean(pageOf(routedHash)) && pageOf(routedHash) === pageOf(location.hash);
   routedHash = location.hash;
   if (reading && currentView !== 'reader') returnView = ['saved', 'home'].includes(currentView) ? currentView : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
-  for (const view of [get('home'), library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found')]) view.hidden = view.id !== next;
+  for (const view of [get('home'), library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) view.hidden = view.id !== next;
   // Each page sets its own ambient light colours.
   document.body.dataset.view = next;
   const navPage = origin ? origin.nav : step || showPaths ? 'paths'
@@ -963,6 +964,9 @@ function route() {
   if (next === 'home') {
     renderHome();
     heading = get('hero-title');
+  } else if (legalPage) {
+    heading = get(legalPage + '-title');
+    pageTitle = heading.textContent;
   } else if (next === 'not-found') {
     heading = get('not-found-title');
     pageTitle = 'Page not found';
