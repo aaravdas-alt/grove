@@ -248,11 +248,12 @@ const studyTools = (() => {
     const title = node('h2', entry.term);
     title.id = 'glossary-dialog-title';
     const close = button('Close definition', () => glossaryDialog.close());
-    const search = node('a', 'Search the texts for this idea', 'read-link');
+    const search = node('a', 'Search the texts for this idea', 'btn');
     search.href = archive.exploreLink(entry.query);
     search.addEventListener('click', () => glossaryDialog.close());
     glossaryDialog.replaceChildren(title, node('p', context.author, 'study-hint'),
-      node('p', entry.definition), node('p', entry.example, 'definition-example'), search, close);
+      node('p', entry.definition), node('p', entry.example, 'definition-example'), node('div', '', 'dialog-actions'));
+    glossaryDialog.querySelector('.dialog-actions').append(search, close);
     glossaryDialog.showModal();
   }
 

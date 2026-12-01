@@ -17,6 +17,7 @@
 .notebook-export-dialog { width: min(800px, calc(100% - 32px)); }
 .export-text { width: 100%; margin-top: 18px; padding: 14px; resize: vertical; font: 14px/1.6 var(--mono) !important; }
 .definition-example { margin-top: 12px; color: var(--mute); }
+.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
 .study-field { display: grid; gap: 6px; margin: 16px 0; font-size: 14px; font-weight: 500; }
 .study-field input, .study-field textarea, .study-field select { width: 100%; min-width: 0; padding: 0 12px; font-weight: 400; }
 .study-field textarea { padding: 12px; resize: vertical; }
@@ -93,6 +94,7 @@ html[data-reading-width="wide"] .archive-reader, html[data-reading-width="wide"]
 .account-dialog h3 { font-size: 28px; margin-bottom: 10px; }
 .account-body form { display: grid; gap: 8px; margin-top: 12px; }
 .account-body input:not([type="checkbox"]), .account-body select { display: block; width: 100%; padding: 0 12px; }
+.study-field select, .account-body select { padding-right: 40px; }
 .account-body label { margin-top: 8px; font-size: 14px; font-weight: 500; }
 .account-body form > p, .account-status { font-size: 14px; color: var(--mute); }
 .account-body .primary { margin-top: 12px; }
