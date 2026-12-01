@@ -175,125 +175,331 @@ const ideaGroups = [
 const ideaMap = (() => {
   const historical = new Map(philosophyHistory.flatMap(era => era.nodes.map(node => [node.id, node])));
   const entries = new Map(ideaGroups.flatMap(group => group.nodes.map(node => [
-    node.id, { ...historical.get(node.history), ...node }
+    node.id, { ...historical.get(node.history), ...node, group }
   ])));
   const questions = new Map(treeBranches.flatMap(branch => branch.forks.map(fork => [fork.id, fork.title])));
-  const href = id => '#tree/ideas/' + id;
-  let currentMap;
+  const colors = { meaning: '--b-existence', knowledge: '--b-knowledge', ethics: '--b-ethics', society: '--b-society' };
+  const corners = { meaning: [-1, -1], knowledge: [1, -1], ethics: [1, 1], society: [-1, 1] };
+  const rootQuestion = 'How should we understand and live in the world?';
+  const W = 1200, H = 820, CX = W / 2, CY = H / 2;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const names = text => (text || '').replaceAll(' · ', ', ');
+  const color = group => 'var(' + colors[group.id] + ')';
+  const state = { open: new Set(), selected: null };
+  let view;
   let heading;
-  const cardsById = new Map();
+  let sheet;
+  let scrim;
+  let returnFocus;
 
-  function conceptList(concepts) {
-    const list = pathElement('dl', '', 'idea-concepts');
-    for (const [term, explanation] of concepts) {
+  // Positions on the map, in stage units (W by H). Each branch sits off the root
+  // toward a corner, and its ideas stack in a column on its outer side.
+  const geometry = new Map();
+  const dotInset = 15;
+  for (const group of ideaGroups) {
+    const [sx, sy] = corners[group.id];
+    const branch = { x: CX + sx * 235, y: CY + sy * 190 };
+    const gap = 50;
+    const ideas = group.nodes.map((node, index) => {
+      const y = branch.y + (index - (group.nodes.length - 1) / 2) * gap + sy * 20;
+      const x = CX + sx * 385;
+      return { id: node.id, x, y, side: sx < 0 ? 'left' : 'right', end: x - sx * dotInset };
+    });
+    geometry.set(group.id, { branch, ideas });
+  }
+
+  const curve = (x1, y1, x2, y2) => 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C' + ((x1 + x2) / 2).toFixed(1) + ' ' + y1.toFixed(1)
+    + ' ' + ((x1 + x2) / 2).toFixed(1) + ' ' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+
+  function svgElement(tag, attributes) {
+    const node = document.createElementNS(svgNS, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+  }
+
+  function lines(full) {
+    const svg = svgElement('svg', { viewBox: '0 0 ' + W + ' ' + H, 'aria-hidden': 'true', focusable: 'false', class: 'tree-lines' });
+    for (const group of ideaGroups) {
+      const { branch, ideas } = geometry.get(group.id);
+      const stroke = color(group);
+      svg.append(svgElement('path', { d: curve(CX, CY, branch.x, branch.y), class: 'tree-trunk', style: 'stroke:' + stroke, pathLength: 1 }));
+      ideas.forEach((idea, index) => {
+        svg.append(svgElement('path', {
+          d: curve(branch.x, branch.y, idea.end, idea.y), class: 'tree-twig', pathLength: 1,
+          'data-branch': group.id, style: 'stroke:' + stroke + ';--delay:' + (index * 50) + 'ms'
+        }));
+        if (full) svg.append(svgElement('circle', { cx: idea.end, cy: idea.y, r: 7, style: 'fill:' + stroke }));
+      });
+      if (full) svg.append(svgElement('circle', { cx: branch.x, cy: branch.y, r: 11, style: 'fill:' + stroke }));
+    }
+    svg.append(svgElement('circle', { cx: CX, cy: CY, r: full ? 16 : 0, class: 'tree-root-dot' }));
+    return svg;
+  }
+
+  // A still drawing of the whole tree, used on the landing page.
+  function drawing() {
+    const svg = lines(true);
+    svg.classList.add('tree-drawing');
+    return svg;
+  }
+
+  const pct = (value, total) => (value / total * 100).toFixed(3) + '%';
+
+  function ideaButton(node, group, position) {
+    const button = pathElement('button', '', 'tree-idea');
+    button.type = 'button';
+    button.dataset.idea = node.id;
+    button.dataset.branch = group.id;
+    button.style.setProperty('--c', color(group));
+    if (position) {
+      button.style.left = pct(position.x, W);
+      button.style.top = pct(position.y, H);
+      button.style.setProperty('--delay', (position.index * 50 + 120) + 'ms');
+      button.dataset.side = position.side;
+    }
+    button.append(pathElement('span', '', 'tree-dot'), pathElement('span', node.title));
+    return button;
+  }
+
+  function branchButton(group, className) {
+    const button = pathElement('button', '', className);
+    button.type = 'button';
+    button.dataset.branch = group.id;
+    button.setAttribute('aria-expanded', 'false');
+    button.style.setProperty('--c', color(group));
+    const label = pathElement('span', '', 'tree-branch-label');
+    label.append(pathElement('span', group.title, 'tree-branch-name'),
+      pathElement('span', group.nodes.length + ' ideas', 'tree-branch-count'));
+    button.append(pathElement('span', '', 'tree-dot'), label, pathElement('span', '', 'tree-toggle'));
+    return button;
+  }
+
+  function radial() {
+    const stage = pathElement('div', '', 'tree-stage');
+    stage.append(lines(false));
+    const root = pathElement('button', '', 'tree-root');
+    root.type = 'button';
+    root.dataset.root = '';
+    root.style.left = pct(CX, W);
+    root.style.top = pct(CY, H);
+    root.append(pathElement('span', rootQuestion));
+    stage.append(root);
+    for (const group of ideaGroups) {
+      const { branch, ideas } = geometry.get(group.id);
+      const button = branchButton(group, 'tree-branch');
+      button.style.left = pct(branch.x, W);
+      button.style.top = pct(branch.y, H);
+      stage.append(button);
+      group.nodes.forEach((node, index) => {
+        const idea = ideaButton(node, group, { ...ideas[index], index });
+        idea.tabIndex = -1;
+        stage.append(idea);
+      });
+    }
+    return stage;
+  }
+
+  function accordion() {
+    const list = pathElement('div', '', 'tree-accordion');
+    list.append(pathElement('p', rootQuestion, 'tree-accordion-root'));
+    for (const group of ideaGroups) {
+      const section = pathElement('section', '', 'tree-accordion-branch');
+      section.dataset.branch = group.id;
+      const head = branchButton(group, 'tree-accordion-head');
+      const body = pathElement('div', '', 'tree-accordion-body');
+      const inner = pathElement('div', '', 'tree-accordion-inner');
+      inner.append(pathElement('p', group.question, 'tree-accordion-question'),
+        ...group.nodes.map(node => ideaButton(node, group)));
+      body.append(inner);
+      section.append(head, body);
+      list.append(section);
+    }
+    return list;
+  }
+
+  function sheetContent(node) {
+    const group = node.group;
+    const close = pathElement('button', '', 'icon-button sheet-close');
+    close.type = 'button';
+    close.dataset.close = '';
+    close.setAttribute('aria-label', 'Close ' + node.title);
+    close.append(icon('close'));
+    const title = pathElement('h2', node.title);
+    title.id = 'tree-sheet-title';
+    title.tabIndex = -1;
+    const meta = pathElement('p', '', 'sheet-meta');
+    meta.style.setProperty('--c', color(group));
+    meta.append(pathElement('span', '', 'tree-dot'), group.title);
+    const parts = [close, title, meta];
+    if (node.names) parts.push(pathElement('p', names(node.names), 'sheet-names'));
+    parts.push(pathElement('p', node.idea, 'sheet-idea'));
+
+    const concepts = pathElement('dl', '', 'sheet-concepts');
+    for (const [term, explanation] of node.concepts) {
       const item = pathElement('div');
       item.append(pathElement('dt', term), pathElement('dd', explanation));
-      list.append(item);
+      concepts.append(item);
     }
-    return list;
-  }
+    parts.push(pathElement('h3', 'Key concepts'), concepts);
 
-  function connectionList(node) {
-    const list = pathElement('ul', '', 'idea-connections');
-    list.setAttribute('aria-label', 'Connections from ' + node.title);
-    for (const [id, label] of node.links) {
-      const item = pathElement('li');
-      const link = pathLink(entries.get(id).title, href(id));
-      link.setAttribute('aria-label', entries.get(id).title + ' · ' + label);
-      item.append(link);
-      list.append(item);
-    }
-    return list;
-  }
-
-  function ideaCard(id) {
-    const node = entries.get(id);
-    const item = pathElement('li', '', 'idea-card');
-    const details = pathElement('details');
-    const summary = pathElement('summary', '', 'idea-summary');
-    summary.id = 'idea-node-' + id;
-    summary.append(pathElement('span', node.title, 'idea-name'), pathElement('span', node.names, 'idea-thinkers'));
-
-    const body = pathElement('div', '', 'idea-card-body');
-    body.append(pathElement('p', node.idea, 'idea-description'), conceptList(node.concepts));
+    const reads = pathElement('ul', '', 'sheet-links');
     const [readLabel, readHref] = node.read;
-    const reading = readHref.startsWith('#')
-      ? pathLink(readLabel, readHref + '?tree=ideas/' + id)
-      : pathSource(readLabel, readHref);
-    const readings = pathElement('div', '', 'idea-reading-links');
-    readings.append(reading);
-    if (node.lesson) {
-      readings.append(pathLink(questions.get(node.lesson), '#tree/' + node.lesson));
+    const read = pathElement('li');
+    if (readHref.startsWith('#')) {
+      read.append(pathLink(readLabel, readHref + '?tree=ideas/' + node.id, 'text-link'));
+    } else {
+      const source = pathSource(readLabel, readHref);
+      source.append(icon('external'));
+      read.append(source);
     }
-    body.append(readings, connectionList(node));
-    details.append(summary, body);
-    item.append(details);
-    cardsById.set(id, details);
-    return item;
+    reads.append(read);
+    if (node.lesson && questions.has(node.lesson)) {
+      const lesson = pathElement('li');
+      lesson.append(pathLink(questions.get(node.lesson), '#tree/' + node.lesson, 'text-link'));
+      reads.append(lesson);
+    }
+    parts.push(pathElement('h3', 'Read next'), reads);
+
+    if (node.links?.length) {
+      const links = pathElement('ul', '', 'sheet-connections');
+      for (const [id, label] of node.links) {
+        const target = entries.get(id);
+        if (!target) continue;
+        const item = pathElement('li');
+        const button = pathElement('button', '', 'sheet-connection');
+        button.type = 'button';
+        button.dataset.go = id;
+        button.style.setProperty('--c', color(target.group));
+        const text = pathElement('span');
+        text.append(pathElement('span', target.title, 'sheet-connection-title'), pathElement('span', label, 'sheet-connection-label'));
+        button.append(pathElement('span', '', 'tree-dot'), text);
+        item.append(button);
+        links.append(item);
+      }
+      parts.push(pathElement('h3', 'Connects to'), links);
+    }
+    return parts;
   }
 
-  function groupSection(group) {
-    const section = pathElement('section', '', 'idea-group');
-    section.dataset.theme = group.id;
-    const title = pathElement('h2', group.title);
-    title.id = 'idea-group-' + group.id;
-    section.setAttribute('aria-labelledby', title.id);
-    const branch = pathElement('details', '', 'idea-branch');
-    branch.open = true;
-    const header = pathElement('summary', '', 'idea-group-header');
-    header.append(title, pathElement('p', group.question));
-    const cards = pathElement('ul', '', 'idea-cards');
-    cards.append(...group.nodes.map(node => ideaCard(node.id)));
-    branch.append(header, cards);
-    section.append(branch);
-    return section;
+  function sync(focusSheet) {
+    const node = state.selected && entries.get(state.selected);
+    const linked = new Set(node?.links?.map(([id]) => id) || []);
+    view.querySelectorAll('[data-branch]').forEach((element) => {
+      const open = state.open.has(element.dataset.branch);
+      if (element.matches('.tree-branch, .tree-accordion-head')) element.setAttribute('aria-expanded', String(open));
+      else if (element.matches('.tree-twig')) element.dataset.open = String(open);
+      else if (element.matches('.tree-accordion-branch')) {
+        element.dataset.open = String(open);
+        element.querySelector('.tree-accordion-body').inert = !open;
+      }
+      else if (element.matches('.tree-stage .tree-idea')) {
+        element.dataset.open = String(open);
+        element.tabIndex = open ? 0 : -1;
+      }
+    });
+    view.querySelectorAll('.tree-idea').forEach((element) => {
+      element.setAttribute('aria-pressed', String(element.dataset.idea === state.selected));
+      element.dataset.linked = String(linked.has(element.dataset.idea));
+    });
+    const root = view.querySelector('.tree-root');
+    root.setAttribute('aria-label', (state.open.size ? 'Close every branch. ' : 'Open every branch. ') + rootQuestion);
+    view.querySelector('[data-action="grow"]').disabled = state.open.size === ideaGroups.length;
+    view.querySelector('[data-action="prune"]').disabled = state.open.size === 0;
+
+    sheet.dataset.open = String(Boolean(node));
+    scrim.dataset.open = String(Boolean(node));
+    sheet.inert = !node;
+    if (node) {
+      sheet.replaceChildren(...sheetContent(node));
+      sheet.scrollTop = 0;
+      if (focusSheet) sheet.querySelector('h2').focus({ preventScroll: true });
+    }
+    const hash = node ? '#tree/ideas/' + node.id : '#tree';
+    if (location.hash.split('?')[0] !== hash && location.hash.startsWith('#tree')) history.replaceState(history.state, '', hash);
   }
 
-  function drawTree() {
-    const map = pathElement('div', '', 'idea-atlas');
+  function select(id, from) {
+    const node = entries.get(id);
+    if (!node) return;
+    returnFocus = from || returnFocus;
+    state.open.add(node.group.id);
+    for (const [linkedId] of node.links || []) {
+      const target = entries.get(linkedId);
+      if (target) state.open.add(target.group.id);
+    }
+    state.selected = id;
+    sync(true);
+  }
+
+  function closeSheet() {
+    if (!state.selected) return;
+    state.selected = null;
+    sync();
+    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+  }
+
+  function build() {
+    view = pathElement('div', '', 'tree-view');
+    const header = pathElement('header', '', 'tree-header');
     heading = pathElement('h1', 'The Tree');
-    const masthead = pathElement('header', '', 'idea-masthead');
-    const intro = pathElement('div');
-    intro.append(heading, pathElement('p', 'Open a branch or an idea to follow it down to its concepts and readings.'));
-    masthead.append(intro, pathLink('Browse by era', '#tree/history', 'idea-era-link'));
+    const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
+    const intro = pathElement('p', ideas + ' ideas on ' + ideaGroups.length
+      + ' branches. Open a branch to see its ideas, then choose one to read about it.', 'tree-intro');
+    const tools = pathElement('div', '', 'tree-tools');
+    const grow = pathElement('button', 'Open every branch', 'text-button');
+    grow.type = 'button';
+    grow.dataset.action = 'grow';
+    const prune = pathElement('button', 'Close every branch', 'text-button');
+    prune.type = 'button';
+    prune.dataset.action = 'prune';
+    tools.append(grow, prune, pathLink('Browse by era', '#tree/history', 'text-link'));
+    header.append(heading, intro, tools);
 
-    const root = pathElement('h2', 'How should we understand and live in the world?', 'idea-root');
-    const trunk = pathElement('div', '', 'idea-trunk');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 800 80');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    for (const [index] of ideaGroups.entries()) {
-      const destination = (index + 0.5) * 800 / ideaGroups.length;
-      const curve = document.createElementNS(svg.namespaceURI, 'path');
-      curve.setAttribute('d', 'M400 0 C400 48 ' + destination + ' 25 ' + destination + ' 80');
-      curve.setAttribute('vector-effect', 'non-scaling-stroke');
-      svg.append(curve);
-    }
-    trunk.append(svg);
-    const branches = pathElement('div', '', 'idea-branches');
-    branches.append(...ideaGroups.map(groupSection));
-    map.append(masthead, root, trunk, branches);
-    return map;
+    sheet = pathElement('aside', '', 'tree-sheet');
+    sheet.setAttribute('aria-labelledby', 'tree-sheet-title');
+    scrim = pathElement('div', '', 'tree-scrim');
+    scrim.dataset.close = '';
+    view.append(header, radial(), accordion(), scrim, sheet);
+
+    view.addEventListener('click', (event) => {
+      const target = event.target.closest('button, .tree-scrim');
+      if (!target) return;
+      if (target.dataset.idea) return select(target.dataset.idea, target);
+      if (target.dataset.go) return select(target.dataset.go);
+      if ('close' in target.dataset) return closeSheet();
+      if ('root' in target.dataset) {
+        if (state.open.size) { state.open.clear(); state.selected = null; } else ideaGroups.forEach(group => state.open.add(group.id));
+        return sync();
+      }
+      if (target.dataset.action === 'grow') { ideaGroups.forEach(group => state.open.add(group.id)); return sync(); }
+      if (target.dataset.action === 'prune') { state.open.clear(); state.selected = null; return sync(); }
+      if (target.dataset.branch) {
+        const id = target.dataset.branch;
+        if (state.open.has(id)) {
+          state.open.delete(id);
+          if (state.selected && entries.get(state.selected).group.id === id) state.selected = null;
+        } else state.open.add(id);
+        sync();
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && view.isConnected && state.selected) closeSheet();
+    });
   }
 
   function render(id) {
-    currentMap ||= drawTree();
-    if (!currentMap.isConnected) get('tree').replaceChildren(currentMap);
-    const card = cardsById.get(id);
-    if (card) {
-      card.closest('.idea-branch').open = true;
-      card.open = true;
-      const target = card.firstElementChild;
-      requestAnimationFrame(() => {
-        if (!target.isConnected) return;
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: 'center' });
-      });
+    if (!view) build();
+    if (!view.isConnected) get('tree').replaceChildren(view);
+    state.selected = entries.has(id) ? id : null;
+    if (state.selected) {
+      const node = entries.get(id);
+      state.open.add(node.group.id);
+      for (const [linkedId] of node.links || []) if (entries.has(linkedId)) state.open.add(entries.get(linkedId).group.id);
+      returnFocus = view.querySelector('.tree-stage [data-idea="' + id + '"]');
     }
-    return heading;
+    sync();
+    return state.selected ? sheet.querySelector('h2') : heading;
   }
 
-  return { has: id => entries.has(id), render };
+  return { has: id => entries.has(id), render, drawing };
 })();

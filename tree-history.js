@@ -199,15 +199,29 @@ const historyMap = (() => {
   const destinations = new Set([...entries.keys(), ...philosophyHistory.map(era => era.id)]);
   const href = id => '#tree/map/' + id;
 
+  const branchColors = { meaning: '--b-existence', knowledge: '--b-knowledge', ethics: '--b-ethics', society: '--b-society' };
+  let branchOf;
+  function colorFor(id) {
+    // Tie each movement to the Tree branch it grows on, when it has one.
+    branchOf ||= new Map(ideaGroups.flatMap(group => group.nodes.map(node => [node.history || node.id, group])));
+    const group = branchOf.get(id);
+    return group ? { color: 'var(' + branchColors[group.id] + ')', title: group.title } : null;
+  }
+
   function movement(node) {
     const card = pathElement('details', '', 'history-node');
+    const branch = colorFor(node.id);
+    if (branch) {
+      card.style.setProperty('--c', branch.color);
+      card.dataset.branch = branch.title;
+    }
     const anchor = pathElement('summary', '', 'history-node-summary');
     anchor.id = 'history-' + node.id;
     const heading = pathElement('span', '', 'history-node-heading');
     const label = pathElement('span', '', 'history-node-label');
     label.append(pathElement('span', node.date, 'history-date'),
       pathElement('span', node.title, 'history-node-title'),
-      pathElement('span', node.names, 'history-names'));
+      pathElement('span', node.names.replaceAll(' · ', ', '), 'history-names'));
     if (node.art) {
       const art = pathElement('img', '', 'history-portrait');
       art.src = 'path-art/' + node.art + '.webp';
@@ -227,7 +241,7 @@ const historyMap = (() => {
       : pathSource(readLabel, readHref);
     body.append(pathElement('p', node.detail), reading);
     if (node.lesson) {
-      body.append(pathLink('Explore the five-step question', '#tree/' + node.lesson));
+      body.append(pathLink('Work through the five-step question', '#tree/' + node.lesson));
     }
     const [target, connection] = node.related;
     body.append(pathLink(connection, href(target), 'history-connection'));
@@ -257,9 +271,10 @@ const historyMap = (() => {
     const map = pathElement('div', '', 'history-map');
     const heading = pathElement('h1', 'The Tree');
     const header = pathElement('header', '', 'history-masthead');
-    const subtitle = pathElement('p', 'A history of philosophical ideas');
-    header.append(heading, subtitle, pathElement('p',
-      'Follow the timeline from ancient questions to debates still unfolding. Open a movement to meet its thinkers, read a passage, or jump to a connected idea.',
+    const movements = philosophyHistory.reduce((count, era) => count + era.nodes.length, 0);
+    header.append(heading, pathElement('p',
+      'The same ideas in the order they appeared: ' + movements + ' movements across ' + philosophyHistory.length
+      + ' eras, from ancient questions to current debates. Open a movement to meet its thinkers and find a reading.',
       'history-intro'));
 
     const index = pathElement('nav', '', 'history-index');
@@ -275,7 +290,7 @@ const historyMap = (() => {
     const timeline = pathElement('div', '', 'history-timeline');
     timeline.append(...philosophyHistory.map(eraSection));
     const note = pathElement('p',
-      'This map follows selected ideas. The central line shows time. Links inside each movement identify comparisons and historical connections.',
+      'This timeline follows a selection of ideas, not every movement. A coloured dot shows which branch of The Tree a movement belongs to.',
       'history-note');
     map.append(header, index, timeline, note);
     get('tree').replaceChildren(map);

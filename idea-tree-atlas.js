@@ -49,7 +49,7 @@ const ideaTree = (() => {
 
   function readingLink(voice, fork, step) {
     const origin = stepHref(fork, step).slice('#tree/'.length);
-    return pathLink('Read · ' + readingTitle(voice.href), voice.href + '?tree=' + origin, 'tree-source');
+    return pathLink('Read ' + readingTitle(voice.href), voice.href + '?tree=' + origin, 'tree-source');
   }
 
   function compareThinkers(fork) {
@@ -123,9 +123,9 @@ const ideaTree = (() => {
 
     const controls = pathElement('nav', '', 'tree-more');
     controls.setAttribute('aria-label', 'Previous and next steps');
-    if (step > 1) controls.append(pathLink('Previous · ' + stages[step - 2], stepHref(fork, step - 1)));
+    if (step > 1) controls.append(pathLink('Previous: ' + stages[step - 2], stepHref(fork, step - 1)));
     if (step < stages.length) {
-      controls.append(pathLink('Next · ' + stages[step], stepHref(fork, step + 1), 'primary'));
+      controls.append(pathLink('Next: ' + stages[step], stepHref(fork, step + 1), 'primary'));
     } else {
       controls.append(pathLink('Back to the full tree', '#tree', 'primary'));
     }
@@ -146,7 +146,7 @@ const ideaTree = (() => {
       if (route === 'history' || route.startsWith('map/')) {
         const heading = historyMap.render(route.slice(4));
         const header = get('tree').querySelector('.history-masthead');
-        header.append(pathLink('Back to the idea map', '#tree', 'idea-history-back'));
+        header.append(pathLink('Back to The Tree', '#tree', 'text-link'));
         return heading;
       }
       return ideaMap.render(route.startsWith('ideas/') ? route.slice(6) : null);
