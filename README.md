@@ -18,7 +18,7 @@ Then open http://localhost:4173.
 
 ## Design
 
-The Grove brand kit (tokens, logo, voice and the anti-slop rules) drives the design. Tokens are in `tokens.css`. Brand files (favicons, wordmark, Open Graph image) are in `brand/`.
+The standard is in [`docs/DESIGN.md`](docs/DESIGN.md) (look and motion) and [`docs/BRAND.md`](docs/BRAND.md) (name, voice, colour, type, logo). Tokens are in `tokens.css`. Brand files (favicons, wordmark, Open Graph image) are in `brand/`.
 
 ## Known gap
 

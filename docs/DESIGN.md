@@ -1,0 +1,127 @@
+# Grove: design and motion standard
+
+This is the standard for how Grove looks and moves. It replaces the earlier `ANTI-SLOP.md` rules from the brand kit, which kept motion under 300ms and banned glass and glows. Those rules made the site flat. The look below comes from the original concept and is now the reference.
+
+Implementation lives in `styles.css` (system, Home, Library, reading views), `tree-downward.css` (The Tree), `study-tools.css` (dialogs, notebook) and `tokens.css` (colour, type, radii). Use those tokens and curves; don't invent one-off values.
+
+The short version: **rich surfaces, plain words.** Light, depth and motion carry the charm. The copy stays specific and unadorned (§8).
+
+## 1. Pages
+
+Home, the Library and The Tree are separate pages, each with its own light and layout. Everything else hangs off them.
+
+| Route | Page | Character |
+| --- | --- | --- |
+| `#home` (and the bare URL) | Home | Arched portrait, the famous line, the reading demo, the paths rail, counts, the dark Tree panel, questions, closer |
+| `#library` | The Library | Huge title, large glass search, chips, index rows, arched path grid, the text collection with its large count |
+| `#tree` | The Tree | Dotted stage, orbiting rings, breathing root, branches and ideas that grow, a glass detail sheet |
+| `#read/…`, `#path/…`, `#questions…`, `#saved`, `#notebook` | Reading views | Paper cards on marble, the ink notes card, glass outline |
+
+Layouts are airy: section spacing is `--section` (96–180px), cards have generous padding (24–60px), and headings are large and light.
+
+## 2. Ambient light
+
+Every page sits on marble lit by two soft pools of colour (`body::before` in `styles.css`):
+
+- One pool follows the pointer. It **eases** toward it (about 6% of the distance each frame), never snapping. See `ambientLight()` in `app.js`.
+- A second, larger pool answers from the opposite corner.
+- Each page has its own tint, set by `body[data-view]`, and the colours cross-fade over 1.2s when you change pages (the colours are registered with `@property` so they can transition):
+  - Home: patina and soft patina
+  - Library: warm gold and patina
+  - The Tree: slate and cinnabar
+  - Questions, Notebook, Saved: aubergine and patina
+  - Reading views: a faint patina and gold
+- Touch screens and reduced motion keep the light still.
+
+## 3. Surfaces
+
+| Surface | Recipe | Use it for |
+| --- | --- | --- |
+| **Glass** (`.glass`) | `--glass-bg` (paper at 76%), `backdrop-filter: blur(22px) saturate(1.7)`, a light top edge and a soft drop shadow | Things that float over the page: the nav, the Library search, the Tree sheet, dialogs, the path outline, small cards on images ("Start here", the lessons panel on path art), branch pills |
+| **Paper card** | `--paper`, 1px `--line` border, `--r-lg` radius, `--card-shadow` | Passages, lessons, reflections, notebook entries, the question scenario |
+| **Ink card** | `#0E0F12` with a blurred patina glow in the top-right corner | The notes beside a passage (reader and Home demo), puzzle feedback |
+| **Dark panel** | Ink, `--r-xl` radius, patina radial glow | The Tree panel on Home |
+| **Arch** | `--r-arch` | The hero portrait and path art |
+
+Inner radius = outer radius − padding when a rounded element sits inside another.
+
+## 4. Motion
+
+Motion should feel slow, soft and physical: things settle into place rather than appear.
+
+### Curves
+| Token | Value | Use |
+| --- | --- | --- |
+| `--out` | `cubic-bezier(.16, 1, .3, 1)` | Arrivals, reveals, fades, underlines: anything settling |
+| `--spring` | `cubic-bezier(.34, 1.56, .64, 1)` | Things the hand moves: hovers that lift or scale, pills that slide, toggles that rotate, branches |
+
+### Durations
+| Kind | Duration |
+| --- | --- |
+| Press | .1s scale to .96 |
+| Hover lift, scale, colour | .3–.6s |
+| Sliding pills (nav, switches), toggles | .6s spring |
+| Card swaps (passage and note) | .6–.8s, with a 10px blur and 24px drop on the way out |
+| Page arrival (`.rise`) | 1s: up 26px, out of an 8px blur, staggered with `--d` |
+| Hero arch reveal | 1.6s clip-path upward, with the photo easing from 1.25 to 1.03 scale over 2.8s |
+| Tree growth | Branches 1.1s spring from the root; ideas 1s spring from their branch, 70ms apart |
+| Sheets | .8s spring in, out of an 8px blur |
+| Ambient colour change | 1.2s |
+
+### Recipes in use
+- **Page arrival:** headings, ledes and actions carry `.rise` with a `--d` delay (0, 120–200, 280–320ms).
+- **Nav:** the glass pill drops in on load. A single ink pill slides under the current page.
+- **Buttons:** primary lifts 3px and grows 3% on hover; ghost buttons lift 2px; everything presses to .96.
+- **Links:** the underline draws in from the left on hover and leaves to the right.
+- **Index rows:** on hover, the row moves onto paper and indents, the title turns patina, and the reading's engraving swings in at an angle through a clip-path.
+- **Path cards:** tilt toward the pointer (up to 14° by 10°), catch a soft light where the pointer is, zoom the art, and lift a glass panel of the first three lessons. In the grid they also rise 10px.
+- **Question rows:** fill with ink from the left; the round button turns patina and rotates.
+- **Bookmarks:** fill patina with a short spring pop.
+- **Scroll-linked** (Chrome and Edge, with a static fallback): the famous line lights word by word, counts roll up, the Tree panel draws itself, the footer wordmark rises.
+- **The Tree:** the root breathes on a 6s cycle; two dashed rings orbit (50s and 80s); linked ideas pulse a patina ring; opening an idea slides the map aside and scales it to .82.
+
+### Guardrails
+- Hover effects live inside `@media (hover: hover) and (pointer: fine)`.
+- `prefers-reduced-motion` turns animations and transitions off; content is shown in its final state.
+- Animate `transform`, `opacity`, `filter` and `clip-path`. The exception is the width of sliding pills, which is a single small element.
+- Don't animate things the keyboard moves through, and don't restart entrances on every re-render of long lists (only the first few rows stagger).
+
+## 5. Layout and components
+
+- **Nav:** a floating glass pill at the top on desktop; a floating glass tab bar at the bottom on phones (760px and below), with the wordmark and settings at the top of the page.
+- **Section heads:** a large light heading with a muted lede below, actions on the right.
+- **Segmented controls** (`.seg`): a translucent track with a paper (or ink) thumb that springs between options.
+- **Chips:** outlined pills; pressed chips fill with ink.
+- **Primary button:** patina pill with a soft patina shadow. One per view.
+- **Stats:** large light serif numbers counted from the data, each with a short label.
+- **The Tree** switches from the map to an accordion below 1020px, and its sheet becomes a bottom sheet on phones.
+
+## 6. Images
+
+- Every image has a set size or `aspect-ratio`, so nothing shifts as it loads.
+- Path art and the portrait use the arch.
+- Row previews use `brand/engravings-small.jpg`, loaded on the first hover over the list.
+- Use the original files in the repo, not screenshots.
+
+## 7. Accessibility
+
+- Text contrast meets WCAG AA in light and dark (mute on marble is 4.7:1).
+- Tap targets are at least 44px.
+- Every route has one `h1`, and route changes move focus to it.
+- Glass always sits over enough blur and tint to keep text readable; don't put glass text over busy photos without the panel.
+
+## 8. Writing
+
+Rich surfaces, plain words. These stay banned in the UI:
+
+- Numbered section labels ("01 —") and small upper-case eyebrows above headings
+- An italic or coloured word inside a heading
+- Arrows in button labels (one arrow is fine on a link that leaves the site)
+- Interpuncts (·) as separators in UI text; use commas
+- A scrolling ticker of names
+- Made-up numbers; every count comes from the data
+- Fragment headlines ("Three passages. Plain words beside each.")
+- Wordplay on quotes ("The unexamined life awaits examination.")
+- These words: *this matters, dependable, quietly, genuinely, steady, practical, thoughtful, meaningful, well beyond, clearer, builds trust, modest, reflects, broader, polished, crowded, manageable, signals, at its core, often called, the result is, looking ahead, seamless, elevate, unlock, unleash, delve, tapestry, journey, dive in, curated, crafted, effortless, empower, additionally*, and *explore* or *discover* as a button or heading
+
+Reading content in the data files is not UI copy; leave it as written.
