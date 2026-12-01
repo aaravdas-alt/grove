@@ -399,8 +399,12 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--patina); }
 /* The bar is glass already, and a backdrop blur nested inside it can't see the page, so the list is solid. */
 .query-suggestions {
   position: absolute; z-index: 30; inset: calc(100% + 10px) 0 auto; margin: 0; padding: 8px; list-style: none; border-radius: 26px;
-  background: var(--paper); border: 1px solid var(--line); box-shadow: 0 30px 60px -24px rgba(14, 15, 18, .35); animation: rise .5s var(--out);
+  background: var(--paper); border: 1px solid var(--line); box-shadow: 0 30px 60px -24px rgba(14, 15, 18, .35);
+  transition: opacity .3s var(--out), transform .35s var(--out), display .35s allow-discrete;
 }
+/* It fades and lifts away when it closes, rather than vanishing. */
+.query-suggestions[hidden] { opacity: 0; transform: translateY(-6px); }
+@starting-style { .query-suggestions:not([hidden]) { opacity: 0; transform: translateY(10px); } }
 .query-suggestions a {
   display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 24px; border-radius: 18px; color: var(--ink);
   font: 400 22px/1.2 var(--serif); transition: background-color .2s var(--out);
@@ -999,4 +1003,15 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: vt-in-l
 .study-disclosure[open] > summary::after, .reflection-history[open] > summary::after, .tree-check[open] > summary::after, .passage-assistant[open] > summary::after { transform: rotate(180deg); }
 @media (hover: hover) and (pointer: fine) {
   .study-disclosure > summary:hover, .reflection-history > summary:hover, .tree-check > summary:hover, .passage-assistant > summary:hover { background: var(--line); }
+}
+
+/* Disclosures slide open and closed instead of snapping, where the browser can animate to auto height.
+   Elsewhere they open instantly, as before. */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; overflow-y: clip; opacity: 0;
+    transition: block-size .5s var(--out), opacity .4s var(--out), content-visibility .5s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; opacity: 1; }
 }

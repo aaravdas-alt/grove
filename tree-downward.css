@@ -9,8 +9,9 @@
 .tree-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
 
 /* The stage: a field of dots fading out at the edges. It slides aside when an idea opens. */
-.stage-wrap { margin-top: 8px; transform-origin: 50% 45%; transition: transform 1s cubic-bezier(.34, 1.3, .64, 1); }
-.stage-wrap[data-shift="true"] { transform: translateX(-16%) scale(.82); }
+/* The map settles back without overshoot when the sheet closes. */
+.stage-wrap { margin-top: 8px; transform-origin: 50% 45%; transition: transform .8s var(--out); }
+.stage-wrap[data-shift="true"] { transform: translateX(-16%) scale(.82); transition: transform 1s cubic-bezier(.34, 1.3, .64, 1); }
 .tree-stage { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 1200 / 820; margin: 0 auto; container-type: inline-size; }
 .tree-stage::before {
   content: ""; position: absolute; inset: -4% -6%; pointer-events: none;
@@ -115,8 +116,9 @@
 .tree-sheet {
   position: fixed; z-index: 60; top: 92px; right: 24px; bottom: 24px; width: min(440px, calc(100% - 48px)); overflow-y: auto; overscroll-behavior: contain;
   padding: 38px 36px; border-radius: 32px; scrollbar-width: none; visibility: hidden;
-  transform: translateX(calc(100% + 40px)) scale(.96); opacity: .4; filter: blur(8px);
-  transition: transform .8s var(--spring), opacity .5s var(--out), filter .6s var(--out), visibility 0s linear .8s;
+  transform: translateX(calc(100% + 40px)) scale(.96); opacity: 0; filter: blur(8px);
+  /* Closing eases out without the spring's overshoot; opening (below) keeps the spring. */
+  transition: transform .6s var(--out), opacity .45s var(--out), filter .5s var(--out), visibility 0s linear .6s;
 }
 .tree-sheet[data-open="true"] { transform: none; opacity: 1; filter: none; visibility: visible; transition: transform .8s var(--spring), opacity .5s var(--out), filter .6s var(--out); }
 .tree-sheet .in { animation: rise .8s var(--out) backwards; }

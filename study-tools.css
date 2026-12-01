@@ -7,9 +7,27 @@
   background: var(--glass-bg); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
   box-shadow: var(--glass-shadow);
 }
+/* Dialogs rise in out of a blur and settle back down the same way when they close, however they're
+   closed (button, Escape or the backdrop). Closing is a little quicker than opening and never overshoots. */
 .reading-dialog[open], .account-dialog[open] { animation: dialog-in .7s var(--out); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } }
 .reading-dialog::backdrop, .account-dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fade-in .5s var(--out); }
+/* The exit needs the dialog to stay in the top layer while it fades (overlay), so browsers without
+   that close instantly rather than dropping the dialog into the page mid-fade. */
+@supports (overlay: auto) {
+  .reading-dialog, .account-dialog {
+    opacity: 0; transform: translateY(14px) scale(.97); filter: blur(6px);
+    transition: opacity .4s var(--out), transform .45s var(--out), filter .4s var(--out), overlay .45s allow-discrete, display .45s allow-discrete;
+  }
+  .reading-dialog[open], .account-dialog[open] {
+    animation: none; opacity: 1; transform: none; filter: none;
+    transition: opacity .6s var(--out), transform .7s var(--out), filter .6s var(--out), overlay .7s allow-discrete, display .7s allow-discrete;
+  }
+  @starting-style { .reading-dialog[open], .account-dialog[open] { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } }
+  .reading-dialog::backdrop, .account-dialog::backdrop { animation: none; opacity: 0; transition: opacity .45s var(--out), overlay .45s allow-discrete, display .45s allow-discrete; }
+  .reading-dialog[open]::backdrop, .account-dialog[open]::backdrop { opacity: 1; }
+  @starting-style { .reading-dialog[open]::backdrop, .account-dialog[open]::backdrop { opacity: 0; } }
+}
 .reading-dialog h2, .account-dialog h2 { font-size: 36px; margin-bottom: 8px; }
 .reading-dialog > p + p { margin-top: 12px; }
 .reading-dialog > .secondary-button { margin-top: 20px; }

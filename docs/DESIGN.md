@@ -67,7 +67,9 @@ Motion should feel slow, soft and physical: things settle into place rather than
 | Page arrival (`.rise`) | 1s: up 26px, out of an 8px blur, staggered with `--d` |
 | Hero arch reveal | 1.6s clip-path upward, with the photo easing from 1.25 to 1.03 scale over 2.8s |
 | Tree growth | Branches 1.1s spring from the root; ideas 1s spring from their branch, 70ms apart |
-| Sheets | .8s spring in, out of an 8px blur |
+| Sheets and dialogs | In: .7–.8s, out of an 8px blur (the Tree sheet springs). Out: .4–.6s on `--out`, back into the blur |
+| Disclosures (`details`) | .5s height and fade, both ways |
+| Search suggestions | In .3s rising 10px; out .3s lifting 6px |
 | Ambient colour change | 1.2s |
 
 ### Recipes in use
@@ -82,6 +84,15 @@ Motion should feel slow, soft and physical: things settle into place rather than
 - **Bookmarks:** fill patina with a short spring pop.
 - **Scroll-linked** (Chrome and Edge, with a static fallback): the famous line lights word by word, counts roll up, the Tree panel draws itself, the footer wordmark rises.
 - **The Tree:** the root breathes on a 6s cycle; two dashed rings orbit (50s and 80s); linked ideas pulse a patina ring; opening an idea slides the map aside and scales it to .82.
+
+### Leaving
+Things leave as smoothly as they arrive. Nothing that animated in may vanish in one frame.
+
+- Exits are a little quicker than entrances (about two thirds) and always use `--out`. Never close with `--spring`: its overshoot reads as a jolt on the way out.
+- Dialogs fade and sink back into a blur, and their scrim fades with them, however they close (button, Escape, backdrop). This is pure CSS: transitions with `@starting-style` and `overlay`/`display` `allow-discrete`, inside `@supports (overlay: auto)` so other browsers close instantly instead of dropping the dialog into the page mid-fade. Don't call `close()` on a timer to fake it.
+- Things toggled with `hidden` (the search suggestions) animate out with a `display` transition and `allow-discrete`.
+- `details` slide open and closed through `::details-content` and `interpolate-size: allow-keywords`.
+- When the Tree sheet closes, the map settles back on `--out`; only opening keeps the spring.
 
 ### Guardrails
 - Hover effects live inside `@media (hover: hover) and (pointer: fine)`.
