@@ -262,7 +262,10 @@ const ideaMap = (() => {
     if (position) {
       button.style.left = pct(position.x, W);
       button.style.top = pct(position.y, H);
-      button.style.setProperty('--delay', (position.index * 50 + 120) + 'ms');
+      button.style.setProperty('--delay', (position.index * 70 + 150) + 'ms');
+      // Where the branch sits relative to this idea, so it can grow out of it.
+      button.style.setProperty('--dx', ((position.from.x - position.x) / W * 100).toFixed(2) + 'cqw');
+      button.style.setProperty('--dy', ((position.from.y - position.y) / W * 100).toFixed(2) + 'cqw');
       button.dataset.side = position.side;
     }
     button.append(pathElement('span', '', 'tree-dot'), pathElement('span', node.title));
@@ -283,8 +286,13 @@ const ideaMap = (() => {
   }
 
   function radial() {
+    const wrap = pathElement('div', '', 'stage-wrap');
     const stage = pathElement('div', '', 'tree-stage');
-    stage.append(lines(false));
+    wrap.append(stage);
+    const svg = lines(false);
+    // Two slow rings around the root.
+    svg.prepend(svgElement('circle', { cx: CX, cy: CY, r: 150, class: 'orbit' }), svgElement('circle', { cx: CX, cy: CY, r: 186, class: 'orbit rev' }));
+    stage.append(svg);
     const root = pathElement('button', '', 'tree-root');
     root.type = 'button';
     root.dataset.root = '';
@@ -292,19 +300,23 @@ const ideaMap = (() => {
     root.style.top = pct(CY, H);
     root.append(pathElement('span', rootQuestion));
     stage.append(root);
-    for (const group of ideaGroups) {
+    ideaGroups.forEach((group, order) => {
       const { branch, ideas } = geometry.get(group.id);
       const button = branchButton(group, 'tree-branch');
       button.style.left = pct(branch.x, W);
       button.style.top = pct(branch.y, H);
+      // Branches grow out of the root on arrival.
+      button.style.setProperty('--fx', ((CX - branch.x) / W * 100).toFixed(2) + 'cqw');
+      button.style.setProperty('--fy', ((CY - branch.y) / W * 100).toFixed(2) + 'cqw');
+      button.style.animationDelay = (500 + order * 120) + 'ms';
       stage.append(button);
       group.nodes.forEach((node, index) => {
-        const idea = ideaButton(node, group, { ...ideas[index], index });
+        const idea = ideaButton(node, group, { ...ideas[index], index, from: branch });
         idea.tabIndex = -1;
         stage.append(idea);
       });
-    }
-    return stage;
+    });
+    return wrap;
   }
 
   function accordion() {
@@ -386,6 +398,12 @@ const ideaMap = (() => {
       }
       parts.push(pathElement('h3', 'Connects to'), links);
     }
+    parts.forEach((part, index) => {
+      if (part !== close) {
+        part.classList.add('in');
+        part.style.animationDelay = (120 + index * 40) + 'ms';
+      }
+    });
     return parts;
   }
 
@@ -416,6 +434,7 @@ const ideaMap = (() => {
 
     sheet.dataset.open = String(Boolean(node));
     scrim.dataset.open = String(Boolean(node));
+    view.querySelector('.stage-wrap').dataset.shift = String(Boolean(node));
     sheet.inert = !node;
     if (node) {
       sheet.replaceChildren(...sheetContent(node));
@@ -449,21 +468,23 @@ const ideaMap = (() => {
   function build() {
     view = pathElement('div', '', 'tree-view');
     const header = pathElement('header', '', 'tree-header');
-    heading = pathElement('h1', 'The Tree');
+    heading = pathElement('h1', 'The Tree', 'rise');
     const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
     const intro = pathElement('p', ideas + ' ideas on ' + ideaGroups.length
-      + ' branches. Open a branch to see its ideas, then choose one to read about it.', 'tree-intro');
-    const tools = pathElement('div', '', 'tree-tools');
-    const grow = pathElement('button', 'Open every branch', 'text-button');
+      + ' branches. Open a branch to see its ideas, then choose one to read about it.', 'tree-intro rise');
+    intro.style.setProperty('--d', '200ms');
+    const tools = pathElement('div', '', 'tree-tools rise');
+    tools.style.setProperty('--d', '320ms');
+    const grow = pathElement('button', 'Open every branch', 'btn-ghost is-dark');
     grow.type = 'button';
     grow.dataset.action = 'grow';
-    const prune = pathElement('button', 'Close every branch', 'text-button');
+    const prune = pathElement('button', 'Close every branch', 'btn-ghost');
     prune.type = 'button';
     prune.dataset.action = 'prune';
-    tools.append(grow, prune, pathLink('Browse by era', '#tree/history', 'text-link'));
+    tools.append(grow, prune, pathLink('Browse by era', '#tree/history', 'lk'));
     header.append(heading, intro, tools);
 
-    sheet = pathElement('aside', '', 'tree-sheet');
+    sheet = pathElement('aside', '', 'tree-sheet glass');
     sheet.setAttribute('aria-labelledby', 'tree-sheet-title');
     scrim = pathElement('div', '', 'tree-scrim');
     scrim.dataset.close = '';

@@ -1,149 +1,165 @@
-/* The Tree: a radial map on wide screens, an accordion on phones.
+/* The Tree: a map on wide screens, an accordion on smaller ones.
    Branch colours appear here and on other Tree pages only. */
 .tree-view { position: relative; }
-.tree-header { display: grid; gap: 16px; }
-.tree-header h1 { font-size: var(--t-hero); }
-.tree-intro { max-width: 52ch; color: var(--mute); font-size: 18px; }
-.tree-tools { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.tree-header { position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.tree-header h1 { flex-basis: 100%; font-size: clamp(80px, 11vw, 150px); line-height: .84; letter-spacing: -.045em; }
+.tree-intro { max-width: 46ch; color: var(--mute); font-size: 18px; }
+.tree-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.tree-tools .lk { margin-left: 8px; }
 .tree-dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--c); }
 
-/* The map. Positions are percentages of a 1200 by 820 stage. */
-.tree-stage { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 1200 / 820; margin: 8px auto 0; container-type: inline-size; }
+/* The stage: a field of dots fading out at the edges. It slides aside when an idea opens. */
+.stage-wrap { margin-top: 8px; transform-origin: 50% 45%; transition: transform 1s cubic-bezier(.34, 1.3, .64, 1); }
+.stage-wrap[data-shift="true"] { transform: translateX(-16%) scale(.82); }
+.tree-stage { position: relative; width: 100%; max-width: 1200px; aspect-ratio: 1200 / 820; margin: 0 auto; container-type: inline-size; }
+.tree-stage::before {
+  content: ""; position: absolute; inset: -4% -6%; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--ink) 14%, transparent) 1px, transparent 1.6px) 0 0 / 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 58% at 50% 50%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 60% 58% at 50% 50%, #000 50%, transparent 100%);
+}
 .tree-stage .tree-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tree-trunk, .tree-twig { fill: none; stroke-linecap: round; }
-.tree-trunk { stroke-width: 2.2; }
-.tree-twig {
-  stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset var(--dur) var(--ease-out);
-}
-/* The one signature move: a branch draws out, then its ideas appear along it. */
-.tree-twig[data-open="true"] { stroke-dashoffset: 0; transition: stroke-dashoffset var(--dur-slow) var(--ease-out) var(--delay); }
+.tree-trunk { stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.view:not([hidden]) .tree-trunk { animation: draw-in 1.3s var(--out) .4s forwards; }
+@keyframes draw-in { to { stroke-dashoffset: 0; } }
+.tree-twig { stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s var(--out); }
+.tree-twig[data-open="true"] { stroke-dashoffset: 0; transition: stroke-dashoffset 1s var(--out) var(--delay); }
+.tree-stage .orbit { fill: none; stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-dasharray: 2 9; animation: spin 50s linear infinite; }
+.tree-stage .orbit.rev { stroke: color-mix(in srgb, var(--patina) 35%, transparent); stroke-dasharray: 1 14; animation-duration: 80s; animation-direction: reverse; }
 .tree-root-dot { fill: var(--ink); }
-.tree-drawing .tree-twig { stroke-dashoffset: 0; }
+.tree-drawing .tree-twig, .tree-drawing .tree-trunk { stroke-dashoffset: 0; animation: none; }
+.tree-hit { fill: transparent; }
 
 .tree-root, .tree-branch, .tree-stage .tree-idea { position: absolute; transform: translate(-50%, -50%); }
+/* The root breathes slowly, like something alive. */
 .tree-root {
-  display: grid; place-items: center; width: clamp(120px, 17cqw, 190px); aspect-ratio: 1; padding: 16px;
-  border: 1px solid var(--ink); border-radius: 50%; background: var(--marble);
-  font: 500 clamp(15px, 1.9cqw, 21px)/1.15 var(--serif); text-align: center; text-wrap: balance;
-  transition: transform var(--dur-press) var(--ease-out);
+  display: grid; place-items: center; width: clamp(150px, 18cqw, 216px); aspect-ratio: 1; padding: clamp(20px, 2.6cqw, 34px);
+  border: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2a2c33, #0E0F12 70%); color: #F3F2EE;
+  font: 300 clamp(17px, 2cqw, 25px)/1.12 var(--serif); text-align: center; text-wrap: balance;
+  box-shadow: 0 30px 60px -20px rgba(14, 15, 18, .55); transition: box-shadow .5s var(--out);
 }
-.tree-root:active { transform: translate(-50%, -50%) scale(.97); }
+.view:not([hidden]) .tree-root { animation: root-in 1.3s var(--spring) backwards, breathe 6s ease-in-out 1.3s infinite; }
+@keyframes root-in { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
+@keyframes breathe { 50% { transform: translate(-50%, -50%) scale(1.025); } }
 .tree-branch {
-  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px 8px 16px;
-  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--marble); color: var(--ink); text-align: left;
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-press) var(--ease-out);
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px 10px 16px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  color: var(--ink); text-align: left; white-space: nowrap; box-shadow: 0 12px 30px -16px rgba(14, 15, 18, .4);
+  transition: background-color .4s var(--out), color .4s var(--out), transform .5s var(--spring), box-shadow .4s var(--out), border-color .4s var(--out);
 }
-.tree-branch:active { transform: translate(-50%, -50%) scale(.97); }
-.tree-branch[aria-expanded="true"] { background: var(--c); border-color: var(--c); color: var(--on-branch); }
+.view:not([hidden]) .tree-branch { animation: branch-in 1.1s var(--spring) backwards; }
+@keyframes branch-in { from { transform: translate(calc(-50% + var(--fx)), calc(-50% + var(--fy))) scale(.2); opacity: 0; } }
+.tree-branch[aria-expanded="true"] { background: var(--c); border-color: var(--c); color: var(--on-branch); box-shadow: 0 16px 36px -14px var(--c); }
+.tree-branch .tree-dot { width: 12px; height: 12px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); }
 .tree-branch[aria-expanded="true"] .tree-dot { background: var(--on-branch); }
 .tree-branch-label { display: grid; }
-.tree-branch-name { font: 500 clamp(18px, 2.1cqw, 24px)/1.05 var(--serif); white-space: nowrap; }
-.tree-branch-count { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; }
-.tree-toggle { position: relative; width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 50%; opacity: .7; transition: transform var(--dur) var(--ease-out); }
+.tree-branch-name { font: 400 clamp(20px, 2.1cqw, 27px)/1 var(--serif); }
+.tree-branch-count { margin-top: 3px; font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+.tree-toggle { position: relative; width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 50%; transition: transform .6s var(--spring); }
 .tree-toggle::before, .tree-toggle::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%); }
 .tree-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
-[aria-expanded="true"] > .tree-toggle { transform: rotate(45deg); }
+[aria-expanded="true"] > .tree-toggle { transform: rotate(135deg); }
 
 .tree-idea {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border: 1px solid var(--line);
-  border-radius: var(--r-pill); background: var(--marble); color: var(--ink);
-  font: 500 clamp(15px, 1.75cqw, 20px)/1.1 var(--serif); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 9px; padding: 7px 16px 7px 11px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--paper); color: var(--ink); font: 500 clamp(15px, 1.7cqw, 21px)/1.1 var(--serif); white-space: nowrap;
+  box-shadow: 0 10px 24px -18px rgba(14, 15, 18, .5);
 }
 .tree-idea::before { content: ""; position: absolute; inset: -8px -4px; }
+/* Ideas grow out of their branch: from its centre, small, then spring into place. */
 .tree-stage .tree-idea {
-  opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(.95);
-  transition: opacity var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  opacity: 0; pointer-events: none; transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(.15);
+  transition: transform .6s var(--out), opacity .35s var(--out), background-color .3s var(--out), color .3s var(--out), box-shadow .3s var(--out);
 }
-.tree-stage .tree-idea[data-side="right"] { transform: translate(0, -50%) scale(.95); transform-origin: left center; }
-.tree-stage .tree-idea[data-side="left"] { transform: translate(-100%, -50%) scale(.95); transform-origin: right center; flex-direction: row-reverse; padding: 6px 10px 6px 14px; }
+.tree-stage .tree-idea[data-side="right"] { transform-origin: left center; }
+.tree-stage .tree-idea[data-side="left"] { flex-direction: row-reverse; padding: 7px 11px 7px 16px; transform-origin: right center; }
+.tree-stage .tree-idea[data-side="right"]:not([data-open="true"]) { transform: translate(0, -50%) translate(var(--dx), var(--dy)) scale(.15); }
+.tree-stage .tree-idea[data-side="left"]:not([data-open="true"]) { transform: translate(-100%, -50%) translate(var(--dx), var(--dy)) scale(.15); }
 .tree-stage .tree-idea[data-open="true"] {
   opacity: 1; pointer-events: auto;
-  transition: opacity var(--dur) var(--ease-out) var(--delay), transform var(--dur) var(--ease-out) var(--delay), background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  transition: transform 1s var(--spring) var(--delay), opacity .5s var(--out) var(--delay), background-color .3s var(--out), color .3s var(--out), box-shadow .3s var(--out);
 }
-.tree-idea[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--on-branch); }
+.tree-stage .tree-idea[data-side="right"][data-open="true"] { transform: translate(0, -50%); }
+.tree-stage .tree-idea[data-side="left"][data-open="true"] { transform: translate(-100%, -50%); }
+.tree-idea[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: var(--on-branch); box-shadow: 0 14px 30px -12px var(--c); }
 .tree-idea[aria-pressed="true"] .tree-dot { background: var(--on-branch); }
-.tree-idea[data-linked="true"] { border-color: var(--c); }
+.tree-idea[data-linked="true"] { animation: ring 1.8s ease-out infinite; }
+@keyframes ring { 0% { box-shadow: 0 0 0 2px var(--patina), 0 0 0 2px rgba(47, 90, 76, .4); } 100% { box-shadow: 0 0 0 2px var(--patina), 0 0 0 14px rgba(47, 90, 76, 0); } }
 @media (hover: hover) and (pointer: fine) {
-  .tree-branch:not([aria-expanded="true"]):hover, .tree-idea:not([aria-pressed="true"]):hover { border-color: var(--c); }
-  .tree-root:hover { background: var(--paper); }
+  .tree-branch:hover { transform: translate(-50%, -50%) scale(1.05); }
+  .tree-root:hover { box-shadow: 0 30px 60px -20px rgba(14, 15, 18, .55), 0 0 0 10px var(--patina-glow); }
+  .tree-stage .tree-idea[data-side="right"][data-open="true"]:hover { transform: translate(0, -50%) scale(1.08); transition: transform .5s var(--spring), background-color .3s, color .3s; }
+  .tree-stage .tree-idea[data-side="left"][data-open="true"]:hover { transform: translate(-100%, -50%) scale(1.08); transition: transform .5s var(--spring), background-color .3s, color .3s; }
 }
 
-/* Phone accordion */
+/* Accordion for smaller screens */
 .tree-accordion { display: none; }
-.tree-accordion-root { margin: 28px 0 8px; font: 400 26px/1.2 var(--serif); }
+.tree-accordion-root { margin: 36px 0 12px; font: 300 30px/1.15 var(--serif); }
 .tree-accordion-branch { border-top: 1px solid var(--line); }
 .tree-accordion-branch:last-child { border-bottom: 1px solid var(--line); }
-.tree-accordion-head {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 0;
-  border: 0; background: none; color: var(--ink); text-align: left;
-}
-.tree-accordion-head .tree-branch-name { font-size: 28px; }
-.tree-accordion-head .tree-toggle { margin-left: auto; width: 32px; height: 32px; }
-.tree-accordion-head[aria-expanded="true"] .tree-toggle { background: var(--c); border-color: var(--c); color: var(--on-branch); opacity: 1; }
-.tree-accordion-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-slow) var(--ease-out); }
+.tree-accordion-head { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 80px; padding: 14px 4px; border: 0; background: none; color: var(--ink); text-align: left; }
+.tree-accordion-head .tree-branch-name { font-size: 32px; }
+.tree-accordion-head .tree-toggle { margin-left: auto; width: 34px; height: 34px; border-color: var(--line); transition: transform .6s var(--spring), background-color .3s var(--out), color .3s var(--out); }
+.tree-accordion-head[aria-expanded="true"] .tree-toggle { background: var(--c); border-color: var(--c); color: var(--on-branch); }
+.tree-accordion-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--out); }
 .tree-accordion-branch[data-open="true"] .tree-accordion-body { grid-template-rows: 1fr; }
-.tree-accordion-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; overflow: hidden; padding-left: 24px; }
-.tree-accordion-branch[data-open="true"] .tree-accordion-inner { padding-bottom: 20px; }
-.tree-accordion-question { margin-bottom: 4px; color: var(--mute); }
-.tree-accordion .tree-idea { position: relative; min-height: 44px; font-size: 20px; }
+.tree-accordion-inner { display: flex; flex-wrap: wrap; gap: 8px; overflow: hidden; padding-left: 26px; }
+.tree-accordion-branch[data-open="true"] .tree-accordion-inner { padding-bottom: 24px; }
+.tree-accordion-question { flex-basis: 100%; margin-bottom: 6px; color: var(--mute); }
+.tree-accordion .tree-idea { position: relative; min-height: 44px; font-size: 19px; }
 
-/* Detail sheet: solid paper over a scrim */
-.tree-scrim {
-  position: fixed; inset: 0; z-index: 60; background: var(--scrim);
-  opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease-out);
-}
+/* Detail sheet: glass that slides in out of a blur */
+.tree-scrim { position: fixed; inset: 0; z-index: 55; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .5s var(--out); }
 .tree-scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
 .tree-sheet {
-  position: fixed; z-index: 61; top: 16px; right: 16px; bottom: 16px; width: min(460px, calc(100% - 32px));
-  overflow-y: auto; overscroll-behavior: contain; padding: 32px 32px 40px;
-  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper);
-  transform: translateX(calc(100% + 24px)); visibility: hidden;
-  transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
+  position: fixed; z-index: 60; top: 92px; right: 24px; bottom: 24px; width: min(440px, calc(100% - 48px)); overflow-y: auto; overscroll-behavior: contain;
+  padding: 38px 36px; border-radius: 32px; scrollbar-width: none; visibility: hidden;
+  transform: translateX(calc(100% + 40px)) scale(.96); opacity: .4; filter: blur(8px);
+  transition: transform .8s var(--spring), opacity .5s var(--out), filter .6s var(--out), visibility 0s linear .8s;
 }
-.tree-sheet[data-open="true"] { transform: none; visibility: visible; transition: transform var(--dur-slow) var(--ease-out); }
-.sheet-close { position: absolute; top: 16px; right: 16px; }
-.tree-sheet h2 { overflow-wrap: break-word; margin-right: 44px; font: 400 clamp(40px, 5vw, 56px)/.95 var(--serif); letter-spacing: -.03em; }
+.tree-sheet[data-open="true"] { transform: none; opacity: 1; filter: none; visibility: visible; transition: transform .8s var(--spring), opacity .5s var(--out), filter .6s var(--out); }
+.tree-sheet .in { animation: rise .8s var(--out) backwards; }
+.sheet-close { position: absolute; top: 22px; right: 22px; border: 1px solid var(--line); background: var(--paper); }
+.tree-sheet h2 { margin: 6px 44px 0 0; font: 400 clamp(44px, 5vw, 58px)/.95 var(--serif); letter-spacing: -.03em; overflow-wrap: break-word; }
 .tree-sheet h2:focus { outline: none; }
-.sheet-meta { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--mute); font-size: 14px; }
+.sheet-meta { display: flex; align-items: center; gap: 8px; margin-top: 16px; color: var(--mute); font-size: 14px; }
 .sheet-names { margin-top: 6px; color: var(--mute); font-size: 14px; }
-.sheet-idea { margin-top: 22px; font: 400 24px/1.3 var(--serif); }
+.sheet-idea { margin-top: 24px; font: 400 26px/1.25 var(--serif); }
 .tree-sheet h3 { margin-top: 30px; font: 500 13px/1.3 var(--sans); letter-spacing: 0; color: var(--mute); }
-.sheet-concepts > div { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.sheet-concepts dt { font: 500 21px/1.15 var(--serif); }
-.sheet-concepts dd { margin-top: 6px; font-size: 15px; line-height: 1.6; }
+.sheet-concepts > div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.sheet-concepts dt { font: 500 22px/1.1 var(--serif); }
+.sheet-concepts dd { margin-top: 6px; font-size: 14.5px; line-height: 1.6; }
 .sheet-links, .sheet-connections { margin: 6px 0 0; padding: 0; list-style: none; }
 .sheet-connection {
-  display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 12px 0;
-  border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left;
+  display: flex; align-items: flex-start; gap: 12px; width: calc(100% + 24px); margin: 0 -12px; padding: 14px 12px; border: 0; border-radius: 14px;
+  background: none; color: var(--ink); text-align: left; transition: background-color .3s var(--out), transform .5s var(--spring);
 }
 .sheet-connection .tree-dot { margin-top: 8px; }
-.sheet-connection-title { display: block; font: 500 21px/1.15 var(--serif); }
-.sheet-connection-label { display: block; margin-top: 4px; color: var(--mute); font-size: 14px; }
-@media (hover: hover) and (pointer: fine) { .sheet-connection:hover .sheet-connection-title { text-decoration: underline; text-decoration-thickness: 1px; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .tree-twig, .tree-twig[data-open="true"] { stroke-dasharray: none; transition: opacity var(--dur) var(--ease-out); opacity: 0; }
-  .tree-twig[data-open="true"] { opacity: 1; }
-  .tree-stage .tree-idea { transition-delay: 0s !important; }
-  .tree-stage .tree-idea[data-side="right"] { transform: translate(0, -50%); }
-  .tree-stage .tree-idea[data-side="left"] { transform: translate(-100%, -50%); }
-  .tree-sheet { transform: none; opacity: 0; transition: opacity var(--dur) var(--ease-out), visibility 0s linear var(--dur); }
-  .tree-sheet[data-open="true"] { opacity: 1; transition: opacity var(--dur) var(--ease-out); }
-  .tree-accordion-body { transition: none; }
+.sheet-connection-title { display: block; font: 500 22px/1.1 var(--serif); }
+.sheet-connection-label { display: block; margin-top: 4px; color: var(--mute); font-size: 13.5px; }
+@media (hover: hover) and (pointer: fine) {
+  .sheet-connection:hover { background: var(--line); transform: translateX(4px); }
+  .sheet-close:hover { transform: rotate(90deg) scale(1.08); }
 }
 
-/* Below this width the map's idea labels crowd their branches, so the accordion takes over. */
+@media (prefers-reduced-motion: reduce) {
+  .tree-twig, .tree-twig[data-open="true"], .tree-trunk { stroke-dasharray: none; }
+  .tree-twig { opacity: 0; transition: opacity .2s; }
+  .tree-twig[data-open="true"] { opacity: 1; }
+  .stage-wrap[data-shift="true"] { transform: none; }
+}
+
+/* Below this width the map's labels crowd their branches, so the accordion takes over. */
 @media (max-width: 1020px) {
-  .tree-stage { display: none; }
+  .stage-wrap { display: none; }
   .tree-accordion { display: block; }
 }
 @media (max-width: 760px) {
-  .tree-header h1 { font-size: clamp(64px, 18vw, 96px); }
+  .tree-header h1 { font-size: clamp(72px, 20vw, 110px); }
   .tree-sheet {
-    top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 86vh;
-    padding: 28px var(--gutter) calc(32px + env(safe-area-inset-bottom));
-    border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0; transform: translateY(100%);
+    top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-height: 86vh; padding: 30px var(--gutter) calc(32px + env(safe-area-inset-bottom));
+    border-radius: 28px 28px 0 0; transform: translateY(100%); filter: none;
   }
   .tree-sheet[data-open="true"] { transform: none; }
 }

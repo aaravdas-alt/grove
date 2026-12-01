@@ -3,11 +3,13 @@
 /* ---------- Sheets: dialogs are solid paper over a scrim ---------- */
 .reading-dialog, .account-dialog {
   width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow: auto;
-  padding: clamp(24px, 4vw, 32px); border: 1px solid var(--line); border-radius: var(--r-lg);
-  background: var(--paper); color: var(--ink);
+  padding: clamp(26px, 4vw, 36px); border: 1px solid var(--glass-edge); border-radius: 32px; color: var(--ink);
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7);
+  box-shadow: var(--glass-shadow);
 }
-.reading-dialog[open], .account-dialog[open] { animation: pop-in var(--dur) var(--ease-out); }
-.reading-dialog::backdrop, .account-dialog::backdrop { background: var(--scrim); animation: fade-in var(--dur) var(--ease-out); }
+.reading-dialog[open], .account-dialog[open] { animation: dialog-in .7s var(--out); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(8px); } }
+.reading-dialog::backdrop, .account-dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fade-in .5s var(--out); }
 .reading-dialog h2, .account-dialog h2 { font-size: 36px; margin-bottom: 8px; }
 .reading-dialog > p + p { margin-top: 12px; }
 .reading-dialog > .secondary-button { margin-top: 20px; }
@@ -47,9 +49,8 @@
 .notebook-view { max-width: 920px; }
 .notebook-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 24px 0 8px; }
 .notebook-toolbar .study-field { flex: 1; min-width: 220px; margin: 0; }
-.notebook-list { border-bottom: 1px solid var(--line); }
-.notebook-list:empty { border: 0; }
-.notebook-card { padding: 28px 0; border-top: 1px solid var(--line); }
+.notebook-list { display: grid; gap: 18px; }
+.notebook-card { padding: clamp(24px, 3.5vw, 36px); border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); box-shadow: var(--card-shadow); animation: rise .8s var(--out) backwards; }
 .notebook-card h2 { font-size: var(--t-h3); }
 .notebook-card > .study-hint { margin-top: 8px; }
 .notebook-prompt { margin-top: 16px; }

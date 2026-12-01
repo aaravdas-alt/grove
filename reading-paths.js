@@ -580,7 +580,7 @@ function pathQuotation(quotation, attribution, url) {
   return figure;
 }
 
-function renderPaths() {
+function renderPaths(target = 'paths-list') {
   const cards = readingPaths.map((path) => {
     const progress = preferences.paths[path.id];
     const last = Number.isInteger(progress?.index) && path.steps[progress.index] ? progress.index : 0;
@@ -621,7 +621,7 @@ function renderPaths() {
     card.append(link);
     return card;
   });
-  get('paths-list').replaceChildren(...cards);
+  get(target).replaceChildren(...cards);
 }
 
 function renderPath(path, index, origin) {
