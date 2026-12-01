@@ -520,7 +520,7 @@ function route() {
     heading = get(showPaths ? 'paths-title' : query || byAuthor || searchGuidance.hasFilters(filters) ? 'explore-title' : showTexts ? 'archive-results-title' : 'hero-title');
   }
   heading.tabIndex = -1;
-  document.title = (pageTitle ? pageTitle + ' · ' : '') + 'Pages';
+  document.title = (pageTitle ? pageTitle + ' – ' : '') + 'Grove';
   if (showPuzzleIndex || (next === 'library' && (query || byAuthor || showTexts || showPaths || searchGuidance.hasFilters(filters)))) {
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ block: 'start' });

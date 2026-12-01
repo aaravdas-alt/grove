@@ -1,0 +1,15 @@
+/* Grove design tokens. Generated from tokens.json. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap");
+:root {
+  --marble: #F3F2EE; --paper: #FBFBF8; --ink: #0E0F12; --mute: #6B6C70; --line: rgba(14, 15, 18, .12);
+  --patina: #2F5A4C; --patina-soft: #A9C9B8; --patina-glow: rgba(47, 90, 76, .14);
+  --b-existence: #B5532F; --b-knowledge: #3E5C76; --b-ethics: #A88228; --b-society: #6B4E71;
+  --serif: "Cormorant Garamond", Georgia, serif; --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  --t-hero: clamp(64px, 9vw, 132px); --t-display: clamp(48px, 6vw, 80px); --t-h2: clamp(40px, 5vw, 72px); --t-h3: clamp(28px, 3vw, 40px);
+  --gutter: clamp(20px, 4vw, 40px); --section: clamp(96px, 14vw, 180px); --container: 1200px;
+  --r-sm: 12px; --r-md: 20px; --r-lg: 28px; --r-xl: 40px; --r-pill: 999px; --r-arch: 999px 999px 10px 10px;
+  /* Motion. UI enters and leaves with --ease-out. Things that move across the screen use --ease-in-out.
+     --spring (overshoot) is only for something the reader drags and lets go. See ANTI-SLOP.md §5. */
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.645, .045, .355, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-press: 100ms; --dur-fast: 160ms; --dur: 220ms; --dur-slow: 300ms;
+}

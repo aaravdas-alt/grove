@@ -860,7 +860,7 @@ const archive = (() => {
         title: book.title, author: book.author, work: book.title,
         section: passageSection(position, book.count, text), source: source(book), edition: 'Project Gutenberg edition', quoteKind: 'quote'
       }, targets, original);
-      document.title = book.title + ' · Pages';
+      document.title = book.title + ' – Grove';
     } catch {
       if (!isCurrent()) return;
       title.textContent = 'Passage unavailable';

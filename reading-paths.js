@@ -371,7 +371,7 @@ const readingPaths = [
           'This is a practical exercise in judgment. One friend might appreciate a blunt correction while another would prefer a private conversation. You can use your own experience to recognize that dignity matters and then use your knowledge of the other person to decide how to respect theirs.'
         ],
         excerpt: ["What you do not want done to yourself, do not do to others.", "Confucius · Analects, Book XV, trans. James Legge", "https://www.gutenberg.org/ebooks/3330"],
-        source: ['Confucius · Analects, Book XV, guided reading on Pages', '#read/confucius-reciprocity'],
+        source: ['Confucius · Analects, Book XV, guided reading on Grove', '#read/confucius-reciprocity'],
         prompt: 'How should reciprocity work when another person wants something different from what you would want?'
       },
       {
@@ -426,7 +426,7 @@ const readingPaths = [
           'This introduces a difficult test. People may prefer an easier pleasure when tired and still judge a more demanding activity worth choosing in general. Read Mill’s comparison with this distinction in mind, then ask how you would tell the difference between a considered preference and deference to what others say is superior.'
         ],
         excerpt: ["quality is considered as well as quantity", "John Stuart Mill · Utilitarianism, ch. II", "https://www.gutenberg.org/files/11224/11224-h/11224-h"],
-        source: ['John Stuart Mill · Utilitarianism, Chapter II, guided reading on Pages', '#read/mill-greatest-happiness'],
+        source: ['John Stuart Mill · Utilitarianism, Chapter II, guided reading on Grove', '#read/mill-greatest-happiness'],
         prompt: 'What activity would you choose even if a different one was easier and more immediately pleasant?'
       },
       {
@@ -479,7 +479,7 @@ const readingPaths = [
           'The argument leaves something to examine. People can agree that excellent activity matters and still disagree about which activities deserve the most time. Read the guided passage and notice how Aristotle moves from asking what human beings do distinctively to asking what it would mean to do it well.'
         ],
         excerpt: ["for this we choose always for its own sake, and never with a view to anything further", "Aristotle · Nicomachean Ethics I.7, trans. D. P. Chase", "https://www.gutenberg.org/files/8438/8438-h/8438-h.htm"],
-        source: ['Aristotle · Nicomachean Ethics I.7, with a guided reading on Pages', '#read/good-life'],
+        source: ['Aristotle · Nicomachean Ethics I.7, with a guided reading on Grove', '#read/good-life'],
         prompt: 'What activity is worth doing for its own sake in your life? What would make it part of flourishing rather than a single pleasant moment?'
       },
       {

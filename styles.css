@@ -40,7 +40,7 @@ svg { width: 17px; height: 17px; flex: none; display: block; }
 .site-header { border-bottom: 1px solid var(--line); }
 .header-inner { min-height: 66px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 27px/1 var(--serif); text-decoration: none; white-space: nowrap; }
-.brand-icon { width: 34px; height: 34px; justify-content: center; border-radius: 9px; background: var(--accent); color: #fff7e8; }
+.wordmark { display: block; width: auto; height: 44px; }
 .brand-icon svg { width: 20px; height: 20px; }
 .site-header nav { display: flex; align-items: stretch; align-self: stretch; gap: 29px; }
 .site-header nav a { position: relative; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px; }

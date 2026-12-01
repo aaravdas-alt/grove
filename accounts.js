@@ -204,7 +204,7 @@ const accounts = (() => {
   }
   function render(mode = 'login') {
     const body = node('div', '', 'account-body');
-    const title = node('h2', user ? 'Your account' : mode === 'signup' ? 'Create your Pages account' : mode === 'recover' ? 'Reset your password' : 'Sign in to Pages');
+    const title = node('h2', user ? 'Your account' : mode === 'signup' ? 'Create your Grove account' : mode === 'recover' ? 'Reset your password' : 'Sign in to Grove');
     title.id = 'account-title';
     const close = action('Close', () => { if (!dialog.dataset.recovery) dialog.close(); });
     const header = node('div', '', 'account-dialog-header');

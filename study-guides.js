@@ -1,7 +1,7 @@
 'use strict';
 
 // Curated study notes interpret the guided readings.
-// Evidence marked as lesson comes from Pages' explanatory text.
+// Evidence marked as lesson comes from Grove's explanatory text.
 const studyGuides = {
   "read/examined-life": {
     "claim": "Socrates treats examining our beliefs and conduct as a central human good.",

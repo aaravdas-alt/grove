@@ -81,7 +81,7 @@ const studyTools = (() => {
       key: 'path/' + path.id + '/' + (index + 1), route: pathHref(path, index),
       title: step.title, author: step.author || path.author || 'Early Buddhist teachings',
       work: step.excerpt?.[1] || path.title, section: 'Lesson ' + (index + 1),
-      edition: step.excerpt?.[1] || 'Pages guided lesson', source: step.excerpt?.[2] || step.source[1],
+      edition: step.excerpt?.[1] || 'Grove guided lesson', source: step.excerpt?.[2] || step.source[1],
       path: path.id, quoteKind: step.excerpt ? 'quote' : 'lesson'
     };
   }
@@ -117,7 +117,7 @@ const studyTools = (() => {
   function citation(entry) {
     const parts = [entry.author, entry.work, entry.section, entry.edition].filter(Boolean);
     const unique = [...new Set(parts)];
-    if (entry.quoteKind === 'lesson') unique.push('Pages lesson text');
+    if (entry.quoteKind === 'lesson') unique.push('Grove lesson text');
     return unique.join(' · ') + (entry.source ? '\n' + entry.source : '');
   }
 
@@ -386,7 +386,7 @@ const studyTools = (() => {
 
   function notebookMarkdown() {
     const entries = loadNotebook().entries;
-    return ['# Pages reading notebook', '', ...entries.flatMap((entry) => [
+    return ['# Grove reading notebook', '', ...entries.flatMap((entry) => [
       '## ' + entry.title, '', entry.prompt || '', '',
       entry.quote ? '> ' + entry.quote.replace(/\n/g, '\n> ') : '', '',
       entry.note, '', entry.objection ? 'Question or objection\n\n' + entry.objection : '', '',
