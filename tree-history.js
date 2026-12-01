@@ -199,7 +199,7 @@ const historyMap = (() => {
   const destinations = new Set([...entries.keys(), ...philosophyHistory.map(era => era.id)]);
   const href = id => '#tree/map/' + id;
 
-  const branchColors = { meaning: '--b-existence', knowledge: '--b-knowledge', ethics: '--b-ethics', society: '--b-society' };
+  const branchColors = { meaning: '--b-existence', knowledge: '--b-knowledge', ethics: '--b-ethics', society: '--b-society', freedom: '--b-freedom', mind: '--b-mind' };
   let branchOf;
   function colorFor(id) {
     // Tie each movement to the Tree branch it grows on, when it has one.

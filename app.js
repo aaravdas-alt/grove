@@ -249,8 +249,8 @@ function setCount(element, value) {
 function drawTeaser(svg) {
   const ns = 'http://www.w3.org/2000/svg';
   const cx = 640, cy = 430, rad = Math.PI / 180;
-  const angles = { meaning: 215, knowledge: 325, ethics: 35, society: 145 };
-  const tints = { meaning: '#E0805C', knowledge: '#9DB4C8', ethics: '#D9B65A', society: '#C3A6C6' };
+  const angles = { meaning: 215, freedom: 180, ethics: 145, knowledge: 325, society: 0, mind: 35 };
+  const tints = { meaning: '#E0805C', knowledge: '#9DB4C8', ethics: '#D9B65A', society: '#C3A6C6', freedom: '#7FB8B6', mind: '#B9C27A' };
   const curve = (x1, y1, x2, y2) => 'M' + x1 + ' ' + y1 + ' C' + (x1 + x2) / 2 + ' ' + y1 + ' ' + (x1 + x2) / 2 + ' ' + y2 + ' ' + x2 + ' ' + y2;
   const make = (tag, attributes, range) => {
     const node = document.createElementNS(ns, tag);
@@ -267,7 +267,7 @@ function drawTeaser(svg) {
       'cover ' + (10 + index * 3) + '% cover ' + (28 + index * 3) + '%'));
     dots.push(make('circle', { class: 'pop', cx: bx, cy: by, r: 11, fill: tints[group.id] }, 'cover ' + (26 + index * 3) + '% cover ' + (32 + index * 3) + '%'));
     group.nodes.forEach((node, position) => {
-      const a = (angle + (position - (group.nodes.length - 1) / 2) * 12.5) * rad;
+      const a = (angle + (position - (group.nodes.length - 1) / 2) * 4.5) * rad;
       const ix = cx + 500 * Math.cos(a), iy = cy + 375 * Math.sin(a);
       lines.push(make('path', { class: 'drw', pathLength: 1, d: curve(bx, by, ix, iy), stroke: 'rgba(243,242,238,.28)', 'stroke-width': 1.2 },
         'cover ' + (30 + k * 1.2) + '% cover ' + (44 + k * 1.2) + '%'));
@@ -772,9 +772,16 @@ function slidePill(pill, target) {
   const visible = target && target.offsetWidth > 0;
   pill.style.opacity = visible ? '1' : '0';
   if (!visible) return;
+  // Measure from the pill's own container: the target may sit inside a positioned wrapper,
+  // like the search mode labels, which would otherwise make every offset read as zero.
+  let x = 0, y = 0;
+  for (let node = target; node && node !== pill.offsetParent; node = node.offsetParent) {
+    x += node.offsetLeft;
+    y += node.offsetTop;
+  }
   pill.style.width = target.offsetWidth + 'px';
   pill.style.height = target.offsetHeight + 'px';
-  pill.style.transform = 'translate(' + target.offsetLeft + 'px, ' + target.offsetTop + 'px)';
+  pill.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
 }
 
 function placePills() {

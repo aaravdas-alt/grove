@@ -8,7 +8,7 @@ Read this with [`DESIGN.md`](DESIGN.md), which sets the visual and motion standa
 
 ## 1. The story
 
-Plato taught in a grove of olive trees outside Athens, the grove of Academus. The word *academy* comes from that place. A grove is also many trees growing from shared ground, which is how the site works: one question at the root ("How should we understand and live in the world?"), four branches, a set of ideas on each, and every reading a way in.
+Plato taught in a grove of olive trees outside Athens, the grove of Academus. The word *academy* comes from that place. A grove is also many trees growing from shared ground, which is how the site works: one question at the root ("How should we understand and live in the world?"), six branches, a set of ideas on each, and every reading a way in.
 
 **What a reader gets:** a passage they can finish in a few minutes, a note that explains it in plain English, and a next reading.
 
@@ -93,7 +93,7 @@ Ink on marble, with one living accent.
 | `--patina` | #2F5A4C | #A9C9B8 | The accent: primary buttons, active states, search highlights |
 | `--patina-soft` | #A9C9B8 | | Accent on ink |
 
-**Branch colours** belong to The Tree and anything tagged to a branch: Cinnabar #B5532F (Existence), Slate #3E5C76 (Knowledge), Gold leaf #A88228 (Ethics), Aubergine #6B4E71 (Society). They also tint the ambient light on Tree pages.
+**Branch colours** belong to The Tree and anything tagged to a branch: Cinnabar #B5532F (Existence), Slate #3E5C76 (Knowledge), Gold leaf #A88228 (Ethics), Aubergine #6B4E71 (Society), Verdigris #2C6E6F (Freedom), Olive #6F7A35 (Mind and the good life). They also tint the ambient light on Tree pages.
 
 Patina is the only accent colour in text and controls. It is never used to colour a word inside a heading.
 

@@ -48,6 +48,28 @@ const ideaGroups = [
           ['Craving', 'Notice the difference between enjoying a good experience and insisting that it stay exactly as it is.']
         ],
         links: [['stoicism', 'Compare craving and judgment as sources of distress']]
+      },
+      {
+        id: 'meaning-in-life', title: 'Meaning in life', names: 'Leo Tolstoy · Susan Wolf · Thomas Nagel',
+        idea: 'What makes a life meaningful, and does the answer depend on anything beyond the person living it?',
+        concepts: [
+          ['Religious meaning', 'Some accounts hold that a life gains meaning by fitting a purpose set by God. Tolstoy asks whether anything finite could matter if death ends everything.'],
+          ['Secular humanism', 'Other accounts look for meaning in human goods such as love, knowledge, and work, with no appeal to anything beyond the natural world.'],
+          ['Self-created meaning', 'Some philosophers argue that we give our lives meaning through what we choose to care about. Wolf asks whether caring is enough if the thing cared about has no worth.']
+        ],
+        read: ['Read about the meaning of life', 'https://plato.stanford.edu/entries/life-meaning/'],
+        links: [['nihilism', 'Compare the view that life has no inherent meaning'], ['value-meaning', 'Ask what gives something value in the first place']]
+      },
+      {
+        id: 'death', title: 'Death & mortality', names: 'Epicurus · Lucretius · Thomas Nagel',
+        idea: 'Is death bad for the person who dies, and how should knowing we will die change how we live?',
+        concepts: [
+          ['Immortality', 'Ask whether living forever would be good for you. Some philosophers argue that an endless life would eventually lose the shape that makes a life worth living.'],
+          ['Legacy and significance', 'People often hope something of them continues after death, through children, work, or memory. Ask what exactly would be continuing.'],
+          ['A good death', 'Epicurus argues that death is nothing to us, because where death is, we are not. Nagel replies that death can still be bad by depriving us of goods we would otherwise have had.']
+        ],
+        read: ['Read about death', 'https://plato.stanford.edu/entries/death/'],
+        links: [['existentialism', 'Follow Heidegger on living toward death'], ['stoicism', 'Compare the Stoic practice of remembering mortality']]
       }
     ]
   },
@@ -89,6 +111,99 @@ const ideaGroups = [
         ],
         read: ['Read about pragmatism', 'https://plato.stanford.edu/entries/pragmatism/'],
         links: [['utilitarianism', 'Compare practical consequences in inquiry and in ethics']]
+      },
+      {
+        id: 'skepticism', title: 'Skepticism', names: 'Pyrrho · Sextus Empiricus · René Descartes',
+        idea: 'Can we know anything at all, and what should we do if we cannot be certain?',
+        concepts: [
+          ['Ancient skepticism', 'Pyrrhonian skeptics set opposing arguments against each other until judgment is suspended. They claimed that suspending judgment brought peace of mind.'],
+          ['Academic skepticism', 'Skeptics in Plato’s Academy argued that nothing can be known for certain, while allowing that some views are more persuasive than others.'],
+          ['Methodological skepticism', 'Descartes doubts everything he can as a method, hoping to reach something that survives every doubt. Ask whether the method can rebuild what it tears down.']
+        ],
+        read: ['Read about skepticism', 'https://plato.stanford.edu/entries/skepticism/'],
+        links: [['rationalism', 'Follow Descartes from doubt to certainty'], ['empiricism', 'Compare Hume’s doubts about induction']]
+      },
+      {
+        id: 'realism', title: 'Realism vs. anti-realism', names: 'Hilary Putnam · Bas van Fraassen',
+        idea: 'Does the world have a shape of its own, independent of how we think and talk about it?',
+        concepts: [
+          ['Metaphysical realism', 'The view that there is a mind-independent world, and that true statements are true because of how that world is.'],
+          ['Scientific realism', 'The view that our best scientific theories are approximately true, including what they say about things we cannot observe, such as electrons.'],
+          ['Constructivism', 'The view that some facts depend on human concepts, practices, or agreement. Ask which facts would change if we changed how we talk.']
+        ],
+        read: ['Read about realism', 'https://plato.stanford.edu/entries/realism/'],
+        links: [['idealism', 'Compare Kant on the world as we experience it'], ['pragmatism', 'Compare truth as what works in inquiry']]
+      }
+    ]
+  },
+  {
+    id: 'freedom', title: 'Freedom & agency', question: 'Are we free, and what makes us who we are?',
+    nodes: [
+      {
+        id: 'free-will', title: 'Free will', names: 'Augustine · Thomas Hobbes · Harry Frankfurt',
+        idea: 'When you choose, could you really have chosen otherwise?',
+        concepts: [
+          ['Libertarianism', 'In this debate, libertarians hold that free will exists and is incompatible with determinism, so some choices are not fixed in advance.'],
+          ['Compatibilism', 'Compatibilists argue that freedom means acting on your own reasons without being forced, which can be true even in a determined world.'],
+          ['God and free will', 'If God knows in advance what you will choose, ask whether you can still choose otherwise. Augustine and Boethius both work through this puzzle.']
+        ],
+        read: ['Read about free will', 'https://plato.stanford.edu/entries/freewill/'],
+        links: [['determinism', 'Ask whether the past fixes every choice'], ['responsibility', 'Ask what freedom is needed for blame and praise']]
+      },
+      {
+        id: 'determinism', title: 'Determinism', names: 'Pierre-Simon Laplace · Baruch Spinoza',
+        idea: 'If every event follows from earlier causes and the laws of nature, what room is left for choice?',
+        concepts: [
+          ['Hard determinism', 'The view that determinism is true and leaves no room for free will. Some hard determinists conclude that blame should be rethought.'],
+          ['Soft determinism', 'An older name for compatibilism: everything is determined, and people can still act freely when their actions flow from their own wants.'],
+          ['Fatalism', 'Fatalism says what will happen will happen whatever we do. Determinism differs, since on that view our choices are among the causes of what happens.']
+        ],
+        read: ['Read about causal determinism', 'https://plato.stanford.edu/entries/determinism-causal/'],
+        links: [['free-will', 'Compare views that make room for free choice'], ['rationalism', 'Follow Spinoza’s necessitarian world']]
+      },
+      {
+        id: 'human-nature', title: 'Human nature', names: 'Aristotle · Thomas Hobbes · Jean-Jacques Rousseau',
+        idea: 'Is there a fixed human nature, and how much of who we are is shaped by society?',
+        concepts: [
+          ['The rationalist view', 'Aristotle defines humans as rational animals. On this view, reason is what sets us apart and what we should cultivate.'],
+          ['The social constructivist view', 'This view stresses how culture, language, and institutions shape traits that seem natural. Ask which of your habits would be different in another century.'],
+          ['Biological naturalism', 'This view looks to evolution, genes, and the brain to explain human behavior, and asks what limits biology sets on what we can become.']
+        ],
+        read: ['Read about human nature', 'https://plato.stanford.edu/entries/human-nature/'],
+        links: [['social-contract', 'Compare Hobbes and Rousseau on people before society'], ['existentialism', 'Compare Sartre’s claim that existence precedes essence']]
+      },
+      {
+        id: 'autonomy', title: 'Autonomy', names: 'Immanuel Kant · John Stuart Mill',
+        idea: 'What does it mean to govern yourself, and when may others step in?',
+        concepts: [
+          ['Individualism', 'Individualism treats each person as the main authority over their own life, with goals that need no one else’s approval.'],
+          ['Paternalism', 'Paternalism limits someone’s choices for their own good, as with seatbelt laws. Mill argues that harm to others, not to oneself, is the only good reason to restrict liberty.'],
+          ['Self-determination', 'Kant links autonomy to giving yourself moral law through reason. Ask whether following your desires counts as governing yourself.']
+        ],
+        read: ['Read about autonomy', 'https://plato.stanford.edu/entries/autonomy-moral/'],
+        links: [['duty', 'Follow Kant’s account of the moral law'], ['beauvoir', 'Ask what conditions freedom depends on']]
+      },
+      {
+        id: 'responsibility', title: 'Responsibility', names: 'Aristotle · P. F. Strawson',
+        idea: 'When is a person rightly praised or blamed for what they did?',
+        concepts: [
+          ['Moral responsibility', 'Aristotle says we are responsible for what we do knowingly and without being forced. Strawson looks at the resentment and gratitude we feel toward each other.'],
+          ['Causal responsibility', 'Being a cause of harm is different from being to blame for it. A sleepwalker can break a vase without being blamed for it.'],
+          ['Collective responsibility', 'Ask whether a group such as a company or a nation can be responsible, and whether members share blame for what the group does.']
+        ],
+        read: ['Read about moral responsibility', 'https://plato.stanford.edu/entries/moral-responsibility/'],
+        links: [['free-will', 'Ask what freedom responsibility requires'], ['justice', 'Follow responsibility into questions of justice']]
+      },
+      {
+        id: 'identity', title: 'Identity & self', names: 'John Locke · David Hume · Derek Parfit',
+        idea: 'What makes you the same person over time?',
+        concepts: [
+          ['Essentialism', 'Essentialism holds that a self has some core feature, such as a soul, that stays the same through change.'],
+          ['Narrative identity', 'This view says we become selves by telling a story that links our past, present, and future. Ask what happens to someone who loses the thread.'],
+          ['The bundle theory', 'Hume looked inward for a self and found only a stream of perceptions. He concluded that the self is a bundle of experiences with nothing holding them together.']
+        ],
+        read: ['Read about personal identity', 'https://plato.stanford.edu/entries/identity-personal/'],
+        links: [['buddhism', 'Compare the Buddhist teaching of nonself'], ['empiricism', 'Follow Hume’s empiricism']]
       }
     ]
   },
@@ -131,6 +246,28 @@ const ideaGroups = [
         id: 'daoism', history: 'daoism', title: 'Daoism',
         concepts: [['Acting without forcing', 'The Dao De Jing uses water to show how yielding and persistence can work together. Apply the image to a leader tempted to solve every problem personally.']],
         links: [['confucianism', 'Compare two approaches to leadership']]
+      },
+      {
+        id: 'relativism', title: 'Moral relativism', names: 'Herodotus · Ruth Benedict · Gilbert Harman',
+        idea: 'Are moral truths the same for everyone, or do they depend on a culture or a person?',
+        concepts: [
+          ['Cultural relativism', 'Herodotus tells of Greeks and Callatians each horrified by the other’s funeral customs. Ask whether the fact of disagreement shows there is no right answer.'],
+          ['Subjectivism', 'Subjectivism says a moral claim reports the speaker’s own attitude. On this view, two people who disagree may both be speaking truly.'],
+          ['Contextualism', 'Contextualism says the truth of a moral claim can depend on the circumstances and standards in play, without making it a matter of mere opinion.']
+        ],
+        read: ['Read about moral relativism', 'https://plato.stanford.edu/entries/moral-relativism/'],
+        links: [['nihilism', 'Compare the view that there are no moral truths at all'], ['rights', 'Ask whether human rights are universal']]
+      },
+      {
+        id: 'applied-ethics', title: 'Applied ethics', names: 'Peter Singer · Martha Nussbaum',
+        idea: 'How do moral theories guide decisions about real cases, from medicine to technology?',
+        concepts: [
+          ['Bioethics', 'Bioethics asks about consent, end-of-life care, and medical research. Ask who should decide when a patient cannot speak for themselves.'],
+          ['AI and technology ethics', 'This field asks who is responsible when an algorithm causes harm, and how systems that make decisions about people should be held to account.'],
+          ['Environmental ethics', 'Environmental ethics asks whether animals, species, or ecosystems matter for their own sake, and what we owe future generations.']
+        ],
+        read: ['Read about the ethics of AI', 'https://plato.stanford.edu/entries/ethics-ai/'],
+        links: [['utilitarianism', 'Follow Singer’s utilitarian reasoning'], ['care', 'Compare attention to particular relationships']]
       }
     ]
   },
@@ -167,6 +304,121 @@ const ideaGroups = [
         ],
         read: ['Read about postmodern philosophy', 'https://plato.stanford.edu/entries/postmodernism/'],
         links: [['idealism', 'Compare with ambitious accounts of reason and history'], ['justice', 'Ask what makes a principle for society legitimate']]
+      },
+      {
+        id: 'rights', title: 'Rights', names: 'John Locke · Jeremy Bentham · Eleanor Roosevelt',
+        idea: 'What do we have rights to, and where do rights come from?',
+        concepts: [
+          ['Natural rights', 'Locke argues that people have rights to life, liberty, and property before any government exists, and that governments must protect them.'],
+          ['Legal positivism', 'Positivists hold that rights exist only where law creates them. Bentham called natural rights nonsense upon stilts.'],
+          ['Universal human rights', 'The 1948 Universal Declaration of Human Rights claims rights for every person everywhere. Ask what can ground a right that every culture must respect.']
+        ],
+        read: ['Read about rights', 'https://plato.stanford.edu/entries/rights/'],
+        links: [['social-contract', 'Follow Locke into the social contract'], ['relativism', 'Ask whether moral standards are universal']]
+      },
+      {
+        id: 'political-order', title: 'Political order', names: 'John Locke · Edmund Burke · Karl Marx',
+        idea: 'How should a society be organized, and what should a government do?',
+        concepts: [
+          ['Liberalism', 'Liberalism puts individual liberty first and asks government to stay neutral among the different ways people choose to live.'],
+          ['Conservatism', 'Burke argues that inherited institutions carry wisdom no single generation could design, so change should come slowly.'],
+          ['Socialism and Marxism', 'Marx argues that economic relations shape politics and that capitalism divides society into classes with opposed interests.']
+        ],
+        read: ['Read about liberalism', 'https://plato.stanford.edu/entries/liberalism/'],
+        links: [['justice', 'Compare Rawls on a fair society'], ['critical', 'Follow critiques of power and institutions']]
+      },
+      {
+        id: 'social-contract', title: 'Social contract', names: 'Thomas Hobbes · John Locke · Jean-Jacques Rousseau',
+        idea: 'Why should anyone obey a government, and what would people agree to before there was one?',
+        concepts: [
+          ['Hobbes', 'Without government, Hobbes says, life would be nasty, brutish, and short. People would agree to an all-powerful ruler to escape that state of war.'],
+          ['Locke', 'Locke’s people already have rights before government, so they agree only to a limited government, and may resist one that violates those rights.'],
+          ['Rousseau', 'Rousseau asks how people can unite and still remain free. His answer is the general will, the shared good of the whole community.']
+        ],
+        read: ['Read about contractarianism', 'https://plato.stanford.edu/entries/contractarianism/'],
+        links: [['justice', 'Follow the contract idea into Rawls'], ['human-nature', 'Compare views of people before society']]
+      },
+      {
+        id: 'community', title: 'Community', names: 'Michael Sandel · Charles Taylor · Kwame Anthony Appiah',
+        idea: 'What do we owe the communities that shape us, and what do we owe strangers?',
+        concepts: [
+          ['Communitarianism', 'Communitarians argue that people are formed by their communities, so politics should support shared goods, not only individual choices.'],
+          ['Cosmopolitanism', 'Cosmopolitans see every person as a citizen of the world, owed the same moral concern wherever they live.'],
+          ['Nationalism', 'Nationalists argue that shared nationhood creates special ties and duties. Ask how much more you may do for fellow citizens than for strangers.']
+        ],
+        read: ['Read about communitarianism', 'https://plato.stanford.edu/entries/communitarianism/'],
+        links: [['confucianism', 'Compare Confucian roles and relationships'], ['rights', 'Compare individual rights and shared goods']]
+      }
+    ]
+  },
+  {
+    id: 'mind', title: 'Mind, value & the good life', question: 'What makes a life go well?',
+    nodes: [
+      {
+        id: 'good-life', title: 'The good life', names: 'Aristotle · Epicurus',
+        idea: 'What would it mean for your life as a whole to go well?',
+        concepts: [
+          ['Eudaimonia', 'Aristotle’s word for living well, often translated as flourishing. It comes from exercising your best capacities over a whole life.'],
+          ['Hedonism', 'Hedonists say pleasure is the only thing good in itself. Epicurus meant mostly freedom from pain and worry, not indulgence.'],
+          ['Humanistic flourishing', 'Humanists describe a good life in terms of growth, relationships, and creativity, with no appeal to anything beyond human life.']
+        ],
+        read: ['Read about well-being', 'https://plato.stanford.edu/entries/well-being/'],
+        links: [['virtue', 'Follow Aristotle’s virtue ethics'], ['happiness', 'Compare different measures of happiness']]
+      },
+      {
+        id: 'happiness', title: 'Happiness & well-being', names: 'Jeremy Bentham · Aristotle',
+        idea: 'Is happiness a feeling, a judgment about your life, or a way of living?',
+        concepts: [
+          ['Hedonic well-being', 'On this view, happiness is a balance of pleasant over unpleasant feelings. Ask whether a pleasant life inside an experience machine would be a good one.'],
+          ['Eudaimonic well-being', 'This view ties well-being to meaning, growth, and doing things well, even when they are not pleasant at the time.'],
+          ['Buddhist well-being', 'Buddhist teachings locate well-being in letting go of attachment, since clinging to what changes leads to suffering.']
+        ],
+        read: ['Read about happiness', 'https://plato.stanford.edu/entries/happiness/'],
+        links: [['utilitarianism', 'Follow happiness into ethics'], ['buddhism', 'Compare the Buddhist account of craving']]
+      },
+      {
+        id: 'value-meaning', title: 'Value & meaning', names: 'G. E. Moore · Christine Korsgaard',
+        idea: 'What makes something worth wanting, and is value discovered or made?',
+        concepts: [
+          ['Intrinsic and instrumental value', 'Money is valuable for what it gets you. Ask what is valuable for its own sake, at the end of the chain.'],
+          ['Objective and subjective value', 'Objectivists say some things are valuable whether anyone wants them or not. Subjectivists say value comes from what people desire.'],
+          ['Value pluralism', 'Pluralists hold that there are many kinds of value, such as liberty and equality, that cannot be measured on one scale and can conflict.']
+        ],
+        read: ['Read about intrinsic and extrinsic value', 'https://plato.stanford.edu/entries/value-intrinsic-extrinsic/'],
+        links: [['meaning-in-life', 'Ask what makes a life meaningful'], ['nihilism', 'Compare the view that nothing has value']]
+      },
+      {
+        id: 'emotion-reason', title: 'Emotion & reason', names: 'David Hume · Seneca',
+        idea: 'Should reason rule the emotions, or do emotions tell us something reason cannot?',
+        concepts: [
+          ['Reason over emotion', 'Plato pictures reason as a charioteer steering the passions. On this view, a good life keeps feeling under reason’s control.'],
+          ['Emotivism', 'Hume writes that reason is the slave of the passions. Emotivists later argued that moral claims express feelings rather than facts.'],
+          ['Stoic emotion regulation', 'The Stoics teach that emotions follow from judgments, so changing the judgment can change the feeling.']
+        ],
+        read: ['Read about emotion', 'https://plato.stanford.edu/entries/emotion/'],
+        links: [['stoicism', 'Follow Stoic practice'], ['empiricism', 'Follow Hume’s account of the mind']]
+      },
+      {
+        id: 'suffering', title: 'Suffering', names: 'Job · the Buddha · Viktor Frankl',
+        idea: 'Why is there suffering, and can it ever have a point?',
+        concepts: [
+          ['The problem of evil', 'If God is all-good and all-powerful, why is there suffering? Theodicies try to answer this, often by appeal to free will or growth.'],
+          ['Dukkha', 'The Buddha teaches that life involves dukkha, often translated as suffering or unsatisfactoriness, and that it arises from craving.'],
+          ['Suffering and meaning', 'Frankl, writing after the concentration camps, argues that people can find meaning even in suffering they cannot avoid.']
+        ],
+        read: ['Read about the problem of evil', 'https://plato.stanford.edu/entries/evil/'],
+        links: [['buddhism', 'Follow the Buddhist account of suffering'], ['absurdism', 'Compare Camus on living without answers']]
+      },
+      {
+        id: 'flourishing', title: 'Human flourishing', names: 'Abraham Maslow · Amartya Sen · Martha Nussbaum',
+        idea: 'What do people need in order to flourish, and whose job is it to provide it?',
+        concepts: [
+          ['Self-actualization', 'Maslow places self-actualization, becoming what you are capable of, at the top of a hierarchy of needs.'],
+          ['The capability approach', 'Sen and Nussbaum judge a society by what its people are actually able to do and be, not only by income.'],
+          ['Stoic flourishing', 'The Stoics argue that flourishing depends only on virtue, so it stays within reach whatever happens to you.']
+        ],
+        read: ['Read about the capability approach', 'https://plato.stanford.edu/entries/capability-approach/'],
+        links: [['justice', 'Compare Rawls on what a fair society provides'], ['good-life', 'Return to the question of the good life']]
       }
     ]
   }
@@ -178,10 +430,15 @@ const ideaMap = (() => {
     node.id, { ...historical.get(node.history), ...node, group }
   ])));
   const questions = new Map(treeBranches.flatMap(branch => branch.forks.map(fork => [fork.id, fork.title])));
-  const colors = { meaning: '--b-existence', knowledge: '--b-knowledge', ethics: '--b-ethics', society: '--b-society' };
-  const corners = { meaning: [-1, -1], knowledge: [1, -1], ethics: [1, 1], society: [-1, 1] };
+  const colors = { meaning: '--b-existence', knowledge: '--b-knowledge', freedom: '--b-freedom', ethics: '--b-ethics', society: '--b-society', mind: '--b-mind' };
+  // Which side of the root each branch grows on, top to bottom.
+  const sides = { left: ['meaning', 'freedom', 'ethics'], right: ['knowledge', 'society', 'mind'] };
   const rootQuestion = 'How should we understand and live in the world?';
-  const W = 1200, H = 820, CX = W / 2, CY = H / 2;
+  const gap = 46, between = 40, margin = 60;
+  const W = 1300;
+  const H = Math.max(...Object.values(sides).map(ids => ids.reduce((sum, id) =>
+    sum + ideaGroups.find(group => group.id === id).nodes.length * gap, 0) + between * 2)) + margin * 2;
+  const CX = W / 2, CY = H / 2;
   const svgNS = 'http://www.w3.org/2000/svg';
   const names = text => (text || '').replaceAll(' · ', ', ');
   const color = group => 'var(' + colors[group.id] + ')';
@@ -192,20 +449,29 @@ const ideaMap = (() => {
   let scrim;
   let returnFocus;
 
-  // Positions on the map, in stage units (W by H). Each branch sits off the root
-  // toward a corner, and its ideas stack in a column on its outer side.
+  // Positions on the map, in stage units (W by H). Each side stacks its branches' ideas
+  // in one column on the outer edge; each branch sits level with the middle of its ideas.
   const geometry = new Map();
   const dotInset = 15;
-  for (const group of ideaGroups) {
-    const [sx, sy] = corners[group.id];
-    const branch = { x: CX + sx * 235, y: CY + sy * 190 };
-    const gap = 50;
-    const ideas = group.nodes.map((node, index) => {
-      const y = branch.y + (index - (group.nodes.length - 1) / 2) * gap + sy * 20;
-      const x = CX + sx * 385;
-      return { id: node.id, x, y, side: sx < 0 ? 'left' : 'right', end: x - sx * dotInset };
+  for (const [side, ids] of Object.entries(sides)) {
+    const sx = side === 'left' ? -1 : 1;
+    const groups = ids.map(id => ideaGroups.find(group => group.id === id));
+    const total = groups.reduce((sum, group) => sum + group.nodes.length * gap, 0) + between * (groups.length - 1);
+    let y = CY - total / 2 + gap / 2;
+    groups.forEach((group, row) => {
+      const x = CX + sx * 440;
+      const ideas = group.nodes.map((node) => {
+        const idea = { id: node.id, x, y, side, end: x - sx * dotInset };
+        y += gap;
+        return idea;
+      });
+      y += between;
+      const middle = (ideas[0].y + ideas.at(-1).y) / 2;
+      // The middle branch sits level with the root, so it stands further out to clear it.
+      const branch = { x: CX + sx * (row === 1 ? 285 : 245), y: middle };
+      const top = ideas[0].y - gap / 2 - between / 2, bottom = ideas.at(-1).y + gap / 2 + between / 2;
+      geometry.set(group.id, { branch, ideas, hit: { x: sx < 0 ? 0 : CX, y: top, width: CX, height: bottom - top } });
     });
-    geometry.set(group.id, { branch, ideas });
   }
 
   const curve = (x1, y1, x2, y2) => 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C' + ((x1 + x2) / 2).toFixed(1) + ' ' + y1.toFixed(1)
@@ -225,9 +491,8 @@ const ideaMap = (() => {
       // In the still drawing each branch is a group, so hovering one can bring it forward.
       let parent = svg;
       if (full) {
-        const [sx, sy] = corners[group.id];
         parent = svgElement('g', { class: 'tree-drawing-branch' });
-        parent.append(svgElement('rect', { x: sx < 0 ? 0 : CX, y: sy < 0 ? 0 : CY, width: CX, height: CY, class: 'tree-hit' }));
+        parent.append(svgElement('rect', { ...geometry.get(group.id).hit, class: 'tree-hit' }));
         svg.append(parent);
       }
       parent.append(svgElement('path', { d: curve(CX, CY, branch.x, branch.y), class: 'tree-trunk', style: 'stroke:' + stroke, pathLength: 1 }));
@@ -288,6 +553,7 @@ const ideaMap = (() => {
   function radial() {
     const wrap = pathElement('div', '', 'stage-wrap');
     const stage = pathElement('div', '', 'tree-stage');
+    stage.style.aspectRatio = W + ' / ' + H;
     wrap.append(stage);
     const svg = lines(false);
     // Two slow rings around the root.
