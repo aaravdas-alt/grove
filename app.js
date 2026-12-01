@@ -405,7 +405,6 @@ function renderLibraryIntro() {
   placeSearchMode();
   if (libraryIntroDrawn) return;
   libraryIntroDrawn = true;
-  get('lib-lede').textContent = 'Search every book by a phrase, an author or a hunch.';
   get('search-tries').replaceChildren(...['free will', 'a good life', 'doubt', 'justice', 'Stoicism', 'happiness'].map((query) => {
     const chip = pathLink(query, archive.exploreLink(query), 'chip');
     return chip;
@@ -1034,6 +1033,11 @@ for (const label of topics) {
 }
 
 const searchForm = get('search-form');
+get('query-clear').addEventListener('click', () => {
+  search.value = '';
+  search.focus();
+  search.dispatchEvent(new Event('input'));
+});
 searchForm.addEventListener('change', (event) => {
   if (event.target.name === 'search-mode') {
     updateSearchMode(searchByAuthor.checked);

@@ -274,7 +274,7 @@ const historyMap = (() => {
     const movements = philosophyHistory.reduce((count, era) => count + era.nodes.length, 0);
     header.append(heading, pathElement('p',
       'The same ideas in the order they appeared: ' + movements + ' movements across ' + philosophyHistory.length
-      + ' eras, from ancient questions to current debates. Open a movement to meet its thinkers and find a reading.',
+      + ' eras, from ancient questions to current debates.',
       'history-intro'));
 
     const index = pathElement('nav', '', 'history-index');

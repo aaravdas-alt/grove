@@ -737,7 +737,7 @@ const ideaMap = (() => {
     heading = pathElement('h1', 'The Tree', 'rise');
     const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
     const intro = pathElement('p', ideas + ' ideas on ' + ideaGroups.length
-      + ' branches. Open a branch to see its ideas, then choose one to read about it.', 'tree-intro rise');
+      + ' branches.', 'tree-intro rise');
     intro.style.setProperty('--d', '200ms');
     const tools = pathElement('div', '', 'tree-tools rise');
     tools.style.setProperty('--d', '320ms');
