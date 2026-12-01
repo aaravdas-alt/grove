@@ -636,11 +636,28 @@ function renderPath(path, index, origin) {
   const back = origin
     ? pathLink(origin.label, origin.href, 'back-link')
     : pathLink('All reading paths', '#paths', 'back-link');
-  const header = pathElement('header', '', 'reader-header');
-  const heading = pathElement('h1', step.title);
+  const header = pathElement('header', '', 'reader-hero path-hero');
+  const heading = pathElement('h1', step.title, 'rise');
   heading.id = 'path-step-title';
-  header.append(pathElement('p', path.title, 'path-label'), heading,
-    pathElement('p', 'Lesson ' + (index + 1) + ' of ' + path.steps.length, 'path-meta'));
+  heading.style.setProperty('--d', '100ms');
+  const copy = pathElement('div', '', 'reader-hero-copy');
+  back.classList.add('rise');
+  const label = pathElement('p', path.title, 'path-label rise');
+  label.style.setProperty('--d', '60ms');
+  const meta = pathElement('p', 'Lesson ' + (index + 1) + ' of ' + path.steps.length, 'path-meta rise');
+  meta.style.setProperty('--d', '160ms');
+  // How far along the path: one segment per lesson.
+  const steps = pathElement('div', '', 'path-steps rise');
+  steps.style.setProperty('--d', '220ms');
+  steps.setAttribute('aria-hidden', 'true');
+  for (let position = 0; position < path.steps.length; position++) {
+    steps.append(pathElement('span', '', position < index ? 'done' : position === index ? 'current' : ''));
+  }
+  copy.append(back, label, heading, meta, steps);
+  const plate = pathElement('div', '', 'reader-plate path-plate');
+  plate.style.backgroundImage = 'url(path-art/' + path.id + '.webp)';
+  plate.setAttribute('aria-hidden', 'true');
+  header.append(copy, plate);
 
   const content = pathElement('article', '', 'path-lesson');
   if (step.excerpt) {
@@ -711,10 +728,11 @@ function renderPath(path, index, origin) {
 
   const layout = pathElement('div', '', 'path-layout');
   layout.append(contents, content);
-  get('path-reader').replaceChildren(back, header, layout);
+  get('path-reader').replaceChildren(header, layout);
   const targets = [...content.querySelectorAll(':scope > p, .path-excerpt blockquote')];
   targets.forEach((target) => { target.dataset.studyKind = target.tagName === 'BLOCKQUOTE' ? 'quote' : 'lesson'; });
-  const studyHost = content.querySelector('.path-passage') || content.querySelector(':scope > p:last-of-type');
+  // Study tools come after the lesson text, so the reading itself runs without interruption.
+  const studyHost = content.querySelector('.path-example') || content.querySelector(':scope > p:last-of-type') || content.querySelector('.path-passage');
   studyTools.attach(get('path-reader'), studyTools.pathContext(path, index), targets, studyHost);
   return heading;
 }

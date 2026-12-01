@@ -32,6 +32,7 @@ const duration = get('duration');
 const topics = ['All topics', ...new Set(readings.map((reading) => reading.topic))];
 const storageKey = 'philosophy-in-pages-v1';
 const narrowReader = matchMedia('(max-width: 690px)');
+const followNotes = matchMedia('(min-width: 901px)');
 const stopWords = new Set('a about all am an and are as at be can could did do does for from had has have how i if in is it its make me my of on one or our should so that the them then there these they this to was we were what when where which who why will with would you your'.split(' '));
 let preferences = { saved: [], notes: {}, paths: {} };
 let topic = topics[0];
@@ -152,9 +153,9 @@ function renderHome() {
   get('now-source').append(byline(reading.author, reading.work), ' ' + reading.section);
 
   const lede = get('hero-lede');
-  const summary = (books) => 'Each reading is a short passage from a great text with a note in plain English beside it. '
-    + 'Grove has ' + readings.length + ' core readings and ' + readingPaths.length + ' reading paths'
-    + (books ? ', and you can search ' + books + ' full texts.' : '.');
+  const summary = (books) => 'Short passages from the great philosophers, each with a plain-English note beside it. '
+    + readings.length + ' readings, ' + readingPaths.length + ' guided paths'
+    + (books ? ' and ' + books + ' full texts to search.' : '.');
   lede.textContent = summary();
 
   // The famous line, lit word by word as it scrolls through the window.
@@ -404,7 +405,7 @@ function renderLibraryIntro() {
   placeSearchMode();
   if (libraryIntroDrawn) return;
   libraryIntroDrawn = true;
-  get('lib-lede').textContent = 'Every reading, path, idea and text, searchable in one place.';
+  get('lib-lede').textContent = 'Search every book by a phrase, an author or a hunch.';
   get('search-tries').replaceChildren(...['free will', 'a good life', 'doubt', 'justice', 'Stoicism', 'happiness'].map((query) => {
     const chip = pathLink(query, archive.exploreLink(query), 'chip');
     return chip;
@@ -526,33 +527,48 @@ function passageSummary(text, isQuote = false) {
   return summary;
 }
 
+let readerSpy;
+
 function renderReader(reading, origin) {
+  readerSpy?.disconnect();
   reader.innerHTML = [
-    '<a class="back-link"><span></span></a>',
-    '<div class="reader-header">',
-    '<div class="reader-meta"><span class="card-topic"></span><span class="card-time"></span></div>',
-    '<h1 id="reading-title" tabindex="-1"></h1>',
-    '<p class="reader-byline"><span></span>, <cite></cite> <span class="citation"></span></p>',
-    '<p class="reader-context"></p><p class="guide-question"></p>',
-    '<button type="button" class="save-reader secondary-button"><span data-icon="bookmark"></span><span class="save-label"></span></button>',
-    '</div>',
+    '<header class="reader-hero">',
+    '<div class="reader-hero-copy">',
+    '<a class="back-link rise"><span></span></a>',
+    '<p class="reader-meta rise" style="--d: 60ms"><span class="card-topic"></span><span class="card-time"></span><span class="passage-count"></span></p>',
+    '<h1 id="reading-title" class="rise" style="--d: 100ms" tabindex="-1"></h1>',
+    '<p class="reader-byline rise" style="--d: 160ms"><span></span>, <cite></cite> <span class="citation"></span></p>',
+    '<p class="reader-context rise" style="--d: 220ms"></p>',
+    '<div class="reader-actions rise" style="--d: 280ms">',
+    '<button type="button" class="save-reader btn-ghost"><span data-icon="bookmark"></span><span class="save-label"></span></button>',
+    '<a class="source-link reader-source" target="_blank" rel="noopener noreferrer">Read the full work <span data-icon="external"></span></a>',
+    '</div></div>',
+    '<div class="reader-plate" aria-hidden="true"></div>',
+    '</header>',
+    '<div class="reader-question rise" style="--d: 340ms"><p class="reader-question-label">Carry this question with you</p><p class="guide-question"></p></div>',
     '<div class="reader-layout">',
-    '<div class="original"><h2>Selected passages</h2>',
-    '<p class="reading-instruction">Choose Explain under a passage to read its notes. Highlight a line first to ask about that line.</p>',
+    '<div class="original">',
+    '<div class="reader-section-head"><h2>The passages</h2>',
+    '<p class="reading-instruction">The notes follow you as you read. Highlight a line, then choose Explain to ask about just that line.</p></div>',
     '<div id="passages"></div>',
-    '<a class="source-link" target="_blank" rel="noopener noreferrer">Read the full work <span data-icon="external"></span></a>',
-    '<p class="edition"></p>',
-    '<form class="reflection"><h2>Reading journal</h2><label for="reflection-note"><p class="reflection-question"></p></label>',
-    '<p class="extension" hidden></p>',
-    '<textarea id="reflection-note" maxlength="8000" placeholder="Add a note…"></textarea>',
-    '<div class="reflection-actions"><button type="submit" class="secondary-button">Save reflection</button><span class="note-status" role="status"></span></div></form>',
-    '<a class="read-link related-reading" hidden></a>',
+    '<section class="reader-deeper" aria-labelledby="deeper-title"><h2 id="deeper-title">Go deeper</h2></section>',
     '</div>',
     '<aside id="companion" class="companion" aria-labelledby="companion-title">',
     '<div class="companion-heading"><h2 id="companion-title" tabindex="-1">Reading notes</h2>',
     '<button type="button" class="icon-button close-companion" aria-label="Close explanation" hidden><span data-icon="close"></span></button></div>',
     '<div class="companion-content" aria-live="polite"><p>The notes for a passage appear here when you choose Explain.</p></div>',
-    '</aside></div>'
+    '</aside></div>',
+    '<section class="reader-end" aria-labelledby="reader-end-title">',
+    '<h2 id="reader-end-title">Before you close the book</h2>',
+    '<div class="reader-end-grid">',
+    '<form class="reflection"><p class="reader-end-label">Your reading journal</p><label for="reflection-note"><p class="reflection-question"></p></label>',
+    '<p class="extension" hidden></p>',
+    '<textarea id="reflection-note" maxlength="8000" placeholder="Write a few lines. Nobody else sees this."></textarea>',
+    '<div class="reflection-actions"><button type="submit" class="btn">Save to notebook</button><span class="note-status" role="status"></span></div></form>',
+    '<div class="reader-next">',
+    '<a class="next-card related-reading" hidden><span class="reader-end-label">Read next</span><span class="next-title"></span><span class="next-meta"></span></a>',
+    '<a class="next-card next-source" target="_blank" rel="noopener noreferrer"><span class="reader-end-label">The whole text</span><span class="next-title">Read the full work</span><span class="next-meta edition"></span></a>',
+    '</div></div></section>'
   ].join('');
 
   const find = (selector) => reader.querySelector(selector);
@@ -563,24 +579,30 @@ function renderReader(reading, origin) {
     : returnView === 'saved' ? 'Back to saved readings' : returnView === 'home' ? 'Back to home' : 'Back to the library';
   find('.reader-meta .card-topic').textContent = reading.topic;
   find('.reader-meta .card-time').textContent = reading.minutes + ' min';
+  find('.passage-count').textContent = reading.passages.length + (reading.passages.length === 1 ? ' passage' : ' passages');
+  find('.reader-plate').dataset.art = reading.art;
   find('h1').textContent = reading.title;
   find('.reader-byline span:first-child').textContent = reading.author;
   find('cite').textContent = reading.work;
   find('.reader-byline .citation').textContent = reading.section;
   find('.reader-context').textContent = reading.context;
   find('.guide-question').textContent = reading.question;
-  find('.source-link').href = reading.source;
+  find('.reader-source').href = reading.source;
+  find('.next-source').href = reading.source;
   find('.edition').textContent = reading.edition + ', from Project Gutenberg';
   find('.reflection-question').textContent = reading.reflection;
   if (reading.extension) {
     find('.extension').hidden = false;
     find('.extension').textContent = reading.extension;
   }
-  const related = readings.find((item) => item.id === reading.related);
-  if (related) {
+  // Read next: the paired reading when there is one, otherwise the next core reading.
+  const related = readings.find((item) => item.id === reading.related)
+    || readings[(readings.indexOf(reading) + 1) % readings.length];
+  if (related && related !== reading) {
     const relatedLink = find('.related-reading');
     relatedLink.href = '#read/' + related.id;
-    relatedLink.append('Compare with ' + related.title);
+    relatedLink.querySelector('.next-title').textContent = (reading.related === related.id ? 'Compare with ' : '') + related.title;
+    relatedLink.querySelector('.next-meta').append(byline(related.author, related.work), ', ' + related.minutes + ' min');
     relatedLink.hidden = false;
   }
   wireBookmark(find('.save-reader'), reading);
@@ -634,7 +656,7 @@ function renderReader(reading, origin) {
     button?.focus();
   }
 
-  function explain(passage, section, button) {
+  function explain(passage, section, button, quiet = false) {
     active?.removeAttribute('data-active');
     activeButton?.setAttribute('aria-expanded', 'false');
     active = section;
@@ -661,14 +683,16 @@ function renderReader(reading, origin) {
     }
 
     moveCompanion();
+    if (quiet) return;
     companionTitle.focus({ preventScroll: true });
     if (narrowReader.matches) companion.scrollIntoView({ block: 'nearest' });
   }
 
   close.addEventListener('click', closeExplanation);
-  for (const passage of reading.passages) {
+  for (const [index, passage] of reading.passages.entries()) {
     const section = document.createElement('section');
     section.className = 'passage';
+    const number = pathElement('p', (index + 1) + ' of ' + reading.passages.length, 'passage-number');
     const title = document.createElement('h3');
     title.textContent = passage.title;
     const quote = document.createElement('blockquote');
@@ -694,10 +718,23 @@ function renderReader(reading, origin) {
     quote.addEventListener('pointerup', rememberSelection);
     quote.addEventListener('keyup', rememberSelection);
     button.addEventListener('click', () => explain(passage, section, button));
-    section.append(title, passageSummary(passage.summary), quote, button);
+    section.append(number, title, passageSummary(passage.summary), quote, button);
     passages.append(section);
   }
-  passages.after(passageAssistant.panel(reading.author + ', ' + reading.work + ' ' + reading.section, () => {
+  // On wide screens the notes follow the passage in the middle of the window.
+  if (followNotes.matches) {
+    const sections = [...passages.children];
+    readerSpy = new IntersectionObserver((entries) => {
+      const visible = entries.find((entry) => entry.isIntersecting);
+      if (!visible || visible.target === active) return;
+      const position = sections.indexOf(visible.target);
+      explain(reading.passages[position], visible.target, visible.target.querySelector('.explain-button'), true);
+    }, { rootMargin: '-40% 0px -50% 0px' });
+    sections.forEach((section) => readerSpy.observe(section));
+    explain(reading.passages[0], sections[0], sections[0].querySelector('.explain-button'), true);
+  }
+  const deeper = find('.reader-deeper');
+  deeper.append(passageAssistant.panel(reading.author + ', ' + reading.work + ' ' + reading.section, () => {
     const ordered = activePassage
       ? [activePassage, ...reading.passages.filter((passage) => passage !== activePassage)]
       : reading.passages;
@@ -705,7 +742,7 @@ function renderReader(reading, origin) {
   }));
   const quotedText = [...passages.querySelectorAll('blockquote')];
   quotedText.forEach((target) => { target.dataset.studyKind = 'quote'; });
-  studyTools.attach(reader, studyTools.readingContext(reading), quotedText, passages);
+  deeper.append(studyTools.attach(reader, studyTools.readingContext(reading), quotedText, passages));
   addIcons(reader);
 }
 
@@ -745,6 +782,16 @@ function placePills() {
   const seg = get('passage-seg');
   slidePill(seg.querySelector('.seg-thumb'), seg.querySelector('[aria-pressed="true"]'));
   placeSearchMode();
+}
+
+// A thin line at the top of the window shows how far through a reading you are.
+function updateReadProgress() {
+  const bar = get('read-progress');
+  const reading = ['reader', 'path-reader', 'path-context', 'excerpt'].includes(currentView);
+  bar.hidden = !reading;
+  if (!reading) return;
+  const end = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = 'scaleX(' + (end > 0 ? Math.min(1, scrollY / end) : 0).toFixed(4) + ')';
 }
 
 function updateLibraryNav() {
@@ -807,6 +854,41 @@ function dragToScroll(rail) {
     moved = false;
   }, true);
   rail.addEventListener('dragstart', (event) => event.preventDefault());
+}
+
+// Page changes cross-fade. Stepping forward or back through lessons, Tree steps
+// or questions slides the page in that direction instead.
+let lastHash = location.hash;
+
+function stepPosition(hash) {
+  const bare = hash.split('?')[0];
+  let match = /^#path\/([a-z-]+)\/(\d+)/.exec(bare);
+  if (match) return { group: 'path/' + match[1], index: Number(match[2]) };
+  match = /^#tree\/([a-z-]+)(?:\/(\d+))?$/.exec(bare);
+  if (match && !['history', 'ideas', 'map'].includes(match[1])) return { group: 'tree/' + match[1], index: Number(match[2] || 1) };
+  match = /^#questions\/(ask|puzzle)\/([a-z-]+)$/.exec(bare);
+  if (match) {
+    const list = match[1] === 'ask' ? explorationQuestions : explorationPuzzles;
+    return { group: 'questions/' + match[1], index: list.findIndex((item) => item.id === match[2]) };
+  }
+  return null;
+}
+
+function navigate() {
+  const from = stepPosition(lastHash);
+  const to = stepPosition(location.hash);
+  lastHash = location.hash;
+  if (!document.startViewTransition || !currentView || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    route();
+    return;
+  }
+  const root = document.documentElement;
+  root.dataset.direction = from && to && from.group === to.group && from.index !== to.index
+    ? (to.index > from.index ? 'forward' : 'back') : 'none';
+  const transition = document.startViewTransition(route);
+  // A newer navigation can cut a transition short; that is expected, not an error.
+  transition.ready.catch(() => {});
+  transition.finished.catch(() => {}).finally(() => { delete root.dataset.direction; });
 }
 
 function route() {
@@ -873,7 +955,7 @@ function route() {
   } else if (showQuestionsView) {
     heading = showQuestions(hash);
     if (showPuzzleIndex) heading = get('puzzle-list-title');
-    pageTitle = heading.textContent === 'Start with a question.' ? 'Questions' : heading.textContent;
+    pageTitle = heading.id === 'questions-title' ? 'Questions' : heading.textContent;
   } else if (next === 'notebook') {
     heading = studyTools.renderNotebook();
     pageTitle = 'Your notebook';
@@ -899,6 +981,7 @@ function route() {
   }
   currentView = next;
   updateLibraryNav();
+  updateReadProgress();
 }
 
 for (const label of topics) {
@@ -983,7 +1066,10 @@ accounts.ready.then(() => {
       }
     });
   }
-  window.addEventListener('scroll', updateLibraryNav, { passive: true });
+  window.addEventListener('scroll', () => {
+    updateLibraryNav();
+    updateReadProgress();
+  }, { passive: true });
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame);
@@ -995,7 +1081,7 @@ accounts.ready.then(() => {
   document.fonts?.ready.then(placePills);
   closeDialogsFromBackdrop();
   ambientLight();
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', navigate);
   route();
   accounts.init();
 });

@@ -173,7 +173,7 @@ const pathReflections = (() => {
       const start = editor(path, index, 'opening', openingQuestions[path.id],
         index === 0 ? 'Before you begin' : 'Before you continue', update);
       if (index > 0) {
-        start.prepend(pathElement('p', 'You can record your first response here. Its date and lesson number will show when you wrote it.', 'reflection-guidance'));
+        start.querySelector('h2').after(pathElement('p', 'You haven’t recorded a first answer to this path’s question yet. Write one now, and Grove will date it so you can compare later.', 'reflection-intro'));
       }
       content.prepend(start);
     } else if (index === 0) {

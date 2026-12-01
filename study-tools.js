@@ -327,11 +327,23 @@ const studyTools = (() => {
 
   function notebookCard(entry) {
     const article = node('article', '', 'notebook-card');
-    article.append(node('h2', entry.title), node('p', [entry.author, entry.section].filter(Boolean).join(', '), 'study-hint'));
+    const head = node('header', '', 'notebook-card-head');
+    head.append(node('p', [entry.author, entry.section].filter(Boolean).join(', '), 'notebook-source'), node('h2', entry.title));
+    article.append(head);
+    if (entry.quote) article.append(node('blockquote', entry.quote));
     if (entry.prompt) article.append(node('p', entry.prompt, 'notebook-prompt'));
-    if (entry.quote) article.append(node('p', entry.quoteKind === 'lesson' ? 'From the lesson' : 'Saved quotation', 'study-hint'),
-      node('blockquote', entry.quote));
-    const form = node('form');
+    // The note reads as text; the form only opens when the reader asks to edit.
+    const reading = node('div', '', 'notebook-reading');
+    if (entry.note) reading.append(node('p', entry.note, 'notebook-note'));
+    if (entry.objection) reading.append(node('p', 'A question or objection', 'notebook-label'), node('p', entry.objection, 'notebook-objection'));
+    if (entry.tags?.length) {
+      const tags = node('p', '', 'notebook-tags');
+      tags.append(...entry.tags.map((tag) => node('span', tag, 'notebook-tag')));
+      reading.append(tags);
+    }
+    article.append(reading);
+    const form = node('form', '', 'notebook-edit');
+    form.hidden = Boolean(entry.note);
     const note = field(entry.kind === 'recall' ? 'Your explanation' : 'Your interpretation or note', entry.note, true);
     const objection = field('A question or objection', entry.objection || '', true);
     const tags = field('Themes, separated by commas', (entry.tags || []).join(', '));
@@ -342,15 +354,25 @@ const studyTools = (() => {
     form.append(note.wrapper, objection.wrapper, tags.wrapper, save);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      status.textContent = statusText(saveEntry({ ...entry, note: note.input.value.trim(),
+      const message = statusText(saveEntry({ ...entry, note: note.input.value.trim(),
         objection: objection.input.value.trim(), tags: splitTags(tags.input.value) }));
       if (entry.id.startsWith('reflection/')) {
         preferences.notes[entry.id.slice(11)] = note.input.value;
         persist();
       }
+      // Show the saved note as text again.
+      renderNotebook();
+      get('notebook-status').textContent = message;
     });
     const actions = node('div', '', 'notebook-actions');
-    actions.append(sourceLink(entry), button('Copy citation', async () => {
+    const edit = button(form.hidden ? 'Edit note' : 'Close editor', () => {
+      form.hidden = !form.hidden;
+      reading.hidden = !form.hidden;
+      edit.textContent = form.hidden ? 'Edit note' : 'Close editor';
+      if (!form.hidden) note.input.focus();
+    }, 'btn-ghost');
+    if (form.hidden === false) reading.hidden = true;
+    actions.append(sourceLink(entry), edit, button('Copy citation', async () => {
       try {
         await navigator.clipboard.writeText(citation(entry));
         status.textContent = 'Citation copied.';
@@ -376,8 +398,9 @@ const studyTools = (() => {
     const entries = state.entries.filter((entry) => [entry.title, entry.author, entry.work, entry.quote,
       entry.note, entry.objection, ...(entry.tags || [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(filter));
     get('notebook-list').replaceChildren(...entries.map(notebookCard));
-    get('notebook-count').textContent = state.entries.length + (state.entries.length === 1 ? ' note' : ' notes') + ' saved on this device';
-    get('notebook-empty').hidden = entries.length > 0;
+    get('notebook-count').textContent = state.entries.length + (state.entries.length === 1 ? ' note' : ' notes') + ', saved on this device';
+    get('notebook-empty-card').hidden = entries.length > 0;
+    get('notebook-empty-card').querySelector('.btn').hidden = Boolean(filter);
     get('notebook-empty').textContent = filter ? 'No notes match “' + filter.trim() + '”. Try one word, or a thinker’s name.' : 'Notes you write while reading appear here. Highlight a passage or save a reflection to add one.';
     get('notebook-export').disabled = state.entries.length === 0;
     get('notebook-undo').hidden = !undoEntry;

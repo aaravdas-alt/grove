@@ -7,7 +7,7 @@ Philosophy reading site (formerly "Pages"). Plain HTML, CSS and JavaScript: no f
 1. [`docs/DESIGN.md`](docs/DESIGN.md): the visual and motion standard (ambient light, glass, cards, spring motion, page structure). This is the reference look. Don't flatten it.
 2. [`docs/BRAND.md`](docs/BRAND.md): name, voice, colour, type, logo.
 
-The brand kit's older `ANTI-SLOP.md` (motion under 300ms, no glass or glows) is superseded by `docs/DESIGN.md`. Its writing rules still apply and are repeated in `DESIGN.md` §8.
+The brand kit's older `ANTI-SLOP.md` (motion under 300ms, no glass or glows) is superseded by `docs/DESIGN.md`. Its writing rules still apply and are repeated in `DESIGN.md` §9.
 
 ## How the site fits together
 

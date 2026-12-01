@@ -72,7 +72,8 @@ Motion should feel slow, soft and physical: things settle into place rather than
 - **Page arrival:** headings, ledes and actions carry `.rise` with a `--d` delay (0, 120–200, 280–320ms).
 - **Nav:** the glass pill drops in on load. A single ink pill slides under the current page.
 - **Buttons:** primary lifts 3px and grows 3% on hover; ghost buttons lift 2px; everything presses to .96.
-- **Links:** the underline draws in from the left on hover and leaves to the right.
+- **Links:** real text underlines (`text-decoration`, offset .32em), so they follow wrapped lines. `.lk` starts bare and gains its line on hover; other links keep a faint line that darkens. Never draw underlines with positioned pseudo-elements: they drift off wrapped or short links.
+- **Page changes:** a View Transition cross-fades every route change (out .35s, in .6s, with a 6px blur). Stepping forward or back through lessons, Tree steps or questions slides 48px in the direction of travel (`navigate()` in `app.js`). The nav keeps its own transition name, so it never fades.
 - **Index rows:** on hover, the row moves onto paper and indents, the title turns patina, and the reading's engraving swings in at an angle through a clip-path.
 - **Path cards:** tilt toward the pointer (up to 14° by 10°), catch a soft light where the pointer is, zoom the art, and lift a glass panel of the first three lessons. In the grid they also rise 10px.
 - **Question rows:** fill with ink from the left; the round button turns patina and rotates.
@@ -86,7 +87,21 @@ Motion should feel slow, soft and physical: things settle into place rather than
 - Animate `transform`, `opacity`, `filter` and `clip-path`. The exception is the width of sliding pills, which is a single small element.
 - Don't animate things the keyboard moves through, and don't restart entrances on every re-render of long lists (only the first few rows stagger).
 
-## 5. Layout and components
+## 5. Reading pages
+
+Every reading page follows the same order, so the eye always knows where it is:
+
+1. **Hero:** the back link, a row of small pills (topic, time, count), a large title, the byline, one paragraph of context, and actions. The reading's engraving (or the path's art) sits in an arch on the right.
+2. **The question:** a glass band with a small patina label and the guiding question in large serif.
+3. **The text:** numbered passage cards ("1 of 3"). On wide screens the ink notes card follows the passage in the middle of the window, so it is never empty.
+4. **Go deeper:** the study tools and assistant, grouped after the text, never between passages.
+5. **The end:** a closing section with the journal, the next reading and the full work, side by side.
+
+A thin patina progress line runs across the top of the window on reading pages.
+
+**Type scale on these pages.** Use only these: a 13px patina label, 14–15px muted guidance, 17–18px body, serif 22–30px for questions and card titles, serif passages, and the hero title. A prompt is always a card with a label, the question in serif, guidance, then the field. Don't stack plain paragraphs of three different sizes.
+
+## 6. Layout and components
 
 - **Nav:** a floating glass pill at the top on desktop; a floating glass tab bar at the bottom on phones (760px and below), with the wordmark and settings at the top of the page.
 - **Section heads:** a large light heading with a muted lede below, actions on the right.
@@ -96,21 +111,21 @@ Motion should feel slow, soft and physical: things settle into place rather than
 - **Stats:** large light serif numbers counted from the data, each with a short label.
 - **The Tree** switches from the map to an accordion below 1020px, and its sheet becomes a bottom sheet on phones.
 
-## 6. Images
+## 7. Images
 
 - Every image has a set size or `aspect-ratio`, so nothing shifts as it loads.
 - Path art and the portrait use the arch.
 - Row previews use `brand/engravings-small.jpg`, loaded on the first hover over the list.
 - Use the original files in the repo, not screenshots.
 
-## 7. Accessibility
+## 8. Accessibility
 
 - Text contrast meets WCAG AA in light and dark (mute on marble is 4.7:1).
 - Tap targets are at least 44px.
 - Every route has one `h1`, and route changes move focus to it.
 - Glass always sits over enough blur and tint to keep text readable; don't put glass text over busy photos without the panel.
 
-## 8. Writing
+## 9. Writing
 
 Rich surfaces, plain words. These stay banned in the UI:
 

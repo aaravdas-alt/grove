@@ -35,7 +35,7 @@ The voice is **Socratic and plain**. It asks real questions about the reading. I
 2. Full sentences of 8 to 20 words. No runs of two- and three-word fragments.
 3. Ask, don't assert, when inviting thought: "What would change your mind?" beats "Think about your beliefs."
 4. Be specific: real thinkers, real titles, numbers counted from the data at runtime. Never a made-up stat.
-5. No exclamation marks. No "Oops". No "Awesome". None of the words in `DESIGN.md` §8.
+5. No exclamation marks. No "Oops". No "Awesome". None of the words in `DESIGN.md` §9.
 6. Sentence case everywhere: buttons, headings, labels.
 7. Name thinkers in full the first time on a page (Simone de Beauvoir), short after (Beauvoir).
 8. Present both sides of an argument with the same care.
