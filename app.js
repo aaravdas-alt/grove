@@ -860,6 +860,8 @@ function dragToScroll(rail) {
 // or questions slides the page in that direction instead.
 let lastHash = location.hash;
 let lastExploreKey = '';
+// The hash the page was last drawn for, to tell an in-page jump from a real page change.
+let routedHash = '';
 // While the page scrolls itself to a section, the nav keeps the section it was sent to.
 let navHeld = false;
 
@@ -939,7 +941,8 @@ function route() {
   const nextView = !known ? 'not-found' : home ? 'home' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
   const next = nextView;
   // Staying on the same page (Library to Paths, say) scrolls smoothly and keeps what's already drawn.
-  const inPage = currentView === next && ['library', 'questions', 'home'].includes(next);
+  const inPage = currentView === next && Boolean(pageOf(routedHash)) && pageOf(routedHash) === pageOf(location.hash);
+  routedHash = location.hash;
   if (reading && currentView !== 'reader') returnView = ['saved', 'home'].includes(currentView) ? currentView : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
   for (const view of [get('home'), library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found')]) view.hidden = view.id !== next;
