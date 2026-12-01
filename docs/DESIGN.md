@@ -14,7 +14,7 @@ Home, the Library and The Tree are separate pages, each with its own light and l
 | --- | --- | --- |
 | `#home` (and the bare URL) | Home | Arched portrait, the famous line, the reading demo, the paths rail, counts, the dark Tree panel, questions, closer |
 | `#library` | The Library | Huge title, large glass search, chips, index rows, arched path grid, the text collection with its large count |
-| `#tree` | The Tree | Dotted stage, orbiting rings, breathing root, branches and ideas that grow, a glass detail sheet |
+| `#tree` | The Tree | Dotted stage, orbiting rings, breathing root, six branches whose ideas grow out of them, a glass detail sheet |
 | `#read/…`, `#path/…`, `#questions…`, `#saved`, `#notebook` | Reading views | Paper cards on marble, the ink notes card, glass outline |
 
 Layouts are airy: section spacing is `--section` (96–180px), cards have generous padding (24–60px), and headings are large and light.
@@ -45,6 +45,8 @@ Every page sits on marble lit by two soft pools of colour (`body::before` in `st
 
 Inner radius = outer radius − padding when a rounded element sits inside another.
 
+**Never nest glass in glass.** A backdrop blur inside another blurred element can't see the page, so whatever is behind shows through sharp and the text becomes hard to read. Anything that opens out of a glass surface (the search suggestions under the Library search, for example) is a solid paper surface with a `--line` border and a soft shadow.
+
 ## 4. Motion
 
 Motion should feel slow, soft and physical: things settle into place rather than appear.
@@ -72,7 +74,7 @@ Motion should feel slow, soft and physical: things settle into place rather than
 - **Page arrival:** headings, ledes and actions carry `.rise` with a `--d` delay (0, 120–200, 280–320ms).
 - **Nav:** the glass pill drops in on load. A single ink pill slides under the current page.
 - **Buttons:** primary lifts 3px and grows 3% on hover; ghost buttons lift 2px; everything presses to .96.
-- **Links:** real text underlines (`text-decoration`, offset .32em), so they follow wrapped lines. `.lk` starts bare and gains its line on hover; other links keep a faint line that darkens. Never draw underlines with positioned pseudo-elements: they drift off wrapped or short links.
+- **Links:** real text underlines (`text-decoration`, offset .32em), so they follow wrapped lines. Every link, `.lk` included, keeps a faint line at rest that darkens on hover; a link never looks like plain text. Never draw underlines with positioned pseudo-elements: they drift off wrapped or short links.
 - **Page changes:** a View Transition cross-fades every route change (out .35s, in .6s, with a 6px blur). Stepping forward or back through lessons, Tree steps or questions slides 48px in the direction of travel (`navigate()` in `app.js`). The nav keeps its own transition name, so it never fades. Hashes that are spots on the same page (`#library`, `#paths` and `#library?texts=1`; `#questions` and `#questions/puzzles`; `#home`) never cross-fade: they scroll smoothly, keep what's already drawn, and hold the nav highlight until the scroll ends (`pageOf()` in `app.js`).
 - **Index rows:** on hover, the row moves onto paper and indents, the title turns patina, and the reading's engraving swings in at an angle through a clip-path.
 - **Path cards:** tilt toward the pointer (up to 14° by 10°), catch a soft light where the pointer is, zoom the art, and lift a glass panel of the first three lessons. In the grid they also rise 10px.
@@ -104,12 +106,31 @@ A thin patina progress line runs across the top of the window on reading pages.
 ## 6. Layout and components
 
 - **Nav:** a floating glass pill at the top on desktop; a floating glass tab bar at the bottom on phones (760px and below), with the wordmark and settings at the top of the page.
-- **Section heads:** a large light heading with a muted lede below, actions on the right.
-- **Segmented controls** (`.seg`): a translucent track with a paper (or ink) thumb that springs between options.
+- **Section heads:** a large light heading, actions on the right. Add a muted lede only when the heading alone doesn't say what the page or section is for (§9).
+- **Segmented controls** (`.seg`): a translucent track with a paper (or ink) thumb that springs between options. The thumb is placed by `slidePill()` in `app.js`, which measures from the thumb's own container, so options can sit inside wrappers such as radio labels.
 - **Chips:** outlined pills; pressed chips fill with ink.
 - **Primary button:** patina pill with a soft patina shadow. One per view.
+
+### Pressable things look pressable
+
+Nothing you can press may look like a line of body text. Use one of these:
+
+| Control | Look | Where |
+| --- | --- | --- |
+| Button | `.btn` (patina) or `.btn-ghost` / `.secondary-button` (outlined paper pill) | Actions |
+| Small text action | `.text-button`: an outlined paper pill, never bare underlined words | Undo, Try again, Sign in |
+| Back link | `.back-link`: outlined pill with a left arrow; lifts its border to ink and nudges left on hover | Top of reading, path, question and passage pages |
+| Disclosure toggle | Outlined pill with a chevron after the label that flips when open | Refine search, more matching passages, sample answers, worked solutions |
+| Row toggle | Full-width row with a round chevron button on the right; the row tints on hover | Study tools, reflection history, the Tree check, Ask about this passage |
+| Link | Faint underline at rest (above) | Navigation to another page |
+| Card or list row | The whole card is the target, with its own hover (lift, tilt, fill) | Path cards, question rows, history movements |
+
+- **Action rows:** buttons that sit together go in a flex row with a 12px gap (`.dialog-actions` in dialogs). Never let a link and a button touch.
+- **Dropdowns:** every `select` hides the native arrow and draws its own chevron 14px from the right edge, with at least 40px of right padding. Filter dropdowns are 52px tall with 18px of left padding and a 16px radius.
+- **Filter panels:** Refine search closes to a disclosure pill and opens into a paper card (`--r-lg`, 14–24px padding, soft shadow) holding labelled dropdowns and Apply filters, all the same height.
+- **Search bar:** a round clear button (×) sits at the right of the field and shows only while the field has text (`:placeholder-shown`). Suggestions open below the whole bar, edge to edge with it, in serif with a small search icon per row.
 - **Stats:** large light serif numbers counted from the data, each with a short label.
-- **The Tree** switches from the map to an accordion below 1020px, and its sheet becomes a bottom sheet on phones.
+- **The Tree** switches from the map to an accordion below 1020px, and its sheet becomes a bottom sheet on phones. The map has six branches, three a side (`sides` in `tree-downward.js`): Existence, Freedom and Ethics on the left; Knowledge, Society, and Mind and the good life on the right. Each side's ideas stack in one column on the outer edge, each branch sits level with the middle of its ideas, and the middle branch on each side stands further out to clear the root. The stage height comes from the longest side, so adding ideas never needs new coordinates.
 
 ## 7. Images
 
@@ -136,6 +157,7 @@ Rich surfaces, plain words. These stay banned in the UI:
 - A scrolling ticker of names
 - Made-up numbers; every count comes from the data
 - Fragment headlines ("Three passages. Plain words beside each.")
+- Subtext that repeats what the title or the page already makes obvious (no "Search every book…" under The Library, no "The passages you bookmarked…" under Saved readings, no "Open a branch to…" instructions)
 - Wordplay on quotes ("The unexamined life awaits examination.")
 - These words: *this matters, dependable, quietly, genuinely, steady, practical, thoughtful, meaningful, well beyond, clearer, builds trust, modest, reflects, broader, polished, crowded, manageable, signals, at its core, often called, the result is, looking ahead, seamless, elevate, unlock, unleash, delve, tapestry, journey, dive in, curated, crafted, effortless, empower, additionally*, and *explore* or *discover* as a button or heading
 

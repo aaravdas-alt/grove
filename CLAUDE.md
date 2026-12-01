@@ -14,6 +14,7 @@ The brand kit's older `ANTI-SLOP.md` (motion under 300ms, no glass or glows) is 
 - `index.html`: every view as a section, plus the inline wordmark symbol and the reading-row template.
 - `app.js`: the hash router (`route()`), Home (`renderHome`), Library (`renderExplore`, `renderLibrary`), reader, saved, nav pill, ambient light, tilt, rail drag, dialog backdrop closing.
 - Data globals: `readings.js`, `reading-paths.js` (+ `path-lessons.js`, `path-contexts.js`, `path-reflections.js`), `questions.js`, `glossary.js`, `tree-topics.js`, `tree-lessons.js`, `tree-history.js`, `tree-downward.js` (`ideaGroups`, plus `ideaMap`, the Tree page). Don't change reading content; change how it's shown.
+- Adding an idea to a Tree branch is data only: the map lays itself out. Adding a branch also needs its colour token in `tokens.css` and `docs/BRAND.md`, its place in `colors` and `sides` (`tree-downward.js`), `branchColors` (`tree-history.js`), and an angle and tint for the Home teaser (`drawTeaser()` in `app.js`).
 - `archive.js` + `archive/`: full-text search over the text collection. `semantic-search.mjs` + `semantic-v1/` and `passage-reranker.mjs` + `reranker-v1/` run in workers.
 - `idea-tree-atlas.js`: routes `#tree/...` to the map, the timeline (`#tree/history`) or the five-step lessons.
 - Styles: `tokens.css`, `styles.css`, `study-tools.css`, `tree-downward.css`, `tree-history.css`, `idea-tree-expanded.css`.

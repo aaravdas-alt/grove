@@ -156,12 +156,11 @@ html[data-appearance="dark"] .btn-light { background: #F3F2EE; }
   color: var(--ink); font-weight: 500; font-size: 15px;
 }
 /* Underlines are real text underlines, so they follow the words even when a link wraps.
-   .lk starts bare and gains its line on hover; the others keep a faint line that darkens. */
+   They keep a faint line that darkens on hover. */
 .lk, .text-link, .read-link, .source-link, .tree-source {
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .32em;
   text-decoration-color: var(--rule); transition: text-decoration-color .4s var(--out), color .3s var(--out);
 }
-.lk { text-decoration-color: transparent; }
 .source-link svg { width: 15px; height: 15px; color: var(--mute); }
 /* Anything you press looks pressable: text buttons and disclosure toggles are outlined pills. */
 .text-button,
@@ -176,7 +175,17 @@ html[data-appearance="dark"] .btn-light { background: #F3F2EE; }
 }
 .search-refinements[open] > summary::after, .result-group > details[open] > summary::after, .path-answer[open] > summary::after { transform: rotate(180deg); }
 .text-button:disabled { color: var(--mute); cursor: default; }
-.back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--mute); font-size: 14px; font-weight: 500; transition: color .3s var(--out), transform .5s var(--spring); }
+/* Back links are pills with an arrow, so they read as something to press. */
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500;
+  transition: border-color .3s var(--out), transform .5s var(--spring);
+}
+.back-link::before {
+  content: ""; flex: none; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 18l-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .icon-button {
   position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
   border: 0; border-radius: 50%; background: transparent; color: var(--ink);
@@ -189,7 +198,7 @@ button:disabled { opacity: .5; cursor: default; }
   .btn-ghost:hover, .secondary-button:hover { transform: translateY(-2px); border-color: var(--ink); }
   .lk:hover, .text-link:hover, .read-link:hover, .source-link:hover, .tree-source:hover { text-decoration-color: currentColor; }
   .icon-button:hover { background: var(--line); transform: scale(1.08); }
-  .back-link:hover { color: var(--ink); transform: translateX(-3px); }
+  .back-link:hover { border-color: var(--ink); transform: translateX(-3px); }
   .text-button:not(:disabled):hover, .search-refinements > summary:hover, .result-group > details > summary:hover, .path-answer > summary:hover { transform: translateY(-2px); border-color: var(--ink); }
 }
 
@@ -961,4 +970,22 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: vt-in-l
   .site-footer { flex-direction: column; align-items: flex-start; }
   .footer-links { margin-left: 0; }
   .path-controls > * { flex: 1; }
+}
+
+/* Row toggles (study tools, reflections, the Tree check, Ask about this passage) carry a chevron
+   on the right that flips open, so they read as controls rather than headings. */
+.study-disclosure > summary, .reflection-history > summary, .tree-check > summary, .passage-assistant > summary {
+  gap: 12px; padding-inline: 12px; margin-inline: -12px; border-radius: var(--r-sm); list-style: none; transition: background-color .3s var(--out);
+}
+.passage-assistant > summary { padding-inline: 24px; margin-inline: 0; }
+.study-disclosure > summary::-webkit-details-marker, .reflection-history > summary::-webkit-details-marker,
+.tree-check > summary::-webkit-details-marker, .passage-assistant > summary::-webkit-details-marker { display: none; }
+.study-disclosure > summary::after, .reflection-history > summary::after, .tree-check > summary::after, .passage-assistant > summary::after {
+  content: ""; flex: none; width: 30px; height: 30px; margin-left: auto; border: 1px solid var(--line); border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B6C70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 14px no-repeat;
+  transition: transform .5s var(--spring);
+}
+.study-disclosure[open] > summary::after, .reflection-history[open] > summary::after, .tree-check[open] > summary::after, .passage-assistant[open] > summary::after { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .study-disclosure > summary:hover, .reflection-history > summary:hover, .tree-check > summary:hover, .passage-assistant > summary:hover { background: var(--line); }
 }
