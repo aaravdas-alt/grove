@@ -209,8 +209,8 @@ function questionIndex(list, items, routeName) {
     const description = pathElement('div');
     const intro = pathElement('p', item.intro);
     description.append(title, intro);
-    if (item.kind) description.append(pathElement('p', item.kind, 'question-kind'));
-    link.append(description, icon('arrow-right'));
+    if (item.kind) description.append(pathElement('p', item.kind.split(' · ').map((part, index) => index ? part[0].toLowerCase() + part.slice(1) : part).join(', '), 'question-kind'));
+    link.append(description);
     entry.append(link);
     return entry;
   });
@@ -225,7 +225,6 @@ function renderQuestion(question) {
     const entry = pathElement('li');
     const destination = href + '?from=' + question.id;
     const link = pathLink(label, destination, 'read-link');
-    link.append(icon('arrow-right'));
     entry.append(link, pathElement('p', explanation));
     links.append(entry);
   }
@@ -362,7 +361,6 @@ function renderPuzzle(puzzle) {
   const source = pathSource(sourceName, 'https://plato.stanford.edu/entries/' + sourceSlug + '/');
   source.append(icon('external'));
   const related = pathLink(puzzle.related[1], '#questions/ask/' + puzzle.related[0]);
-  related.append(icon('arrow-right'));
   const footer = pathElement('footer', '', 'question-footer');
   footer.append(related, source);
   const content = [pathElement('p', puzzle.scenario, 'question-scenario')];
@@ -386,7 +384,6 @@ function showQuestions(hash) {
 
   const back = pathLink(puzzle ? 'All puzzles' : 'All questions',
     puzzle ? '#questions/puzzles' : '#questions', 'back-link');
-  back.prepend(icon('arrow-left'));
   const heading = pathElement('h1', entry.title);
   const header = pathElement('header', '', 'question-header');
   header.append(back, heading, pathElement('p', entry.intro));

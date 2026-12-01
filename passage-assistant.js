@@ -33,7 +33,7 @@ const passageAssistant = (() => {
     if (data.type === 'loading') {
       const percent = Number.isFinite(data.progress) ? Math.floor(Math.max(0, Math.min(1, data.progress)) * 100) : 0;
       active.status.textContent = percent > 0 && percent < 100
-        ? 'Loading the model · ' + percent + '%'
+        ? 'Loading the model (' + percent + '%)'
         : 'Preparing the model…';
     } else if (data.type === 'answering') {
       active.status.textContent = 'Writing an answer…';

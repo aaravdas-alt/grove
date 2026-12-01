@@ -9,6 +9,11 @@ const icons = {
   'arrow-left': '<path d="M20 12H5m6 6-6-6 6-6"/>',
   'arrow-down': '<path d="M12 4v15m-6-6 6 6 6-6"/>',
   external: '<path d="M13 5h6v6m0-6-8 8m7 0v6H5V6h6"/>',
+  paths: '<path d="M5 19c0-6 14-4 14-12"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',
+  tree: '<circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="5" cy="18" r="1.6"/><circle cx="19" cy="18" r="1.6"/><path d="M10 10.2 6.3 7.2m7.7 3 3.7-3m-7.7 6.6-3.7 3m7.7-3 3.7 3"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/>',
+  notebook: '<path d="M6 3.8h11a1 1 0 0 1 1 1v14.4a1 1 0 0 1-1 1H6zM9 3.8v16.4M12 8h3.5M12 11.5h3.5"/>',
+  settings: '<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>'
 };
 
@@ -121,13 +126,66 @@ function renderLibrary() {
     (duration.value === 'all' || reading.minutes <= Number(duration.value)));
   get('reading-list').replaceChildren(...results.map(makeCard));
   get('results-title').textContent = topic === topics[0] ? 'Core readings' : topic + ' readings';
-  get('result-count').textContent = results.length + (results.length === 1 ? ' reading' : ' readings');
+  get('result-count').textContent = results.length === readings.length
+    ? readings.length + ' short readings, each with notes beside every passage.'
+    : results.length + (results.length === 1 ? ' reading' : ' readings') + ' of ' + readings.length;
   get('no-results').hidden = results.length !== 0;
   const topicLink = get('archive-topic-link');
   topicLink.hidden = topic === topics[0];
   topicLink.href = archive.exploreLink(topic);
-  topicLink.replaceChildren('Search texts on ' + topic, icon('arrow-right'));
+  topicLink.textContent = 'Search the full texts for ' + topic.toLowerCase();
   updateTopicButtons();
+}
+
+const featuredReading = 'examined-life';
+let landingDrawn = false;
+
+function renderLanding() {
+  if (landingDrawn) return;
+  landingDrawn = true;
+  const reading = readings.find((item) => item.id === featuredReading) || readings[0];
+  const passage = reading.passages.find((item) => /unexamined/.test(item.text)) || reading.passages[0];
+  get('landing-action').href = '#read/' + reading.id;
+
+  const lede = get('landing-lede');
+  const summary = (books) => 'Each reading is a short passage from a great text with a note in plain English beside it. '
+    + 'Grove has ' + readings.length + ' core readings and ' + readingPaths.length + ' reading paths'
+    + (books ? ', and you can search ' + books + ' full texts.' : '.');
+  lede.textContent = summary();
+  archive.bookCount().then((books) => { lede.textContent = summary(books); }).catch(() => {});
+
+  const figure = get('landing-passage');
+  const quote = document.createElement('blockquote');
+  quote.cite = reading.source;
+  quote.textContent = passage.text;
+  const caption = document.createElement('figcaption');
+  const citation = document.createElement('span');
+  citation.className = 'citation';
+  citation.textContent = reading.section;
+  caption.append(byline(reading.author, reading.work), ' ', citation);
+  const note = document.createElement('div');
+  note.className = 'landing-note';
+  const label = document.createElement('p');
+  label.className = 'note-label';
+  label.textContent = 'The note beside it';
+  const plain = document.createElement('p');
+  plain.textContent = passage.plain;
+  note.append(label, plain);
+  const text = document.createElement('div');
+  text.className = 'landing-quote';
+  text.append(quote, caption);
+  figure.replaceChildren(text, note);
+
+  const lessons = [...new Set(readingPaths.map((path) => path.steps.length))];
+  get('paths-intro').textContent = readingPaths.length + ' guided paths, from ' + readingPaths[0].title + ' to '
+    + readingPaths.at(-1).title + '. ' + (lessons.length === 1
+      ? 'Each has ' + lessons[0] + ' short lessons, and Grove remembers where you stopped.'
+      : 'Grove remembers where you stopped in each one.');
+
+  const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
+  get('landing-tree-text').textContent = 'A map of ' + ideas + ' ideas on ' + ideaGroups.length
+    + ' branches, all growing from one question: how should we understand and live in the world? Each idea leads to a reading.';
+  get('landing-tree').querySelector('.landing-tree-drawing').replaceChildren(ideaMap.drawing());
 }
 
 function updateSearchMode(byAuthor) {
@@ -148,7 +206,9 @@ function renderExplore(query, byAuthor, filters) {
   get('clear-search').hidden = !searching;
   get('clear-search').href = archive.exploreLink('', false, byAuthor);
   get('paths').hidden = searching;
+  get('landing-tree').hidden = searching;
   if (!searching) {
+    renderLanding();
     renderPaths();
     renderLibrary();
   }
@@ -175,7 +235,7 @@ function renderSaved() {
   }).then((cards) => {
     if (revision === savedRevision) excerpts.append(...cards);
   }).catch(() => {
-    if (revision === savedRevision) get('saved-count').textContent = countLabel + ' · Archive bookmarks could not load.';
+    if (revision === savedRevision) get('saved-count').textContent = 'Couldn’t load the passages you saved from the text collection. Reload the page to try again.';
   });
 }
 
@@ -202,21 +262,23 @@ function wireBookmark(button, reading, onChange) {
   render();
 }
 
+function byline(author, work) {
+  const line = document.createDocumentFragment();
+  const cite = document.createElement('cite');
+  cite.textContent = work;
+  line.append(author + ', ', cite);
+  return line;
+}
+
 function makeCard(reading) {
   const card = get('card-template').content.firstElementChild.cloneNode(true);
-  card.dataset.art = reading.art;
-  card.querySelector('.card-art').classList.add(reading.art);
   card.querySelector('.card-topic').textContent = reading.topic;
   card.querySelector('.card-time').textContent = reading.minutes + ' min';
-  const href = '#read/' + reading.id;
   const title = card.querySelector('.card-link');
-  title.href = href;
+  title.href = '#read/' + reading.id;
   title.textContent = reading.title;
-  card.querySelector('.card-author').textContent = reading.author + ' · ' + reading.work;
+  card.querySelector('.card-author').append(byline(reading.author, reading.work));
   card.querySelector('.card-description').textContent = reading.description;
-  const link = card.querySelector('.read-link');
-  link.href = href;
-  link.setAttribute('aria-label', 'Read ' + reading.title);
   wireBookmark(card.querySelector('.bookmark'), reading, () => {
     if (currentView === 'saved') {
       renderSaved();
@@ -240,30 +302,30 @@ function passageSummary(text, isQuote = false) {
 
 function renderReader(reading, origin) {
   reader.innerHTML = [
-    '<a class="back-link"><span data-icon="arrow-left"></span><span></span></a>',
+    '<a class="back-link"><span></span></a>',
     '<div class="reader-header">',
     '<div class="reader-meta"><span class="card-topic"></span><span class="card-time"></span></div>',
     '<h1 id="reading-title" tabindex="-1"></h1>',
-    '<p class="reader-byline"><span></span> · <cite></cite> · <span></span></p>',
+    '<p class="reader-byline"><span></span>, <cite></cite> <span class="citation"></span></p>',
     '<p class="reader-context"></p><p class="guide-question"></p>',
-    '<button type="button" class="save-reader"><span data-icon="bookmark"></span><span class="save-label"></span></button>',
+    '<button type="button" class="save-reader secondary-button"><span data-icon="bookmark"></span><span class="save-label"></span></button>',
     '</div>',
     '<div class="reader-layout">',
     '<div class="original"><h2>Selected passages</h2>',
-    '<p class="reading-instruction">Select Explain for notes, or highlight a line first.</p>',
+    '<p class="reading-instruction">Choose Explain under a passage to read its notes. Highlight a line first to ask about that line.</p>',
     '<div id="passages"></div>',
     '<a class="source-link" target="_blank" rel="noopener noreferrer">Read the full work <span data-icon="external"></span></a>',
     '<p class="edition"></p>',
     '<form class="reflection"><h2>Reading journal</h2><label for="reflection-note"><p class="reflection-question"></p></label>',
     '<p class="extension" hidden></p>',
     '<textarea id="reflection-note" maxlength="8000" placeholder="Add a note…"></textarea>',
-    '<div class="reflection-actions"><button type="submit" class="primary">Save reflection</button><span class="note-status" role="status"></span></div></form>',
+    '<div class="reflection-actions"><button type="submit" class="secondary-button">Save reflection</button><span class="note-status" role="status"></span></div></form>',
     '<a class="read-link related-reading" hidden></a>',
     '</div>',
     '<aside id="companion" class="companion" aria-labelledby="companion-title">',
     '<div class="companion-heading"><h2 id="companion-title" tabindex="-1">Reading notes</h2>',
     '<button type="button" class="icon-button close-companion" aria-label="Close explanation" hidden><span data-icon="close"></span></button></div>',
-    '<div class="companion-content" aria-live="polite"><p>Select Explain under a passage to read its notes.</p></div>',
+    '<div class="companion-content" aria-live="polite"><p>The notes for a passage appear here when you choose Explain.</p></div>',
     '</aside></div>'
   ].join('');
 
@@ -272,17 +334,17 @@ function renderReader(reading, origin) {
   back.href = origin ? origin.href
     : returnView === 'saved' ? '#saved' : returnToExplore;
   back.lastElementChild.textContent = origin ? origin.label
-    : returnView === 'saved' ? 'Back to saved readings' : 'Back to Explore';
+    : returnView === 'saved' ? 'Back to saved readings' : 'Back to the library';
   find('.reader-meta .card-topic').textContent = reading.topic;
   find('.reader-meta .card-time').textContent = reading.minutes + ' min';
   find('h1').textContent = reading.title;
   find('.reader-byline span:first-child').textContent = reading.author;
   find('cite').textContent = reading.work;
-  find('.reader-byline span:last-child').textContent = reading.section;
+  find('.reader-byline .citation').textContent = reading.section;
   find('.reader-context').textContent = reading.context;
   find('.guide-question').textContent = reading.question;
   find('.source-link').href = reading.source;
-  find('.edition').textContent = reading.edition + ' · Project Gutenberg';
+  find('.edition').textContent = reading.edition + ', from Project Gutenberg';
   find('.reflection-question').textContent = reading.reflection;
   if (reading.extension) {
     find('.extension').hidden = false;
@@ -292,7 +354,7 @@ function renderReader(reading, origin) {
   if (related) {
     const relatedLink = find('.related-reading');
     relatedLink.href = '#read/' + related.id;
-    relatedLink.append('Compare with ' + related.title, icon('arrow-right'));
+    relatedLink.append('Compare with ' + related.title);
     relatedLink.hidden = false;
   }
   wireBookmark(find('.save-reader'), reading);
@@ -305,7 +367,7 @@ function renderReader(reading, origin) {
     preferences.notes[reading.id] = notes.value;
     const stored = persist();
     const inNotebook = studyTools.syncReflection(reading, notes.value);
-    status.textContent = stored && inNotebook ? 'Saved in your notebook on this device.' : 'Kept for this visit. Export your notebook to keep a copy.';
+    status.textContent = stored && inNotebook ? 'Saved to your notebook.' : 'Kept for this visit only. Export your notebook to keep a copy.';
   });
 
   const companion = get('companion');
@@ -409,7 +471,7 @@ function renderReader(reading, origin) {
     section.append(title, passageSummary(passage.summary), quote, button);
     passages.append(section);
   }
-  passages.after(passageAssistant.panel(reading.author + ', ' + reading.work + ' · ' + reading.section, () => {
+  passages.after(passageAssistant.panel(reading.author + ', ' + reading.work + ' ' + reading.section, () => {
     const ordered = activePassage
       ? [activePassage, ...reading.passages.filter((passage) => passage !== activePassage)]
       : reading.passages;
@@ -488,7 +550,7 @@ function route() {
     pageTitle = step.title + ' in context';
   } else if (step) {
     heading = renderPath(path, stepIndex, origin);
-    pageTitle = step.title + ' · ' + path.title;
+    pageTitle = step.title + ', ' + path.title;
   } else if (reading) {
     renderReader(reading, origin);
     heading = get('reading-title');
@@ -500,7 +562,7 @@ function route() {
     pageTitle = 'Passage';
   } else if (showTree) {
     heading = ideaTree.render(hash);
-    pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ' · The Tree';
+    pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ', The Tree';
   } else if (showQuestionsView) {
     heading = showQuestions(hash);
     if (showPuzzleIndex) heading = get('puzzle-list-title');

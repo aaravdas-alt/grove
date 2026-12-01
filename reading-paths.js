@@ -601,7 +601,6 @@ function renderPaths() {
     link.setAttribute('aria-describedby', meta.id);
     const footer = pathElement('div', '', 'path-card-footer');
     const action = pathElement('span', label, 'path-action');
-    action.append(icon('arrow-right'));
     footer.append(meta, action);
     const image = pathElement('img', '', 'path-card-image');
     image.src = 'path-art/' + path.id + '.webp';
@@ -631,7 +630,6 @@ function renderPath(path, index, origin) {
   const back = origin
     ? pathLink(origin.label, origin.href, 'back-link')
     : pathLink('All reading paths', '#paths', 'back-link');
-  back.prepend(icon('arrow-left'));
   const header = pathElement('header', '', 'reader-header');
   const heading = pathElement('h1', step.title);
   heading.id = 'path-step-title';
@@ -643,7 +641,6 @@ function renderPath(path, index, origin) {
     const [quotation, attribution, url] = step.excerpt;
     const excerpt = pathQuotation(quotation, attribution, url);
     const elaborate = pathLink('Read passage in context', pathHref(path, index, { context: true, origin }));
-    elaborate.append(icon('arrow-right'));
     const passage = pathElement('div', '', 'path-passage');
     passage.append(excerpt, elaborate);
     content.append(passage);
@@ -672,12 +669,10 @@ function renderPath(path, index, origin) {
   controls.setAttribute('aria-label', 'Lesson navigation');
   if (index > 0) {
     const previous = pathLink('Previous lesson', pathHref(path, index - 1, { origin }));
-    previous.prepend(icon('arrow-left'));
     controls.append(previous);
   }
   if (index < path.steps.length - 1) {
     const next = pathLink('Next lesson', pathHref(path, index + 1, { origin }), 'primary');
-    next.append(icon('arrow-right'));
     controls.append(next);
   } else {
     const finish = pathElement('button', 'Finish path', 'primary');
@@ -723,7 +718,6 @@ function renderPathContext(path, index, origin) {
   const [quotation, attribution, url] = step.excerpt;
   const context = pathContexts[path.id][index];
   const back = pathLink('Back to lesson', pathHref(path, index, { origin }), 'back-link');
-  back.prepend(icon('arrow-left'));
 
   const header = pathElement('header', '', 'reader-header');
   const heading = pathElement('h1', 'Passage in context');

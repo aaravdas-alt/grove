@@ -116,7 +116,7 @@ const searchGuidance = (() => {
     const list = get('archive-guides-list');
     list.replaceChildren();
     get('archive-guides').hidden = !matches.length;
-    get('archive-guides').querySelector('h2').textContent = 'Guided readings · ' + matches.length;
+    get('archive-guides').querySelector('h2').textContent = matches.length + (matches.length === 1 ? ' guided reading matches' : ' guided readings match');
     let offset = 0;
     const more = document.createElement('button');
     more.type = 'button';
@@ -131,7 +131,7 @@ const searchGuidance = (() => {
         const title = document.createElement('strong');
         title.textContent = record.title;
         const meta = document.createElement('span');
-        meta.textContent = record.author + ' · ' + record.work + ' · About ' + record.minutes + ' min';
+        meta.textContent = record.author + ', ' + record.work + ', about ' + record.minutes + ' min';
         const summary = document.createElement('span');
         summary.textContent = record.description;
         link.append(title, meta, summary);

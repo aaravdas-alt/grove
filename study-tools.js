@@ -118,7 +118,7 @@ const studyTools = (() => {
     const parts = [entry.author, entry.work, entry.section, entry.edition].filter(Boolean);
     const unique = [...new Set(parts)];
     if (entry.quoteKind === 'lesson') unique.push('Grove lesson text');
-    return unique.join(' · ') + (entry.source ? '\n' + entry.source : '');
+    return unique.join(', ') + (entry.source ? '\n' + entry.source : '');
   }
 
   function statusText(persisted) {
@@ -327,7 +327,7 @@ const studyTools = (() => {
 
   function notebookCard(entry) {
     const article = node('article', '', 'notebook-card');
-    article.append(node('h2', entry.title), node('p', [entry.author, entry.section].filter(Boolean).join(' · '), 'study-hint'));
+    article.append(node('h2', entry.title), node('p', [entry.author, entry.section].filter(Boolean).join(', '), 'study-hint'));
     if (entry.prompt) article.append(node('p', entry.prompt, 'notebook-prompt'));
     if (entry.quote) article.append(node('p', entry.quoteKind === 'lesson' ? 'From the lesson' : 'Saved quotation', 'study-hint'),
       node('blockquote', entry.quote));

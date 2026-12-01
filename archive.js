@@ -486,7 +486,7 @@ const archive = (() => {
   function passageSection(position, count, text) {
     const heading = text.split('\n\n').find((paragraph) => paragraph.length < 100 &&
       /^(?:(?:BOOK|CHAPTER|PART|SECTION)\s+(?:[IVXLCDM]+|\d+)|(?:FIRST|SECOND|THIRD) ESSAY)[.\s]/i.test(paragraph));
-    return (heading ? heading + ' · ' : '') + 'Passage ' + (position + 1) + ' of ' + count;
+    return (heading ? heading + ', ' : '') + 'Passage ' + (position + 1) + ' of ' + count;
   }
 
   function passageMinutes(text) {
@@ -519,7 +519,7 @@ const archive = (() => {
     bookmark.append(icon('bookmark'));
     wireBookmark(bookmark, { id: savedId(book, position), title: book.title + ', passage ' + (position + 1) }, onBookmark);
     actions.append(read, bookmark);
-    const context = element('p', 'result-context', passageSection(position, book.count, text) + ' · About ' + passageMinutes(text) + ' min · Original text');
+    const context = element('p', 'result-context', passageSection(position, book.count, text) + ', about ' + passageMinutes(text) + ' min, original text');
     const reason = element('p', 'result-reason', resultReason(book, text, query, terms, curatedReason));
     content.append(title, author, context, snippet, reason, actions);
     card.append(content);
@@ -694,7 +694,7 @@ const archive = (() => {
         }
         const books = data.books.filter((book) => !filters.author || matchesAuthor(filters.author, book.author));
         status.textContent = filters.author ? books.length + ' works by “' + filters.author + '”'
-          : data.books.length.toLocaleString() + ' books and essays · ' + data.passages.toLocaleString() + ' searchable passages';
+          : data.books.length.toLocaleString() + ' books and essays, with ' + data.passages.toLocaleString() + ' passages you can search.';
         const first = featured.map((id) => books.find((book) => book.id === id)).filter(Boolean);
         list.append(...first.map((book) => browseCard(book, '', filters)));
         browseBooks = books.filter((book) => !first.includes(book))
@@ -771,7 +771,7 @@ const archive = (() => {
       status.textContent = matches.length
         ? matches.length.toLocaleString() + (matches.length === 1 ? ' passage' : ' passages') + ' for “' + query + '”'
           + ' across ' + groups.size + (groups.size === 1 ? ' work' : ' works')
-          + (fallback ? ' · Keyword matches' : '')
+          + (fallback ? '. These are keyword matches.' : '')
         : hasGuides ? 'Start with the guided readings above for “' + query + '”.'
         : 'No close passage matches for “' + query + '”. Try another topic or relax the filters.';
       if (!matches.length) return;
@@ -792,9 +792,8 @@ const archive = (() => {
 
   async function showExcerpt(number, position, query, byAuthor, backTo, isCurrent, filters = {}) {
     const view = get('excerpt');
-    const back = link('back-link', backTo === 'saved' ? 'Back to saved readings' : 'Back to Explore',
+    const back = link('back-link', backTo === 'saved' ? 'Back to saved readings' : 'Back to the library',
       backTo === 'saved' ? '#saved' : exploreLink(query, true, byAuthor, filters));
-    back.prepend(icon('arrow-left'));
     const title = element('h1', '', 'Loading passage…');
     title.id = 'excerpt-title';
     title.tabIndex = -1;
@@ -879,5 +878,6 @@ const archive = (() => {
     })).then((cards) => cards.filter(Boolean));
   }
 
-  return { exploreLink, init, matchesAuthor, show, showExcerpt, savedCards };
+  const bookCount = () => catalog().then((data) => data.books.length);
+  return { bookCount, exploreLink, init, matchesAuthor, show, showExcerpt, savedCards };
 })();
