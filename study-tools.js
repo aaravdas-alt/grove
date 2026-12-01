@@ -448,6 +448,7 @@ const studyTools = (() => {
     root.dataset.readingWidth = settings.width;
     root.dataset.appearance = settings.theme === 'system'
       ? matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' : settings.theme;
+    document.querySelector('meta[name="theme-color"]').content = root.dataset.appearance === 'dark' ? '#0E0F12' : '#F3F2EE';
     for (const name of Object.keys(defaults)) get('setting-' + name).value = String(settings[name]);
     return settings;
   }

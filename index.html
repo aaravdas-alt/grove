@@ -21,11 +21,22 @@
   <meta name="twitter:title" content="Grove">
   <meta name="twitter:description" content="Philosophy, one branch at a time. Short readings from the great texts, each with a plain-English note beside the passage.">
   <meta name="twitter:image" content="/brand/grove-og-1200x630.png">
+  <script>
+    // Set the theme before first paint so dark mode never flashes light.
+    try {
+      const s = JSON.parse(localStorage.getItem('pages-reading-settings-v1')) || {};
+      const dark = s.theme === 'dark' || (s.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.appearance = dark ? 'dark' : 'light';
+      if (dark) document.querySelector('meta[name="theme-color"]').content = '#0E0F12';
+      if (['compact', 'wide'].includes(s.width)) document.documentElement.dataset.readingWidth = s.width;
+    } catch {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=path-art-1">
-  <link rel="stylesheet" href="study-tools.css?v=path-reflections-1">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="study-tools.css">
   <link rel="stylesheet" href="idea-tree-expanded.css">
   <link rel="stylesheet" href="tree-history.css">
   <link rel="stylesheet" href="tree-downward.css">

@@ -1,5 +1,4 @@
 /* Grove design tokens. Generated from tokens.json. */
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap");
 :root {
   --marble: #F3F2EE; --paper: #FBFBF8; --ink: #0E0F12; --mute: #6B6C70; --line: rgba(14, 15, 18, .12);
   --patina: #2F5A4C; --patina-soft: #A9C9B8; --patina-glow: rgba(47, 90, 76, .14);
