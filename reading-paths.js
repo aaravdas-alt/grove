@@ -603,7 +603,7 @@ function renderPaths(target = 'paths-list') {
     const action = pathElement('span', label, 'path-action');
     footer.append(meta, action);
     const image = pathElement('img', '', 'path-card-image');
-    image.src = 'path-art/' + path.id + '.webp?v=grove-14';
+    image.src = 'path-art/' + path.id + '.webp?v=grove-15';
     image.alt = '';
     image.width = 300;
     image.height = 400;
@@ -655,7 +655,7 @@ function renderPath(path, index, origin) {
   }
   copy.append(back, label, heading, meta, steps);
   const plate = pathElement('div', '', 'reader-plate path-plate');
-  plate.style.backgroundImage = 'url(path-art/' + path.id + '.webp?v=grove-14)';
+  plate.style.backgroundImage = 'url(path-art/' + path.id + '.webp?v=grove-15)';
   plate.setAttribute('aria-hidden', 'true');
   header.append(copy, plate);
 

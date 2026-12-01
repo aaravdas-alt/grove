@@ -476,7 +476,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--patina); }
 .preview[data-art="olive"] { background-position: 50% 46%; }
 .preview[data-art="columns"] { background-position: 100% 40%; }
 @media (hover: hover) and (pointer: fine) {
-  .index-list:hover .preview, .reading-list:hover .preview { background-image: url(brand/engravings-small.jpg?v=grove-14); }
+  .index-list:hover .preview, .reading-list:hover .preview { background-image: url(brand/engravings-small.jpg?v=grove-15); }
   .reading-row:hover { background: var(--paper); padding-left: 36px; }
   .reading-row:hover .row-title { color: var(--patina); }
   .reading-row:hover .preview { clip-path: inset(0 0 0 0 round 14px); transform: translateY(-50%) rotate(-3deg) scale(1); }
@@ -557,7 +557,7 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 .reader-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 30px; }
 .save-reader[aria-pressed="true"] { background: var(--patina); border-color: var(--patina); color: var(--on-patina); }
 .reader-plate {
-  aspect-ratio: 4 / 5; border-radius: var(--r-arch); background: var(--line) url(engravings.jpg?v=grove-14) no-repeat 0 50% / 300% auto;
+  aspect-ratio: 4 / 5; border-radius: var(--r-arch); background: var(--line) url(engravings.jpg?v=grove-15) no-repeat 0 50% / 300% auto;
   box-shadow: 0 40px 80px -50px rgba(14, 15, 18, .6);
 }
 .view:not([hidden]) .reader-plate { animation: arch-in 1.4s var(--out) .2s backwards; clip-path: inset(0 0 0 0 round 999px 999px 10px 10px); }
