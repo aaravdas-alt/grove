@@ -136,7 +136,7 @@ const studyTools = (() => {
     const tags = field('Themes, separated by commas');
     const status = node('p', '', 'study-status');
     status.setAttribute('role', 'status');
-    const save = node('button', 'Save to notebook', 'primary');
+    const save = node('button', 'Save to notebook', 'secondary-button');
     save.type = 'submit';
     let selected = '';
     let quoteKind = context.quoteKind;
@@ -248,7 +248,7 @@ const studyTools = (() => {
     const title = node('h2', entry.term);
     title.id = 'glossary-dialog-title';
     const close = button('Close definition', () => glossaryDialog.close());
-    const search = node('a', 'Explore this idea', 'read-link');
+    const search = node('a', 'Search the texts for this idea', 'read-link');
     search.href = archive.exploreLink(entry.query);
     search.addEventListener('click', () => glossaryDialog.close());
     glossaryDialog.replaceChildren(title, node('p', context.author, 'study-hint'),
@@ -337,7 +337,7 @@ const studyTools = (() => {
     const tags = field('Themes, separated by commas', (entry.tags || []).join(', '));
     const status = node('p', '', 'study-status');
     status.setAttribute('role', 'status');
-    const save = node('button', 'Save changes', 'primary');
+    const save = node('button', 'Save changes', 'secondary-button');
     save.type = 'submit';
     form.append(note.wrapper, objection.wrapper, tags.wrapper, save);
     form.addEventListener('submit', (event) => {
@@ -378,7 +378,7 @@ const studyTools = (() => {
     get('notebook-list').replaceChildren(...entries.map(notebookCard));
     get('notebook-count').textContent = state.entries.length + (state.entries.length === 1 ? ' note' : ' notes') + ' saved on this device';
     get('notebook-empty').hidden = entries.length > 0;
-    get('notebook-empty').textContent = filter ? 'No notes match this search.' : 'Highlight a passage or save a reflection while reading to start your notebook.';
+    get('notebook-empty').textContent = filter ? 'No notes match “' + filter.trim() + '”. Try one word, or a thinker’s name.' : 'Notes you write while reading appear here. Highlight a passage or save a reflection to add one.';
     get('notebook-export').disabled = state.entries.length === 0;
     get('notebook-undo').hidden = !undoEntry;
     return get('notebook-title');

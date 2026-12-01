@@ -92,7 +92,8 @@ const searchGuidance = (() => {
 
   function guideMatches(query, byAuthor, filters) {
     if (filters.level === 'original') return [];
-    const topic = !byAuthor && intent(query);
+    // undefined, not false, so the topic?.guides checks below short-circuit in author mode.
+    const topic = byAuthor ? undefined : intent(query);
     const terms = [...new Set(normalized(query).split(' ').filter((term) => term && !ignored.has(term)))];
     const coreMatches = new Set(matchingGuides(query).map((reading) => 'read/' + reading.id));
     return records().filter((record) => {

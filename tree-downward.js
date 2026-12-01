@@ -501,5 +501,6 @@ const ideaMap = (() => {
     return state.selected ? sheet.querySelector('h2') : heading;
   }
 
-  return { has: id => entries.has(id), render, drawing };
+  const ideas = () => [...entries.values()].map(node => ({ id: node.id, title: node.title, names: names(node.names), branch: node.group.title }));
+  return { has: id => entries.has(id), render, drawing, ideas };
 })();

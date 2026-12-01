@@ -213,8 +213,54 @@ function renderExplore(query, byAuthor, filters) {
     renderLibrary();
   }
   const count = searchGuidance.renderGuides(query, byAuthor, filters);
+  renderIdeaMatches(query, byAuthor);
   const guideAuthors = searchGuidance.records().map(({ author }) => author);
   archive.show(query, byAuthor, guideAuthors, count > 0, filters);
+}
+
+// Ideas on The Tree that match a search. A word counts when an idea's title or
+// branch has a word starting with it, or a thinker's name matches it exactly.
+function renderIdeaMatches(query, byAuthor) {
+  const normal = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const split = (text) => normal(text).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const tokens = [...new Set(split(query).filter((word) => !stopWords.has(word)))];
+  const results = tokens.length ? ideaMap.ideas().map((idea) => {
+    const text = split(byAuthor ? '' : idea.title + ' ' + idea.branch);
+    const people = split(idea.names);
+    const rank = tokens.filter((token) => text.some((word) => word.startsWith(token)) || people.includes(token)
+      || (byAuthor && people.some((word) => word.startsWith(token)))).length;
+    return { idea, rank };
+  }).filter(({ rank }) => rank === tokens.length).sort((a, b) => b.rank - a.rank) : [];
+  const box = get('idea-results');
+  box.hidden = !results.length;
+  if (!results.length) return;
+  get('idea-results-title').textContent = results.length + (results.length === 1 ? ' idea on The Tree matches' : ' ideas on The Tree match');
+  const pattern = new RegExp('\\b(' + tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'ig');
+  const highlight = (element, text) => {
+    let last = 0;
+    for (const match of text.matchAll(pattern)) {
+      element.append(text.slice(last, match.index));
+      const hit = document.createElement('span');
+      hit.className = 'hit';
+      hit.textContent = match[0];
+      element.append(hit);
+      last = match.index + match[0].length;
+    }
+    element.append(text.slice(last));
+  };
+  get('idea-results-list').replaceChildren(...results.map(({ idea }) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'guided-search-card';
+    link.href = '#tree/ideas/' + idea.id;
+    const title = document.createElement('strong');
+    highlight(title, idea.title);
+    const meta = document.createElement('span');
+    highlight(meta, (idea.names ? idea.names + '. ' : '') + 'On the ' + idea.branch + ' branch.');
+    link.append(title, meta);
+    item.append(link);
+    return item;
+  }));
 }
 
 function renderSaved() {
@@ -250,7 +296,8 @@ function wireBookmark(button, reading, onChange) {
   };
 
   button.addEventListener('click', () => {
-    if (preferences.saved.includes(reading.id)) {
+    const index = preferences.saved.indexOf(reading.id);
+    if (index >= 0) {
       preferences.saved = preferences.saved.filter((id) => id !== reading.id);
     } else {
       preferences.saved.unshift(reading.id);
@@ -258,6 +305,7 @@ function wireBookmark(button, reading, onChange) {
     persist();
     render();
     onChange?.();
+    if (index >= 0 && currentView === 'saved') offerUndo(reading, index);
   });
   render();
 }
@@ -268,6 +316,23 @@ function byline(author, work) {
   cite.textContent = work;
   line.append(author + ', ', cite);
   return line;
+}
+
+// Removing a saved reading offers Undo instead of asking first.
+function offerUndo(reading, index) {
+  const status = get('saved-status');
+  const undo = document.createElement('button');
+  undo.type = 'button';
+  undo.className = 'text-button';
+  undo.textContent = 'Undo';
+  undo.addEventListener('click', () => {
+    if (!preferences.saved.includes(reading.id)) preferences.saved.splice(index, 0, reading.id);
+    persist();
+    status.replaceChildren();
+    renderSaved();
+    get('saved-title').focus();
+  });
+  status.replaceChildren('Removed “' + reading.title + '” from your saved readings. ', undo);
 }
 
 function makeCard(reading) {
@@ -516,6 +581,7 @@ function updateLibraryNav() {
 
 function route() {
   passageAssistant.stop();
+  get('saved-status').replaceChildren();
   const revision = ++routeRevision;
   const [hash, params] = location.hash.slice(1).split('?');
   const options = new URLSearchParams(params);
@@ -535,17 +601,22 @@ function route() {
   const showTree = hash === 'tree' || hash.startsWith('tree/');
   const showPaths = hash === 'paths' || (hash.startsWith('path/') && !step);
   const pathView = pathPage?.[3] && step?.excerpt ? 'path-context' : 'path-reader';
-  const next = step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
+  const known = !hash || ['library', 'archive', 'paths', 'saved', 'notebook'].includes(hash) || reading || archivePassage
+    || showQuestionsView || showTree || hash.startsWith('path/');
+  const next = !known ? 'not-found' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
   if (reading && currentView !== 'reader') returnView = currentView === 'saved' ? 'saved' : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
-  for (const view of [library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext]) view.hidden = view.id !== next;
+  for (const view of [library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found')]) view.hidden = view.id !== next;
   const navPage = origin ? origin.nav : step || showPaths ? 'paths'
     : next === 'reader' ? returnView : next === 'excerpt' ? returnFromExcerpt : next;
   setActiveNav(navPage);
 
   let heading;
   let pageTitle = '';
-  if (next === 'path-context') {
+  if (next === 'not-found') {
+    heading = get('not-found-title');
+    pageTitle = 'Page not found';
+  } else if (next === 'path-context') {
     heading = renderPathContext(path, stepIndex, origin);
     pageTitle = step.title + ' in context';
   } else if (step) {

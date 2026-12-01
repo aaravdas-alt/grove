@@ -655,7 +655,10 @@ const archive = (() => {
   }
 
   function showError() {
-    get('archive-status').textContent = 'The text collection couldn’t load. Try searching again.';
+    const retry = element('button', 'text-button', 'Try again');
+    retry.type = 'button';
+    retry.addEventListener('click', () => route());
+    get('archive-status').replaceChildren('Couldn’t load the text collection. ', retry);
   }
 
   async function show(query, byAuthor, guideAuthors, hasGuides, filters = {}) {
@@ -679,7 +682,7 @@ const archive = (() => {
     const topic = !byAuthor && searchGuidance.intent(query);
     const interpretation = get('search-interpretation');
     interpretation.hidden = !topic;
-    interpretation.textContent = topic ? 'Explore this question through “' + topic.query + '”.' : '';
+    interpretation.textContent = topic ? 'Showing passages about “' + topic.query + '”.' : '';
     try {
       const data = await catalog();
       if (revision !== archiveRevision) return;
@@ -862,8 +865,8 @@ const archive = (() => {
       document.title = book.title + ' – Grove';
     } catch {
       if (!isCurrent()) return;
-      title.textContent = 'Passage unavailable';
-      header.append(element('p', 'reader-byline', 'Return to Explore to find another passage.'));
+      title.textContent = 'Couldn’t load this passage';
+      header.append(element('p', 'reader-byline', 'Reload the page to try again, or go back to the library to find another passage.'));
     }
   }
 

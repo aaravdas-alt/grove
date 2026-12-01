@@ -127,7 +127,7 @@ const ideaTree = (() => {
     if (step < stages.length) {
       controls.append(pathLink('Next: ' + stages[step], stepHref(fork, step + 1), 'primary'));
     } else {
-      controls.append(pathLink('Back to the full tree', '#tree', 'primary'));
+      controls.append(pathLink('Back to The Tree', '#tree', 'primary'));
     }
 
     article.append(trail, header, stepNavigation(fork, step), lessonContent(fork, step), controls);

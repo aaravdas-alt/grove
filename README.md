@@ -1,0 +1,25 @@
+# Grove
+
+*Philosophy, one branch at a time.*
+
+Grove is a philosophy reading site: short passages from the great texts with a plain-English note beside each one, guided reading paths, a map of ideas called The Tree, and full-text search over the text collection. It is the rebrand of the site formerly called Pages (thepage-pearl.vercel.app).
+
+## Stack
+
+Plain HTML, CSS and JavaScript. No framework and no build step. `index.html` routes by hash (`#library`, `#read/<id>`, `#tree`, and so on) and `app.js` is the router. Content lives in global data files such as `readings.js`, `reading-paths.js`, `tree-downward.js` and `tree-history.js`. The text collection is in `archive/`, with semantic search data in `semantic-v1/` and the passage ranker in `reranker-v1/`.
+
+## Run it locally
+
+```bash
+python3 -m http.server 4173
+```
+
+Then open http://localhost:4173.
+
+## Design
+
+The Grove brand kit (tokens, logo, voice and the anti-slop rules) drives the design. Tokens are in `tokens.css`. Brand files (favicons, wordmark, Open Graph image) are in `brand/`.
+
+## Known gap
+
+Accounts call a server function at `/api/account` that is not in this repository, so the Sign in button stays hidden and everything is saved in the browser on this device. Add the function back to turn accounts on.

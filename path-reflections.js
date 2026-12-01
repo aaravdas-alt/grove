@@ -97,7 +97,7 @@ const pathReflections = (() => {
       'reflection-guidance');
     guidance.id = input.id + '-help';
     input.setAttribute('aria-describedby', guidance.id);
-    const submit = pathElement('button', previous ? 'Save a new reflection' : 'Save reflection', 'primary');
+    const submit = pathElement('button', previous ? 'Save a new reflection' : 'Save reflection', 'secondary-button');
     submit.type = 'submit';
     const status = pathElement('p', '', 'note-status');
     status.setAttribute('role', 'status');
