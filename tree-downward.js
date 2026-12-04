@@ -650,6 +650,9 @@ const ideaMap = (() => {
     const parts = [close, title, meta];
     if (node.names) parts.push(pathElement('p', names(node.names), 'sheet-names'));
     parts.push(pathElement('p', node.idea, 'sheet-idea'));
+    const start = ideaTree.startLesson('ideas', node);
+    start.classList.add('sheet-start-lesson');
+    parts.push(start);
 
     const concepts = pathElement('dl', '', 'sheet-concepts');
     for (const [term, explanation] of node.concepts) {
@@ -830,5 +833,5 @@ const ideaMap = (() => {
   }
 
   const ideas = () => [...entries.values()].map(node => ({ id: node.id, title: node.title, names: names(node.names), branch: node.group.title }));
-  return { has: id => entries.has(id), render, drawing, ideas };
+  return { has: id => entries.has(id), entry: id => entries.get(id), render, drawing, ideas };
 })();

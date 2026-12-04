@@ -263,7 +263,7 @@ const curriculumView = (() => {
     return panel('Write and review', node, detail);
   }
 
-  function lessonPage(lesson, options) {
+  function lessonPage(lesson, options, origin) {
     let path = curriculum.paths.get(options.get('path'));
     if (!curriculum.sequence(path).includes(lesson.id)) {
       path = curriculumPlan.paths.find(candidate => curriculum.sequence(candidate).includes(lesson.id));
@@ -274,7 +274,9 @@ const curriculumView = (() => {
     const [level] = curriculumPlan.levels[module.level - 1];
     const part = module.lessons.indexOf(lesson.id) + 1;
     const page = el('article', '', 'curriculum-page curriculum-lesson');
-    const top = header(lesson.title, lesson.objective, path ? [path.title, pathHref(path.id)] : ['Curriculum', '#curriculum']);
+    const pathBack = [path.title, pathHref(path.id)];
+    const top = header(lesson.title, lesson.objective, origin ? [origin.label, origin.href] : pathBack);
+    if (origin) top.append(pathLink(pathBack[0], pathBack[1], 'lk'));
     top.append(el('p', 'Level ' + module.level + ' · ' + level + ' / ' + module.title
       + (module.level < 5 ? ' · Lesson ' + part + ' of ' + module.lessons.length : ''), 'curriculum-meta'));
     const prereqs = el('ul', '', 'curriculum-rows');
@@ -359,8 +361,8 @@ const curriculumView = (() => {
     return item ? { kind, item } : null;
   }
 
-  function render(route, options) {
-    const page = route.kind === 'lesson' ? lessonPage(route.item, options)
+  function render(route, options, origin) {
+    const page = route.kind === 'lesson' ? lessonPage(route.item, options, origin)
       : route.kind === 'path' ? pathPage(route.item) : overview();
     get('curriculum').replaceChildren(page);
     return page.querySelector('h1');

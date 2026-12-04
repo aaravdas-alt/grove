@@ -37,6 +37,7 @@
 .history-names { color: var(--mute); font-size: 14px; }
 .history-idea { max-width: 62ch; }
 .history-node-body { display: grid; justify-items: start; gap: 4px; padding: 0 0 20px; }
+.history-node-body .btn { margin-block: 4px 8px; }
 .history-node-body p { max-width: 62ch; margin-bottom: 6px; color: var(--mute); }
 .history-note { margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--mute); font-size: 14px; }
 .history-masthead .text-link { justify-self: start; }

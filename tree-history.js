@@ -239,8 +239,9 @@ const historyMap = (() => {
     const reading = readHref.startsWith('#')
       ? pathLink(readLabel, readHref + '?tree=map/' + node.id)
       : pathSource(readLabel, readHref);
-    body.append(pathElement('p', node.detail), reading);
-    if (node.lesson) {
+    const start = ideaTree.startLesson('map', node);
+    body.append(pathElement('p', node.detail), start, reading);
+    if (node.lesson && start.hash !== '#tree/' + node.lesson) {
       body.append(pathLink('Work through the five-step question', '#tree/' + node.lesson));
     }
     const [target, connection] = node.related;
@@ -308,5 +309,5 @@ const historyMap = (() => {
     return heading;
   }
 
-  return { has: id => destinations.has(id), render };
+  return { has: id => destinations.has(id), entry: id => entries.get(id), render };
 })();

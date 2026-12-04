@@ -938,8 +938,8 @@ function route() {
   const path = pathPage && readingPaths.find((item) => item.id === pathPage[1]);
   const stepIndex = pathPage ? Number(pathPage[2]) - 1 : -1;
   const step = path?.steps[stepIndex];
-  const origin = (reading || step) && readingOrigin(options);
   const curriculumRoute = curriculumView.resolve(hash);
+  const origin = (reading || step || curriculumRoute?.kind === 'lesson') && readingOrigin(options);
   const showTree = hash === 'tree' || hash.startsWith('tree/');
   const showPaths = hash === 'paths' || (hash.startsWith('path/') && !step);
   const pathView = pathPage?.[3] && step?.excerpt ? 'path-context' : 'path-reader';
@@ -988,7 +988,7 @@ function route() {
     heading = get('excerpt-title');
     pageTitle = 'Passage';
   } else if (curriculumRoute) {
-    heading = curriculumView.render(curriculumRoute, options);
+    heading = curriculumView.render(curriculumRoute, options, origin);
     pageTitle = heading.textContent;
   } else if (showTree) {
     heading = ideaTree.render(hash);

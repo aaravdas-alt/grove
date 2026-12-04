@@ -13,8 +13,14 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
   vm.runInContext(code, context, { filename: file + '.js' });
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
-const treeFile = fs.readFileSync(path.join(root, 'tree-downward.js'), 'utf8');
-const ideaGroups = vm.runInContext(treeFile.split('const ideaMap =')[0] + '\nideaGroups', context);
+context.document = { createElement: () => ({}) };
+for (const file of ['tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths']) {
+  const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
+  vm.runInContext(code, context, { filename: file + '.js' });
+}
+const { ideaGroups, philosophyHistory, ideaTree, readingPaths } = vm.runInContext(
+  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths })', context
+);
 
 function memoryStorage() {
   const data = new Map();
@@ -113,6 +119,25 @@ test('Tree links identify the relation and the roadmap targets published lessons
   for (const [node, ids] of Object.entries(curriculumPlan.tree)) {
     assert.ok(nodeIds.has(node), node);
     for (const id of ids) assert.ok(curriculum.lessons.has(id), id);
+  }
+});
+
+test('each idea and historical movement starts a published lesson or a topic introduction', () => {
+  for (const [section, groups] of [['ideas', ideaGroups], ['map', philosophyHistory]]) {
+    for (const node of groups.flatMap(group => group.nodes)) {
+      const { textContent, href } = ideaTree.startLesson(section, node);
+      assert.equal(textContent, 'Start lesson');
+      const [destination, query] = href.split('?');
+      if (destination.startsWith('#curriculum/lesson/')) {
+        assert.ok(curriculum.lessons.has(destination.split('/')[2]), node.id);
+      } else if (destination.startsWith('#path/')) {
+        const [, id, step] = destination.split('/');
+        assert.ok(readingPaths.find(item => item.id === id)?.steps[Number(step) - 1], node.id);
+      } else {
+        assert.ok(destination.startsWith('#tree/') && ideaTree.has(destination.slice('#tree/'.length)), node.id);
+      }
+      if (query) assert.equal(new URLSearchParams(query).get('tree'), section + '/' + node.id);
+    }
   }
 });
 
