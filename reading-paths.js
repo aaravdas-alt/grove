@@ -677,6 +677,8 @@ function renderPath(path, index, origin) {
     content.append(workedExample);
   }
 
+  if (index === 0) content.append(perspectiveExercise.render(path.id, 'path'));
+
   const reflection = pathElement('section');
   content.append(reflection);
 

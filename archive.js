@@ -729,7 +729,8 @@ const archive = (() => {
         return;
       }
       const terms = keywords(topic ? topic.query : query, data.stopWords);
-      const normalized = searchText(query);
+      const titleQuery = query.includes('"') ? query : topic?.archiveTitle || query;
+      const normalized = searchText(titleQuery);
       const eligibleBooks = data.books.filter((book) => !filters.author || matchesAuthor(filters.author, book.author));
       const metadata = metadataMatches(normalized, eligibleBooks);
       const directLookup = Array.from(metadata.values()).includes(true);
@@ -775,7 +776,7 @@ const archive = (() => {
         ? matches.length.toLocaleString() + (matches.length === 1 ? ' passage' : ' passages') + ' for “' + query + '”'
           + ' across ' + groups.size + (groups.size === 1 ? ' work' : ' works')
           + (fallback ? '. These are keyword matches.' : '')
-        : hasGuides ? 'Start with the guided readings above for “' + query + '”.'
+        : hasGuides ? 'See the guided readings for “' + query + '”.'
         : 'No close passage matches for “' + query + '”. Try another topic or relax the filters.';
       if (!matches.length) return;
       resultPage = { groups: [...groups.values()], query, terms, filters, offset: 0 };

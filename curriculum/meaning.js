@@ -86,7 +86,7 @@ const meaningLessons = [
     sources: [['sartre', 'Follow the example of the student choosing between his mother and the Resistance.'], ['beauvoir', 'Part II, “Personal Freedom and Others.”'], ['existentialism', 'Read the discussion of freedom and ethical existence.']]
   },
   {
-    id: 'the-absurd', title: 'Camus and the demand for an answer', before: ['situated-projects', 'skeptical-alternatives'],
+    id: 'the-absurd', perspective: 'absurdism', title: 'Camus and the demand for an answer', before: ['situated-projects', 'skeptical-alternatives'],
     objective: 'Reconstruct the absurd as a relation and compare Camus’s response with existentialist alternatives.',
     problem: 'Suppose every event in your life can be explained by history and science. Would those explanations answer what your life is for?',
     initial: 'Name one explanation you would accept as accurate but incomplete and say what question it leaves open.',
