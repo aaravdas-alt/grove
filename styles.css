@@ -609,8 +609,9 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 .passage blockquote { font-family: var(--serif); overflow-wrap: anywhere; }
 .passage-summary { margin-bottom: 18px; color: var(--mute); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .passage-summary strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 13px; font-weight: 500; }
+.passage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; }
 .explain-button {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 20px; padding: 0 20px; border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1px solid var(--line);
   border-radius: var(--r-pill); background: transparent; color: var(--ink); font-size: 14px; font-weight: 500;
   transition: transform .5s var(--spring), background-color .3s var(--out), color .3s var(--out), border-color .3s var(--out);
 }
@@ -845,7 +846,10 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 .question-reading-list p { color: var(--mute); }
 .question-reading-list li:first-child p { color: rgba(243, 242, 238, .7); }
 @media (hover: hover) and (pointer: fine) { .question-reading-list li:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgba(14, 15, 18, .45); } }
-/* Saved, notebook and not-found headers */
+/* Notebook tabs and shared page headers */
+.notebook-sections { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.notebook-sections [aria-current="page"] { background: var(--ink); color: var(--marble); border-color: var(--ink); }
+#saved .empty-card h3 { margin-bottom: 8px; font-size: var(--t-h3); }
 .page-header { padding-bottom: 28px; }
 .page-header h1 { font-size: var(--t-hero); line-height: .88; }
 .page-meta { margin-top: 18px; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -923,7 +927,6 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: vt-in-l
 /* ---------- Tablet ---------- */
 @media (max-width: 1100px) {
   .nav-link { padding: 0 12px; }
-  .nav-desk { display: none; }
   .reading-row { grid-template-columns: minmax(0, 1fr) minmax(0, 200px) 100px 60px 44px; }
   .path-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
