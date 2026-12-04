@@ -14,12 +14,12 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths']) {
+for (const file of ['tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
-const { ideaGroups, philosophyHistory, ideaTree, readingPaths } = vm.runInContext(
-  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths })', context
+const { ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives } = vm.runInContext(
+  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives })', context
 );
 
 function memoryStorage() {
@@ -138,6 +138,16 @@ test('each idea and historical movement starts a published lesson or a topic int
       }
       if (query) assert.equal(new URLSearchParams(query).get('tree'), section + '/' + node.id);
     }
+  }
+});
+
+test('perspective exercises pair a scenario with a specific philosophical interpretation', () => {
+  for (const path of readingPaths) {
+    const example = pathPerspectives[path.id];
+    assert.ok(example?.scenario && example.prompt && example.heading && example.explanation, path.id);
+  }
+  for (const lesson of curriculum.lessons.values()) {
+    if (lesson.perspective) assert.ok(pathPerspectives[lesson.perspective], lesson.id);
   }
 });
 

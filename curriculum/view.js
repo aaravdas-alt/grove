@@ -329,8 +329,9 @@ const curriculumView = (() => {
     }
     if (lesson.example) reading.append(panel('Try a case', el('p', lesson.example)));
     if (lesson.objection) reading.append(panel('Objection and reply', el('h3', 'Objection'), el('p', lesson.objection), el('h3', 'Reply'), el('p', lesson.response)));
-    page.append(reading,
-      panel('Check your understanding', ...Object.keys(lesson.checks).map(ability => check(lesson, ability, refresh))),
+    page.append(reading);
+    if (lesson.perspective) page.append(perspectiveExercise.render(lesson.perspective, 'curriculum'));
+    page.append(panel('Check your understanding', ...Object.keys(lesson.checks).map(ability => check(lesson, ability, refresh))),
       writingExercise(lesson, refresh));
     const initial = progress.read(lesson.id, 'initial');
     const first = el('blockquote', initial || '', 'curriculum-first-answer');
