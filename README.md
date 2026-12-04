@@ -16,6 +16,10 @@ python3 -m http.server 4173
 
 Then open http://localhost:4173.
 
+## Curriculum
+
+Open the curriculum from Paths or follow the learning roadmap in The Tree. See the [curriculum map](docs/CURRICULUM.md) for coverage and authoring details. Run the progression tests with `node --test tests/curriculum.test.cjs`.
+
 ## Design
 
 The standard is in [`docs/DESIGN.md`](docs/DESIGN.md) (look and motion) and [`docs/BRAND.md`](docs/BRAND.md) (name, voice, colour, type, logo). Tokens are in `tokens.css`. Brand files (favicons, wordmark, Open Graph image) are in `brand/`.

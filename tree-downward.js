@@ -12,7 +12,7 @@ const ideaGroups = [
           ['Existential nihilism', 'The view that human life lacks inherent meaning. This raises a further question about whether relationships and commitments can give a life meaning.']
         ],
         read: ['Read about Nietzsche’s critique of morality', 'https://plato.stanford.edu/entries/nietzsche-moral-political/'],
-        links: [['existentialism', 'Compare how existentialists respond to the loss of inherited answers']]
+        links: [['existentialism', 'Compare how existentialists respond to the loss of inherited answers', 'conceptual']]
       },
       {
         id: 'phenomenology', title: 'Phenomenology', names: 'Edmund Husserl · Martin Heidegger',
@@ -22,7 +22,7 @@ const ideaGroups = [
           ['Being-in-the-world', 'Heidegger emphasizes our practical involvement in a world already full of purposes. You usually encounter a door by opening it, long before you consider what kind of object it is.']
         ],
         read: ['Read about phenomenology', 'https://plato.stanford.edu/entries/phenomenology/'],
-        links: [['existentialism', 'Follow phenomenology into Sartre’s account of experience']]
+        links: [['existentialism', 'Follow phenomenology into Sartre’s account of experience', 'influence']]
       },
       {
         id: 'existentialism', history: 'existentialism', title: 'Existentialism',
@@ -31,7 +31,7 @@ const ideaGroups = [
           ['Faith and commitment', 'Kierkegaard, a precursor to existentialism, explores the difficulty of committing oneself in faith when detached reasoning alone cannot settle what to do.'],
           ['Situated freedom', 'Beauvoir asks how other people and institutions shape the possibilities through which a person can exercise freedom.']
         ],
-        links: [['absurdism', 'Compare Camus on living without an ultimate answer'], ['beauvoir', 'Follow Beauvoir into questions about society']]
+        links: [['absurdism', 'Compare Camus on living without an ultimate answer', 'conceptual'], ['beauvoir', 'Follow Beauvoir into questions about society', 'conceptual']]
       },
       {
         id: 'absurdism', history: 'absurdism', title: 'Absurdism',
@@ -39,7 +39,7 @@ const ideaGroups = [
           ['The absurd', 'The tension between wanting the world to explain our lives and finding that it offers no answer we can verify.'],
           ['Revolt', 'Camus asks how to keep living and acting with that tension still in view. His image of Sisyphus returning down the hill gives the idea a concrete form.']
         ],
-        links: [['virtue', 'Compare Camus and Aristotle on the value of an activity']]
+        links: [['virtue', 'Compare Camus and Aristotle on the value of an activity', 'conceptual']]
       },
       {
         id: 'buddhism', history: 'buddhism', title: 'Buddhist philosophy',
@@ -47,7 +47,7 @@ const ideaGroups = [
           ['Nonself', 'Consider a feeling you cannot keep from changing. Early Buddhist texts ask whether something like that could be an enduring self.'],
           ['Craving', 'Notice the difference between enjoying a good experience and insisting that it stay exactly as it is.']
         ],
-        links: [['stoicism', 'Compare craving and judgment as sources of distress']]
+        links: [['stoicism', 'Compare craving and judgment as sources of distress', 'conceptual']]
       },
       {
         id: 'meaning-in-life', title: 'Meaning in life', names: 'Leo Tolstoy · Susan Wolf · Thomas Nagel',
@@ -58,7 +58,7 @@ const ideaGroups = [
           ['Self-created meaning', 'Some philosophers argue that we give our lives meaning through what we choose to care about. Wolf asks whether caring is enough if the thing cared about has no worth.']
         ],
         read: ['Read about the meaning of life', 'https://plato.stanford.edu/entries/life-meaning/'],
-        links: [['nihilism', 'Compare the view that life has no inherent meaning'], ['value-meaning', 'Ask what gives something value in the first place']]
+        links: [['nihilism', 'Compare the view that life has no inherent meaning', 'conceptual'], ['value-meaning', 'Ask what gives something value in the first place', 'conceptual']]
       },
       {
         id: 'death', title: 'Death & mortality', names: 'Epicurus · Lucretius · Thomas Nagel',
@@ -69,7 +69,7 @@ const ideaGroups = [
           ['A good death', 'Epicurus argues that death is nothing to us, because where death is, we are not. Nagel replies that death can still be bad by depriving us of goods we would otherwise have had.']
         ],
         read: ['Read about death', 'https://plato.stanford.edu/entries/death/'],
-        links: [['existentialism', 'Follow Heidegger on living toward death'], ['stoicism', 'Compare the Stoic practice of remembering mortality']]
+        links: [['existentialism', 'Follow Heidegger on living toward death', 'conceptual'], ['stoicism', 'Compare the Stoic practice of remembering mortality', 'conceptual']]
       }
     ]
   },
@@ -82,7 +82,7 @@ const ideaGroups = [
           ['Methodical doubt', 'Descartes sets aside beliefs he can doubt, then asks what he can know from the very act of doubting.'],
           ['Reason and demonstration', 'Spinoza builds his Ethics around definitions, axioms, and demonstrations. Ask what establishes the first steps of an argument constructed this way.']
         ],
-        links: [['empiricism', 'Compare reason and experience as starting points'], ['idealism', 'Follow Kant’s response to questions about reason and experience']]
+        links: [['empiricism', 'Compare reason and experience as starting points', 'opposition'], ['idealism', 'Follow Kant’s response to questions about reason and experience', 'influence']]
       },
       {
         id: 'empiricism', history: 'hume', title: 'Empiricism', names: 'John Locke · George Berkeley · David Hume',
@@ -90,7 +90,7 @@ const ideaGroups = [
           ['Ideas from experience', 'Locke distinguishes sensation from reflection on what our minds do. He uses both to explain how we acquire ideas.'],
           ['The limits of expectation', 'Hume asks what supports our expectation that familiar patterns will continue. Repeated observation explains the expectation and leaves a question about its justification.']
         ],
-        links: [['idealism', 'Follow the problem of experience into Kant’s reply']]
+        links: [['idealism', 'Follow the problem of experience into Kant’s reply', 'influence']]
       },
       {
         id: 'idealism', title: 'Idealism', names: 'Immanuel Kant · G. W. F. Hegel',
@@ -100,7 +100,7 @@ const ideaGroups = [
           ['Absolute idealism', 'Hegel explores how a form of thought reveals its own limits and can develop into a richer account. His project extends to history and social life.']
         ],
         read: ['Read about Kant’s transcendental idealism', 'https://plato.stanford.edu/entries/kant-transcendental-idealism/'],
-        links: [['rationalism', 'Return to the role of reason'], ['empiricism', 'Return to what experience can supply']]
+        links: [['rationalism', 'Return to the role of reason', 'conceptual'], ['empiricism', 'Return to what experience can supply', 'conceptual']]
       },
       {
         id: 'pragmatism', title: 'Pragmatism', names: 'Charles S. Peirce · William James · John Dewey',
@@ -110,7 +110,7 @@ const ideaGroups = [
           ['Inquiry through practice', 'Dewey treats inquiry as a response to a troublesome situation. Form a proposal, try it, and use what happens to decide what to revise.']
         ],
         read: ['Read about pragmatism', 'https://plato.stanford.edu/entries/pragmatism/'],
-        links: [['utilitarianism', 'Compare practical consequences in inquiry and in ethics']]
+        links: [['utilitarianism', 'Compare practical consequences in inquiry and in ethics', 'conceptual']]
       },
       {
         id: 'skepticism', title: 'Skepticism', names: 'Pyrrho · Sextus Empiricus · René Descartes',
@@ -121,7 +121,27 @@ const ideaGroups = [
           ['Methodological skepticism', 'Descartes doubts everything he can as a method, hoping to reach something that survives every doubt. Ask whether the method can rebuild what it tears down.']
         ],
         read: ['Read about skepticism', 'https://plato.stanford.edu/entries/skepticism/'],
-        links: [['rationalism', 'Follow Descartes from doubt to certainty'], ['empiricism', 'Compare Hume’s doubts about induction']]
+        links: [['rationalism', 'Follow Descartes from doubt to certainty', 'conceptual'], ['induction', 'Compare Hume’s doubts about induction', 'conceptual'], ['epistemology', 'Ask what a belief needs to count as knowledge', 'conceptual']]
+      },
+      {
+        id: 'epistemology', title: 'Knowledge and justification', names: 'Edmund Gettier · G. E. Moore',
+        idea: 'Could you have a good reason and get the right answer by luck?',
+        concepts: [
+          ['Epistemic luck', 'A belief can match the world by coincidence. A broken clock can display the right time without tracking it.'],
+          ['Closure', 'If you know a claim and competently infer a consequence, closure says that knowledge can extend to the consequence. Skeptical arguments put pressure on this principle.']
+        ],
+        read: ['Read about epistemology', 'https://plato.stanford.edu/entries/epistemology/'],
+        links: [['skepticism', 'Compare the reasons for doubting ordinary knowledge', 'conceptual'], ['induction', 'Ask what justifies a prediction', 'conceptual']]
+      },
+      {
+        id: 'induction', title: 'The problem of induction', names: 'David Hume',
+        idea: 'What warrants expecting an observed pattern to continue?',
+        concepts: [
+          ['Inductive support', 'Observations can make a conclusion plausible without guaranteeing it. Ask how the observed cases differ from the ones you predict.'],
+          ['Hume’s dilemma', 'A break in a pattern is conceivable, and an appeal to past success already assumes past success bears on the future.']
+        ],
+        read: ['Read about the problem of induction', 'https://plato.stanford.edu/entries/induction-problem/'],
+        links: [['empiricism', 'Read the challenge within Hume’s account of experience', 'conceptual']]
       },
       {
         id: 'realism', title: 'Realism vs. anti-realism', names: 'Hilary Putnam · Bas van Fraassen',
@@ -132,7 +152,7 @@ const ideaGroups = [
           ['Constructivism', 'The view that some facts depend on human concepts, practices, or agreement. Ask which facts would change if we changed how we talk.']
         ],
         read: ['Read about realism', 'https://plato.stanford.edu/entries/realism/'],
-        links: [['idealism', 'Compare Kant on the world as we experience it'], ['pragmatism', 'Compare truth as what works in inquiry']]
+        links: [['idealism', 'Compare Kant on the world as we experience it', 'conceptual'], ['pragmatism', 'Compare truth as what works in inquiry', 'conceptual']]
       }
     ]
   },
@@ -144,22 +164,32 @@ const ideaGroups = [
         idea: 'When you choose, could you really have chosen otherwise?',
         concepts: [
           ['Libertarianism', 'In this debate, libertarians hold that free will exists and is incompatible with determinism, so some choices are not fixed in advance.'],
-          ['Compatibilism', 'Compatibilists argue that freedom means acting on your own reasons without being forced, which can be true even in a determined world.'],
+          ['Compatibilism', 'Compatibilists hold that determinism can coexist with free will. They disagree about which kinds of control are sufficient.'],
           ['God and free will', 'If God knows in advance what you will choose, ask whether you can still choose otherwise. Augustine and Boethius both work through this puzzle.']
         ],
         read: ['Read about free will', 'https://plato.stanford.edu/entries/freewill/'],
-        links: [['determinism', 'Ask whether the past fixes every choice'], ['responsibility', 'Ask what freedom is needed for blame and praise']]
+        links: [['determinism', 'Ask whether the past fixes every choice', 'conceptual'], ['responsibility', 'Ask what freedom is needed for blame and praise', 'conceptual'], ['compatibilism', 'Ask which kinds of control can coexist with determinism', 'conceptual']]
       },
       {
         id: 'determinism', title: 'Determinism', names: 'Pierre-Simon Laplace · Baruch Spinoza',
         idea: 'If every event follows from earlier causes and the laws of nature, what room is left for choice?',
         concepts: [
           ['Hard determinism', 'The view that determinism is true and leaves no room for free will. Some hard determinists conclude that blame should be rethought.'],
-          ['Soft determinism', 'An older name for compatibilism: everything is determined, and people can still act freely when their actions flow from their own wants.'],
+          ['Soft determinism', 'A view that combines the claim that determinism is true with the claim that people can still act freely.'],
           ['Fatalism', 'Fatalism says what will happen will happen whatever we do. Determinism differs, since on that view our choices are among the causes of what happens.']
         ],
         read: ['Read about causal determinism', 'https://plato.stanford.edu/entries/determinism-causal/'],
-        links: [['free-will', 'Compare views that make room for free choice'], ['rationalism', 'Follow Spinoza’s necessitarian world']]
+        links: [['free-will', 'Compare views that make room for free choice', 'conceptual'], ['rationalism', 'Follow Spinoza’s necessitarian world', 'conceptual']]
+      },
+      {
+        id: 'compatibilism', title: 'Compatibilism', names: 'David Hume · John Martin Fischer · Mark Ravizza',
+        idea: 'Could a decision be determined and still express your control?',
+        concepts: [
+          ['Conditional liberty', 'Hume asks whether you can carry out a different action if you choose it. A compulsion can put pressure on this account by preventing the choice itself.'],
+          ['Reasons-responsiveness', 'Ask how the actual decision process would recognize or react to relevant reasons in other circumstances, and whether the process is yours.']
+        ],
+        read: ['Read about compatibilism', 'https://plato.stanford.edu/entries/compatibilism/'],
+        links: [['determinism', 'Compare compatibilism with hard determinism on whether determined choices can be free', 'opposition'], ['responsibility', 'Test control with an inactive intervener', 'conceptual']]
       },
       {
         id: 'human-nature', title: 'Human nature', names: 'Aristotle · Thomas Hobbes · Jean-Jacques Rousseau',
@@ -170,7 +200,7 @@ const ideaGroups = [
           ['Biological naturalism', 'This view looks to evolution, genes, and the brain to explain human behavior, and asks what limits biology sets on what we can become.']
         ],
         read: ['Read about human nature', 'https://plato.stanford.edu/entries/human-nature/'],
-        links: [['social-contract', 'Compare Hobbes and Rousseau on people before society'], ['existentialism', 'Compare Sartre’s claim that existence precedes essence']]
+        links: [['social-contract', 'Compare Hobbes and Rousseau on people before society', 'conceptual'], ['existentialism', 'Compare Sartre’s claim that existence precedes essence', 'opposition']]
       },
       {
         id: 'autonomy', title: 'Autonomy', names: 'Immanuel Kant · John Stuart Mill',
@@ -181,7 +211,7 @@ const ideaGroups = [
           ['Self-determination', 'Kant links autonomy to giving yourself moral law through reason. Ask whether following your desires counts as governing yourself.']
         ],
         read: ['Read about autonomy', 'https://plato.stanford.edu/entries/autonomy-moral/'],
-        links: [['duty', 'Follow Kant’s account of the moral law'], ['beauvoir', 'Ask what conditions freedom depends on']]
+        links: [['duty', 'Follow Kant’s account of the moral law', 'conceptual'], ['beauvoir', 'Ask what conditions freedom depends on', 'conceptual']]
       },
       {
         id: 'responsibility', title: 'Responsibility', names: 'Aristotle · P. F. Strawson',
@@ -192,7 +222,7 @@ const ideaGroups = [
           ['Collective responsibility', 'Ask whether a group such as a company or a nation can be responsible, and whether members share blame for what the group does.']
         ],
         read: ['Read about moral responsibility', 'https://plato.stanford.edu/entries/moral-responsibility/'],
-        links: [['free-will', 'Ask what freedom responsibility requires'], ['justice', 'Follow responsibility into questions of justice']]
+        links: [['free-will', 'Ask what freedom responsibility requires', 'conceptual'], ['justice', 'Follow responsibility into questions of justice', 'conceptual']]
       },
       {
         id: 'identity', title: 'Identity & self', names: 'John Locke · David Hume · Derek Parfit',
@@ -203,7 +233,7 @@ const ideaGroups = [
           ['The bundle theory', 'Hume looked inward for a self and found only a stream of perceptions. He concluded that the self is a bundle of experiences with nothing holding them together.']
         ],
         read: ['Read about personal identity', 'https://plato.stanford.edu/entries/identity-personal/'],
-        links: [['buddhism', 'Compare the Buddhist teaching of nonself'], ['empiricism', 'Follow Hume’s empiricism']]
+        links: [['buddhism', 'Compare the Buddhist teaching of nonself', 'conceptual'], ['empiricism', 'Follow Hume’s empiricism', 'conceptual']]
       }
     ]
   },
@@ -216,7 +246,7 @@ const ideaGroups = [
           ['Flourishing', 'Aristotle asks what it means to live well across a whole life. Look at the activities and relationships that make that life go well.'],
           ['Practical wisdom', 'A courageous response depends on judging what the situation calls for. Practice can help a person recognize what matters here and now.']
         ],
-        links: [['stoicism', 'Compare two accounts of virtue'], ['care', 'Compare character and attention to relationships']]
+        links: [['stoicism', 'Compare two accounts of virtue', 'conceptual'], ['care', 'Compare character and attention to relationships', 'conceptual']]
       },
       {
         id: 'stoicism', history: 'stoicism', title: 'Stoicism',
@@ -224,7 +254,7 @@ const ideaGroups = [
           ['What is up to us', 'Epictetus separates the judgment or choice we can work on from an outcome that also depends on other people and events.'],
           ['Virtue and judgment', 'A setback can be painful and still leave room for a just or courageous response. Ask what responding well would demand today.']
         ],
-        links: [['virtue', 'Compare Stoic virtue with Aristotle’s flourishing']]
+        links: [['virtue', 'Compare Stoic virtue with Aristotle’s flourishing', 'conceptual']]
       },
       {
         id: 'duty', history: 'kant', title: 'Duty and universal rules',
@@ -232,7 +262,7 @@ const ideaGroups = [
           ['Maxims', 'A maxim states the policy you are following. For a false promise, spell out the conditions, the act, and what you hope it will accomplish.'],
           ['Universal law', 'Ask whether you could will that everyone follow the same policy in those conditions. Does it undermine the very practice on which it relies?']
         ],
-        links: [['utilitarianism', 'Compare Kant and Mill on promises and outcomes']]
+        links: [['utilitarianism', 'Compare Kant and Mill on promises and outcomes', 'opposition']]
       },
       {
         id: 'utilitarianism', history: 'utilitarianism', title: 'Utilitarianism',
@@ -240,12 +270,12 @@ const ideaGroups = [
           ['The greatest happiness principle', 'The effects on everyone involved matter. Count indirect costs such as lost trust, and ask whom the first calculation leaves out.'],
           ['Quality of pleasures', 'Mill argues that kinds of enjoyment can differ in quality. This makes comparing outcomes more involved than counting how often people feel pleased.']
         ],
-        links: [['duty', 'Compare an outcome-based account with a duty-based one']]
+        links: [['duty', 'Compare an outcome-based account with a duty-based one', 'opposition']]
       },
       {
         id: 'daoism', history: 'daoism', title: 'Daoism',
         concepts: [['Acting without forcing', 'The Dao De Jing uses water to show how yielding and persistence can work together. Apply the image to a leader tempted to solve every problem personally.']],
-        links: [['confucianism', 'Compare two approaches to leadership']]
+        links: [['confucianism', 'Compare two approaches to leadership', 'conceptual']]
       },
       {
         id: 'relativism', title: 'Moral relativism', names: 'Herodotus · Ruth Benedict · Gilbert Harman',
@@ -256,7 +286,7 @@ const ideaGroups = [
           ['Contextualism', 'Contextualism says the truth of a moral claim can depend on the circumstances and standards in play, without making it a matter of mere opinion.']
         ],
         read: ['Read about moral relativism', 'https://plato.stanford.edu/entries/moral-relativism/'],
-        links: [['nihilism', 'Compare the view that there are no moral truths at all'], ['rights', 'Ask whether human rights are universal']]
+        links: [['nihilism', 'Compare the view that there are no moral truths at all', 'conceptual'], ['rights', 'Ask whether human rights are universal', 'conceptual']]
       },
       {
         id: 'applied-ethics', title: 'Applied ethics', names: 'Peter Singer · Martha Nussbaum',
@@ -267,7 +297,7 @@ const ideaGroups = [
           ['Environmental ethics', 'Environmental ethics asks whether animals, species, or ecosystems matter for their own sake, and what we owe future generations.']
         ],
         read: ['Read about the ethics of AI', 'https://plato.stanford.edu/entries/ethics-ai/'],
-        links: [['utilitarianism', 'Follow Singer’s utilitarian reasoning'], ['care', 'Compare attention to particular relationships']]
+        links: [['utilitarianism', 'Follow Singer’s utilitarian reasoning', 'conceptual'], ['care', 'Compare attention to particular relationships', 'conceptual']]
       }
     ]
   },
@@ -277,22 +307,22 @@ const ideaGroups = [
       {
         id: 'beauvoir', history: 'beauvoir', title: 'Situated freedom', lesson: 'opportunity',
         concepts: [['Conditions of choice', 'Beauvoir asks what it takes to support another person’s freedom. An institution can give someone permission and still deny them the resources to act on it.']],
-        links: [['existentialism', 'Return to existential freedom and responsibility'], ['care', 'Compare freedom and dependence']]
+        links: [['existentialism', 'Return to existential freedom and responsibility', 'conceptual'], ['care', 'Compare freedom and dependence', 'conceptual']]
       },
       {
         id: 'justice', history: 'justice', title: 'Justice as fairness',
         concepts: [['The original position', 'Imagine choosing social rules before finding out where you will stand within them. Which protections would you insist on if you could end up in the least advantaged position?']],
-        links: [['utilitarianism', 'Compare fairness with maximizing overall welfare']]
+        links: [['utilitarianism', 'Compare fairness with maximizing overall welfare', 'opposition']]
       },
       {
         id: 'care', history: 'care', title: 'Care ethics',
         concepts: [['Attention and dependence', 'A good response starts by understanding the person’s particular circumstances. Try asking them what help would actually change their situation.']],
-        links: [['virtue', 'Return to the role of judgment and character']]
+        links: [['virtue', 'Return to the role of judgment and character', 'conceptual']]
       },
       {
         id: 'confucianism', history: 'confucianism', title: 'Confucianism',
         concepts: [['Humaneness and ritual', 'A greeting or an invitation gives care a recognizable form. The Analects asks what a gesture expresses when the person performing it lacks concern for others.']],
-        links: [['daoism', 'Compare example and restraint in leadership'], ['care', 'Explore another account of relationships and responsibility']]
+        links: [['daoism', 'Compare example and restraint in leadership', 'conceptual'], ['care', 'Explore another account of relationships and responsibility', 'conceptual']]
       },
       {
         id: 'critical', title: 'Critiques of modernity', names: 'Michel Foucault · Jacques Derrida · Jean-François Lyotard',
@@ -303,7 +333,7 @@ const ideaGroups = [
           ['Grand narratives', 'Lyotard questions large stories that claim to explain history and give a single account of progress or legitimate knowledge.']
         ],
         read: ['Read about postmodern philosophy', 'https://plato.stanford.edu/entries/postmodernism/'],
-        links: [['idealism', 'Compare with ambitious accounts of reason and history'], ['justice', 'Ask what makes a principle for society legitimate']]
+        links: [['idealism', 'Compare with ambitious accounts of reason and history', 'conceptual'], ['justice', 'Ask what makes a principle for society legitimate', 'conceptual']]
       },
       {
         id: 'rights', title: 'Rights', names: 'John Locke · Jeremy Bentham · Eleanor Roosevelt',
@@ -314,7 +344,7 @@ const ideaGroups = [
           ['Universal human rights', 'The 1948 Universal Declaration of Human Rights claims rights for every person everywhere. Ask what can ground a right that every culture must respect.']
         ],
         read: ['Read about rights', 'https://plato.stanford.edu/entries/rights/'],
-        links: [['social-contract', 'Follow Locke into the social contract'], ['relativism', 'Ask whether moral standards are universal']]
+        links: [['social-contract', 'Follow Locke into the social contract', 'conceptual'], ['relativism', 'Ask whether moral standards are universal', 'conceptual']]
       },
       {
         id: 'political-order', title: 'Political order', names: 'John Locke · Edmund Burke · Karl Marx',
@@ -325,7 +355,7 @@ const ideaGroups = [
           ['Socialism and Marxism', 'Marx argues that economic relations shape politics and that capitalism divides society into classes with opposed interests.']
         ],
         read: ['Read about liberalism', 'https://plato.stanford.edu/entries/liberalism/'],
-        links: [['justice', 'Compare Rawls on a fair society'], ['critical', 'Follow critiques of power and institutions']]
+        links: [['justice', 'Compare Rawls on a fair society', 'conceptual'], ['critical', 'Follow critiques of power and institutions', 'conceptual']]
       },
       {
         id: 'social-contract', title: 'Social contract', names: 'Thomas Hobbes · John Locke · Jean-Jacques Rousseau',
@@ -336,7 +366,7 @@ const ideaGroups = [
           ['Rousseau', 'Rousseau asks how people can unite and still remain free. His answer is the general will, the shared good of the whole community.']
         ],
         read: ['Read about contractarianism', 'https://plato.stanford.edu/entries/contractarianism/'],
-        links: [['justice', 'Follow the contract idea into Rawls'], ['human-nature', 'Compare views of people before society']]
+        links: [['justice', 'Follow the contract idea into Rawls', 'influence'], ['human-nature', 'Compare views of people before society', 'conceptual']]
       },
       {
         id: 'community', title: 'Community', names: 'Michael Sandel · Charles Taylor · Kwame Anthony Appiah',
@@ -347,7 +377,7 @@ const ideaGroups = [
           ['Nationalism', 'Nationalists argue that shared nationhood creates special ties and duties. Ask how much more you may do for fellow citizens than for strangers.']
         ],
         read: ['Read about communitarianism', 'https://plato.stanford.edu/entries/communitarianism/'],
-        links: [['confucianism', 'Compare Confucian roles and relationships'], ['rights', 'Compare individual rights and shared goods']]
+        links: [['confucianism', 'Compare Confucian roles and relationships', 'conceptual'], ['rights', 'Compare individual rights and shared goods', 'conceptual']]
       }
     ]
   },
@@ -363,7 +393,7 @@ const ideaGroups = [
           ['Humanistic flourishing', 'Humanists describe a good life in terms of growth, relationships, and creativity, with no appeal to anything beyond human life.']
         ],
         read: ['Read about well-being', 'https://plato.stanford.edu/entries/well-being/'],
-        links: [['virtue', 'Follow Aristotle’s virtue ethics'], ['happiness', 'Compare different measures of happiness']]
+        links: [['virtue', 'Follow Aristotle’s virtue ethics', 'conceptual'], ['happiness', 'Compare different measures of happiness', 'conceptual']]
       },
       {
         id: 'happiness', title: 'Happiness & well-being', names: 'Jeremy Bentham · Aristotle',
@@ -374,7 +404,7 @@ const ideaGroups = [
           ['Buddhist well-being', 'Buddhist teachings locate well-being in letting go of attachment, since clinging to what changes leads to suffering.']
         ],
         read: ['Read about happiness', 'https://plato.stanford.edu/entries/happiness/'],
-        links: [['utilitarianism', 'Follow happiness into ethics'], ['buddhism', 'Compare the Buddhist account of craving']]
+        links: [['utilitarianism', 'Follow happiness into ethics', 'conceptual'], ['buddhism', 'Compare the Buddhist account of craving', 'conceptual']]
       },
       {
         id: 'value-meaning', title: 'Value & meaning', names: 'G. E. Moore · Christine Korsgaard',
@@ -385,7 +415,7 @@ const ideaGroups = [
           ['Value pluralism', 'Pluralists hold that there are many kinds of value, such as liberty and equality, that cannot be measured on one scale and can conflict.']
         ],
         read: ['Read about intrinsic and extrinsic value', 'https://plato.stanford.edu/entries/value-intrinsic-extrinsic/'],
-        links: [['meaning-in-life', 'Ask what makes a life meaningful'], ['nihilism', 'Compare the view that nothing has value']]
+        links: [['meaning-in-life', 'Ask what makes a life meaningful', 'conceptual'], ['nihilism', 'Compare the view that nothing has value', 'conceptual']]
       },
       {
         id: 'emotion-reason', title: 'Emotion & reason', names: 'David Hume · Seneca',
@@ -396,7 +426,7 @@ const ideaGroups = [
           ['Stoic emotion regulation', 'The Stoics teach that emotions follow from judgments, so changing the judgment can change the feeling.']
         ],
         read: ['Read about emotion', 'https://plato.stanford.edu/entries/emotion/'],
-        links: [['stoicism', 'Follow Stoic practice'], ['empiricism', 'Follow Hume’s account of the mind']]
+        links: [['stoicism', 'Follow Stoic practice', 'conceptual'], ['empiricism', 'Follow Hume’s account of the mind', 'conceptual']]
       },
       {
         id: 'suffering', title: 'Suffering', names: 'Job · the Buddha · Viktor Frankl',
@@ -407,7 +437,7 @@ const ideaGroups = [
           ['Suffering and meaning', 'Frankl, writing after the concentration camps, argues that people can find meaning even in suffering they cannot avoid.']
         ],
         read: ['Read about the problem of evil', 'https://plato.stanford.edu/entries/evil/'],
-        links: [['buddhism', 'Follow the Buddhist account of suffering'], ['absurdism', 'Compare Camus on living without answers']]
+        links: [['buddhism', 'Follow the Buddhist account of suffering', 'conceptual'], ['absurdism', 'Compare Camus on living without answers', 'conceptual']]
       },
       {
         id: 'flourishing', title: 'Human flourishing', names: 'Abraham Maslow · Amartya Sen · Martha Nussbaum',
@@ -418,7 +448,7 @@ const ideaGroups = [
           ['Stoic flourishing', 'The Stoics argue that flourishing depends only on virtue, so it stays within reach whatever happens to you.']
         ],
         read: ['Read about the capability approach', 'https://plato.stanford.edu/entries/capability-approach/'],
-        links: [['justice', 'Compare Rawls on what a fair society provides'], ['good-life', 'Return to the question of the good life']]
+        links: [['justice', 'Compare Rawls on what a fair society provides', 'conceptual'], ['good-life', 'Return to the question of the good life', 'conceptual']]
       }
     ]
   }
@@ -430,6 +460,7 @@ const ideaMap = (() => {
     node.id, { ...historical.get(node.history), ...node, group }
   ])));
   const questions = new Map(treeBranches.flatMap(branch => branch.forks.map(fork => [fork.id, fork.title])));
+  const relationshipLabels = { influence: 'Historical influence', opposition: 'Philosophical opposition', conceptual: 'Conceptual connection' };
   const colors = { meaning: '--b-existence', knowledge: '--b-knowledge', freedom: '--b-freedom', ethics: '--b-ethics', society: '--b-society', mind: '--b-mind' };
   // Which side of the root each branch grows on, top to bottom.
   const sides = { left: ['meaning', 'freedom', 'ethics'], right: ['knowledge', 'society', 'mind'] };
@@ -619,6 +650,9 @@ const ideaMap = (() => {
     const parts = [close, title, meta];
     if (node.names) parts.push(pathElement('p', names(node.names), 'sheet-names'));
     parts.push(pathElement('p', node.idea, 'sheet-idea'));
+    const start = ideaTree.startLesson('ideas', node);
+    start.classList.add('sheet-start-lesson');
+    parts.push(start);
 
     const concepts = pathElement('dl', '', 'sheet-concepts');
     for (const [term, explanation] of node.concepts) {
@@ -646,9 +680,10 @@ const ideaMap = (() => {
     }
     parts.push(pathElement('h3', 'Read next'), reads);
 
+    parts.push(...curriculumView.treeStudies(node.id));
     if (node.links?.length) {
       const links = pathElement('ul', '', 'sheet-connections');
-      for (const [id, label] of node.links) {
+      for (const [id, label, type] of node.links) {
         const target = entries.get(id);
         if (!target) continue;
         const item = pathElement('li');
@@ -657,7 +692,7 @@ const ideaMap = (() => {
         button.dataset.go = id;
         button.style.setProperty('--c', color(target.group));
         const text = pathElement('span');
-        text.append(pathElement('span', target.title, 'sheet-connection-title'), pathElement('span', label, 'sheet-connection-label'));
+        text.append(pathElement('span', target.title, 'sheet-connection-title'), pathElement('span', relationshipLabels[type] + ' · ' + label, 'sheet-connection-label'));
         button.append(pathElement('span', '', 'tree-dot'), text);
         item.append(button);
         links.append(item);
@@ -747,7 +782,8 @@ const ideaMap = (() => {
     const prune = pathElement('button', 'Close every branch', 'btn-ghost');
     prune.type = 'button';
     prune.dataset.action = 'prune';
-    tools.append(grow, prune, pathLink('Browse by era', '#tree/history', 'lk'));
+    tools.append(grow, prune, pathLink('Browse by era', '#tree/history', 'lk'),
+      pathLink('Learning roadmap', '#tree/roadmap', 'lk'));
     header.append(heading, intro, tools);
 
     sheet = pathElement('aside', '', 'tree-sheet glass');
@@ -791,11 +827,14 @@ const ideaMap = (() => {
       state.open.add(node.group.id);
       for (const [linkedId] of node.links || []) if (entries.has(linkedId)) state.open.add(entries.get(linkedId).group.id);
       returnFocus = view.querySelector('.tree-stage [data-idea="' + id + '"]');
+    } else {
+      state.open.clear();
+      returnFocus = null;
     }
     sync();
     return state.selected ? sheet.querySelector('h2') : heading;
   }
 
   const ideas = () => [...entries.values()].map(node => ({ id: node.id, title: node.title, names: names(node.names), branch: node.group.title }));
-  return { has: id => entries.has(id), render, drawing, ideas };
+  return { has: id => entries.has(id), entry: id => entries.get(id), render, drawing, ideas };
 })();

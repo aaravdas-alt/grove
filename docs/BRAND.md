@@ -59,7 +59,7 @@ The voice is **Socratic and plain**. It asks real questions about the reading. I
 - **The Library**: search and browse
 - **Paths**: guided sequences of lessons
 - **The Tree**: the map of ideas
-- **Questions**: comparisons and puzzles
+- **Questions**: philosophical questions and reading comparisons
 - **Notebook**: the reader's own notes and saved readings
 - Also: **reading**, **passage**, **lesson**, **idea**, **branch**.
 

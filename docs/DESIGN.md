@@ -39,7 +39,7 @@ Every page sits on marble lit by two soft pools of colour (`body::before` in `st
 | --- | --- | --- |
 | **Glass** (`.glass`) | `--glass-bg` (paper at 76%), `backdrop-filter: blur(22px) saturate(1.7)`, a light top edge and a soft drop shadow | Things that float over the page: the nav, the Library search, the Tree sheet, dialogs, the path outline, small cards on images ("Start here", the lessons panel on path art), branch pills |
 | **Paper card** | `--paper`, 1px `--line` border, `--r-lg` radius, `--card-shadow` | Passages, lessons, reflections, notebook entries, the question scenario |
-| **Ink card** | `#0E0F12` with a blurred patina glow in the top-right corner | The notes beside a passage (reader and Home demo), puzzle feedback |
+| **Ink card** | `#0E0F12` with a blurred patina glow in the top-right corner | The notes beside a passage (reader and Home demo) |
 | **Dark panel** | Ink, `--r-xl` radius, patina radial glow | The Tree panel on Home |
 | **Arch** | `--r-arch` | The hero portrait and path art |
 
@@ -77,7 +77,7 @@ Motion should feel slow, soft and physical: things settle into place rather than
 - **Nav:** the glass pill drops in on load. A single ink pill slides under the current page.
 - **Buttons:** primary lifts 3px and grows 3% on hover; ghost buttons lift 2px; everything presses to .96.
 - **Links:** real text underlines (`text-decoration`, offset .32em), so they follow wrapped lines. Every link, `.lk` included, keeps a faint line at rest that darkens on hover; a link never looks like plain text. Never draw underlines with positioned pseudo-elements: they drift off wrapped or short links.
-- **Page changes:** a View Transition cross-fades every route change (out .35s, in .6s, with a 6px blur). Stepping forward or back through lessons, Tree steps or questions slides 48px in the direction of travel (`navigate()` in `app.js`). The nav keeps its own transition name, so it never fades. Hashes that are spots on the same page (`#library`, `#paths` and `#library?texts=1`; `#questions` and `#questions/puzzles`; `#home`) never cross-fade: they scroll smoothly, keep what's already drawn, and hold the nav highlight until the scroll ends (`pageOf()` in `app.js`).
+- **Page changes:** a View Transition cross-fades every route change (out .35s, in .6s, with a 6px blur). Stepping forward or back through lessons, Tree steps or questions slides 48px in the direction of travel (`navigate()` in `app.js`). The nav keeps its own transition name, so it never fades. Hashes that are spots on the same page (`#library`, `#paths` and `#library?texts=1`; `#home`) never cross-fade: they scroll smoothly, keep what's already drawn, and hold the nav highlight until the scroll ends (`pageOf()` in `app.js`).
 - **Index rows:** on hover, the row moves onto paper and indents, the title turns patina, and the reading's engraving swings in at an angle through a clip-path.
 - **Path cards:** tilt toward the pointer (up to 14° by 10°), catch a soft light where the pointer is, zoom the art, and lift a glass panel of the first three lessons. In the grid they also rise 10px.
 - **Question rows:** fill with ink from the left; the round button turns patina and rotates.

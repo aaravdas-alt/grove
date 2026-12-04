@@ -884,11 +884,8 @@ function stepPosition(hash) {
   if (match) return { group: 'path/' + match[1], index: Number(match[2]) };
   match = /^#tree\/([a-z-]+)(?:\/(\d+))?$/.exec(bare);
   if (match && !['history', 'ideas', 'map'].includes(match[1])) return { group: 'tree/' + match[1], index: Number(match[2] || 1) };
-  match = /^#questions\/(ask|puzzle)\/([a-z-]+)$/.exec(bare);
-  if (match) {
-    const list = match[1] === 'ask' ? explorationQuestions : explorationPuzzles;
-    return { group: 'questions/' + match[1], index: list.findIndex((item) => item.id === match[2]) };
-  }
+  match = /^#questions\/ask\/([a-z-]+)$/.exec(bare);
+  if (match) return { group: 'questions/ask', index: explorationQuestions.findIndex((item) => item.id === match[1]) };
   return null;
 }
 
@@ -897,7 +894,7 @@ function pageOf(hash) {
   const bare = hash.slice(1).split('?')[0];
   if (['', 'home'].includes(bare)) return 'home';
   if (['library', 'paths', 'archive'].includes(bare)) return 'library';
-  if (['questions', 'questions/puzzles'].includes(bare)) return 'questions';
+  if (bare === 'questions') return 'questions';
   return null;
 }
 
@@ -923,6 +920,11 @@ function route() {
   passageAssistant.stop();
   get('saved-status').replaceChildren();
   const revision = ++routeRevision;
+  // Send bookmarks for retired standalone puzzles to the learning paths.
+  if (/^#questions\/(?:puzzles(?:\?|$)|puzzle\/)/.test(location.hash)) {
+    history.replaceState(history.state, '', '#curriculum');
+    lastHash = location.hash;
+  }
   const [hash, params] = location.hash.slice(1).split('?');
   const options = new URLSearchParams(params);
   const query = (options.get('q') || '').trim().slice(0, 160);
@@ -931,31 +933,31 @@ function route() {
   const showTexts = hash === 'archive' || options.get('texts') === '1';
   const reading = hash.startsWith('read/') && readings.find((item) => item.id === hash.slice(5));
   const showQuestionsView = hash === 'questions' || hash.startsWith('questions/');
-  const showPuzzleIndex = hash === 'questions/puzzles';
   const archivePassage = /^excerpt\/(\d+)\/(\d+)$/.exec(hash);
   const pathPage = /^path\/([a-z-]+)\/(\d+)(\/context)?$/.exec(hash);
   const path = pathPage && readingPaths.find((item) => item.id === pathPage[1]);
   const stepIndex = pathPage ? Number(pathPage[2]) - 1 : -1;
   const step = path?.steps[stepIndex];
-  const origin = (reading || step) && readingOrigin(options);
+  const curriculumRoute = curriculumView.resolve(hash);
+  const origin = (reading || step || curriculumRoute?.kind === 'lesson') && readingOrigin(options);
   const showTree = hash === 'tree' || hash.startsWith('tree/');
   const showPaths = hash === 'paths' || (hash.startsWith('path/') && !step);
   const pathView = pathPage?.[3] && step?.excerpt ? 'path-context' : 'path-reader';
   const home = !hash || hash === 'home';
   const legalPage = ['privacy', 'terms', 'accessibility'].includes(hash) && hash;
   const known = home || legalPage || ['library', 'archive', 'paths', 'saved', 'notebook'].includes(hash) || reading || archivePassage
-    || showQuestionsView || showTree || hash.startsWith('path/');
-  const nextView = !known ? 'not-found' : home ? 'home' : legalPage ? legalPage : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
+    || showQuestionsView || showTree || curriculumRoute || hash.startsWith('path/');
+  const nextView = !known ? 'not-found' : home ? 'home' : legalPage ? legalPage : curriculumRoute ? 'curriculum' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
   const next = nextView;
   // Staying on the same page (Library to Paths, say) scrolls smoothly and keeps what's already drawn.
   const inPage = currentView === next && Boolean(pageOf(routedHash)) && pageOf(routedHash) === pageOf(location.hash);
   routedHash = location.hash;
   if (reading && currentView !== 'reader') returnView = ['saved', 'home'].includes(currentView) ? currentView : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
-  for (const view of [get('home'), library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) view.hidden = view.id !== next;
+  for (const view of [get('home'), library, saved, notebookView, get('tree'), get('curriculum'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) view.hidden = view.id !== next;
   // Each page sets its own ambient light colours.
   document.body.dataset.view = next;
-  const navPage = origin ? origin.nav : step || showPaths ? 'paths'
+  const navPage = origin ? origin.nav : step || showPaths || curriculumRoute ? 'paths'
     : next === 'reader' ? returnView : next === 'excerpt' ? returnFromExcerpt : next;
   setActiveNav(navPage);
 
@@ -985,12 +987,14 @@ function route() {
       () => routeRevision === revision, filters);
     heading = get('excerpt-title');
     pageTitle = 'Passage';
+  } else if (curriculumRoute) {
+    heading = curriculumView.render(curriculumRoute, options, origin);
+    pageTitle = heading.textContent;
   } else if (showTree) {
     heading = ideaTree.render(hash);
     pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ', The Tree';
   } else if (showQuestionsView) {
     heading = showQuestions(hash);
-    if (showPuzzleIndex) heading = get('puzzle-list-title');
     pageTitle = heading.id === 'questions-title' ? 'Questions' : heading.textContent;
   } else if (next === 'notebook') {
     heading = studyTools.renderNotebook();
@@ -1010,7 +1014,7 @@ function route() {
   }
   heading.tabIndex = -1;
   document.title = (pageTitle ? pageTitle + ' – ' : '') + 'Grove';
-  if (showPuzzleIndex || (next === 'library' && (query || byAuthor || showTexts || showPaths || searchGuidance.hasFilters(filters)))) {
+  if (next === 'library' && (query || byAuthor || showTexts || showPaths || searchGuidance.hasFilters(filters))) {
     heading.focus({ preventScroll: true });
     if (inPage) holdNavDuringScroll();
     heading.scrollIntoView({ block: 'start', behavior: inPage ? 'smooth' : 'auto' });
@@ -1092,8 +1096,7 @@ accounts.ready.then(() => {
       preferences.paths[path.id] = { index: 3, completedSteps: 3 };
     }
   }
-  questionIndex(get('exploration-questions'), explorationQuestions, 'ask');
-  questionIndex(get('exploration-puzzles'), explorationPuzzles, 'puzzle');
+  questionIndex(get('exploration-questions'));
   addIcons(document);
   studyTools.init();
   searchGuidance.init();
@@ -1102,7 +1105,7 @@ accounts.ready.then(() => {
     event.preventDefault();
     get('main').focus();
   });
-  for (const name of ['library', 'paths']) {
+  for (const name of ['library', 'paths', 'tree']) {
     get('nav-' + name).addEventListener('click', (event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (location.hash === event.currentTarget.hash) {
