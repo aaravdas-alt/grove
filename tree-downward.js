@@ -827,6 +827,9 @@ const ideaMap = (() => {
       state.open.add(node.group.id);
       for (const [linkedId] of node.links || []) if (entries.has(linkedId)) state.open.add(entries.get(linkedId).group.id);
       returnFocus = view.querySelector('.tree-stage [data-idea="' + id + '"]');
+    } else {
+      state.open.clear();
+      returnFocus = null;
     }
     sync();
     return state.selected ? sheet.querySelector('h2') : heading;

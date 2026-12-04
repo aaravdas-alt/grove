@@ -1105,7 +1105,7 @@ accounts.ready.then(() => {
     event.preventDefault();
     get('main').focus();
   });
-  for (const name of ['library', 'paths']) {
+  for (const name of ['library', 'paths', 'tree']) {
     get('nav-' + name).addEventListener('click', (event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       if (location.hash === event.currentTarget.hash) {
