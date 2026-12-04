@@ -592,7 +592,8 @@ function renderReader(reading, origin) {
   find('.reader-byline .citation').textContent = reading.section;
   find('.reader-context').textContent = reading.context;
   find('.guide-question').textContent = reading.question;
-  find('.reader-question').after(textLessons.render(textLessons.forReading(reading.id)));
+  const lessons = textLessons.forReading(reading.id);
+  find('.reader-question').after(textLessons.render(lessons));
   find('.reader-source').href = reading.source;
   find('.next-source').href = reading.source;
   find('.edition').textContent = reading.edition + ', from Project Gutenberg';
@@ -724,7 +725,13 @@ function renderReader(reading, origin) {
     quote.addEventListener('pointerup', rememberSelection);
     quote.addEventListener('keyup', rememberSelection);
     button.addEventListener('click', () => explain(passage, section, button));
-    section.append(number, title, passageSummary(passage.summary), quote, button);
+    const actions = pathElement('div', '', 'passage-actions');
+    actions.append(button);
+    if (lessons.links.length) {
+      const lesson = lessons.links[0];
+      actions.append(pathLink('Study in a lesson', readingPlace.lessonHref(lesson.href), 'lk'));
+    }
+    section.append(number, title, passageSummary(passage.summary), quote, actions);
     passages.append(section);
   }
   // On wide screens the notes follow the passage in the middle of the window.
@@ -753,6 +760,8 @@ function renderReader(reading, origin) {
 }
 
 function readingOrigin(options) {
+  const text = readingPlace.fromText(options);
+  if (text) return text;
   const treeId = options.get('tree');
   if (ideaTree.has(treeId)) {
     return { href: '#tree/' + treeId, label: 'Back to The Tree', nav: 'tree', query: '?tree=' + treeId };
@@ -765,7 +774,8 @@ function readingOrigin(options) {
 }
 
 function setActiveNav(navPage) {
-  for (const name of ['library', 'paths', 'tree', 'questions', 'saved', 'notebook']) {
+  if (navPage === 'saved') navPage = 'notebook';
+  for (const name of ['library', 'paths', 'tree', 'notebook']) {
     const nav = get('nav-' + name);
     if (name === navPage) nav.setAttribute('aria-current', 'page');
     else nav.removeAttribute('aria-current');
@@ -924,6 +934,7 @@ function navigate() {
 }
 
 function route() {
+  readingPlace.leave();
   passageAssistant.stop();
   get('saved-status').replaceChildren();
   const revision = ++routeRevision;
@@ -961,7 +972,16 @@ function route() {
   routedHash = location.hash;
   if (reading && currentView !== 'reader') returnView = ['saved', 'home'].includes(currentView) ? currentView : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
-  for (const view of [get('home'), library, saved, notebookView, get('tree'), get('curriculum'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) view.hidden = view.id !== next;
+  for (const view of [get('home'), library, notebookView, get('tree'), get('curriculum'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) {
+    view.hidden = view.id !== next && !(view === notebookView && next === 'saved');
+  }
+  const showingSaved = next === 'saved';
+  saved.hidden = !showingSaved;
+  get('notebook-notes').hidden = showingSaved;
+  for (const [id, selected] of [['notebook-notes-link', !showingSaved], ['notebook-saved-link', showingSaved]]) {
+    if (selected) get(id).setAttribute('aria-current', 'page');
+    else get(id).removeAttribute('aria-current');
+  }
   // Each page sets its own ambient light colours.
   document.body.dataset.view = next;
   const navPage = origin ? origin.nav : step || showPaths || curriculumRoute ? 'paths'
@@ -991,14 +1011,16 @@ function route() {
     pageTitle = reading.title;
   } else if (next === 'excerpt') {
     archive.showExcerpt(Number(archivePassage[1]), Number(archivePassage[2]), query, byAuthor, returnFromExcerpt,
-      () => routeRevision === revision, filters);
+      () => routeRevision === revision, filters).then(() => {
+      if (routeRevision === revision && excerpt.querySelector('.archive-original')) readingPlace.open(hash, excerpt);
+    });
     heading = get('excerpt-title');
     pageTitle = 'Passage';
   } else if (curriculumRoute) {
     heading = curriculumView.render(curriculumRoute, options, origin);
     pageTitle = heading.textContent;
   } else if (showTree) {
-    heading = ideaTree.render(hash);
+    heading = ideaTree.render(hash, readingPlace.fromText(options));
     pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ', The Tree';
   } else if (showQuestionsView) {
     heading = showQuestions(hash);
@@ -1031,6 +1053,7 @@ function route() {
     window.scrollTo({ top: 0, behavior: inPage ? 'smooth' : 'auto' });
   }
   currentView = next;
+  if (next !== 'excerpt') readingPlace.open(hash, get(next));
   updateLibraryNav();
   updateReadProgress();
 }
@@ -1135,6 +1158,7 @@ accounts.ready.then(() => {
   });
   document.fonts?.ready.then(placePills);
   closeDialogsFromBackdrop();
+  readingPlace.init();
   ambientLight();
   window.addEventListener('hashchange', navigate);
   route();

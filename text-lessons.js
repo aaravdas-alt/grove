@@ -91,7 +91,7 @@ const textLessons = (() => {
     const list = pathElement('ul');
     for (const lesson of links) {
       const item = pathElement('li');
-      item.append(pathLink(lesson.title, lesson.href, 'lk'), pathElement('span', lesson.path));
+      item.append(pathLink(lesson.title, readingPlace.lessonHref(lesson.href), 'lk'), pathElement('span', lesson.path));
       list.append(item);
     }
     nav.append(pathElement('h2', heading), list);

@@ -63,8 +63,8 @@ const ideaTree = (() => {
 
   const stages = ['Start here', 'Key idea', 'Compare thinkers', 'Harder case', 'Revisit your answer'];
 
-  function stepHref(fork, step = 1) {
-    return '#tree/' + fork.id + (step === 1 ? '' : '/' + step);
+  function stepHref(fork, step = 1, origin) {
+    return '#tree/' + fork.id + (step === 1 ? '' : '/' + step) + (origin?.query || '');
   }
 
   function matchStep(route) {
@@ -85,14 +85,14 @@ const ideaTree = (() => {
     return readingPaths.find(item => item.id === id).steps[Number(lesson) - 1].title;
   }
 
-  function stepNavigation(fork, step) {
+  function stepNavigation(fork, step, origin) {
     const nav = pathElement('nav', '', 'tree-stage-nav');
     nav.setAttribute('aria-label', 'Steps for ' + fork.title);
     const order = pathElement('ol');
     for (const [index, label] of stages.entries()) {
       const number = index + 1;
       const item = pathElement('li');
-      const link = pathLink('', stepHref(fork, number), 'tree-stage-link');
+      const link = pathLink('', stepHref(fork, number, origin), 'tree-stage-link');
       link.append(pathElement('span', String(number), 'tree-stage-number'), pathElement('span', label));
       if (step === number) link.setAttribute('aria-current', 'step');
       item.append(link);
@@ -130,7 +130,7 @@ const ideaTree = (() => {
     return box;
   }
 
-  function lessonContent(fork, step) {
+  function lessonContent(fork, step, origin) {
     const lesson = treeLessons[fork.id];
     const content = pathElement('section', '', 'tree-lesson');
     if (step === 1) {
@@ -159,14 +159,14 @@ const ideaTree = (() => {
       }
       const onward = pathElement('section', '', 'tree-related');
       onward.append(pathElement('h2', 'Follow another branch'), pathElement('p', connection),
-        pathLink(related.title, stepHref(related)));
+        pathLink(related.title, stepHref(related, 1, origin)));
       content.append(pathElement('h2', title), pathElement('p', explanation),
         readingsList, promptBox('Reconsider your first answer', prompt), onward);
     }
     return content;
   }
 
-  function detail({ branch, fork, step }) {
+  function detail({ branch, fork, step }, origin) {
     const article = pathElement('article', '', 'tree-detail');
     article.dataset.tone = branch.tone;
     const trail = pathElement('nav', '', 'tree-trail');
@@ -174,18 +174,19 @@ const ideaTree = (() => {
     trail.append(pathLink('The Tree', '#tree'), pathElement('span', branch.title));
     const heading = pathElement('h1', fork.title);
     const header = pathElement('header', '', 'tree-problem');
+    if (origin) header.append(pathLink(origin.label, origin.href, 'back-link'));
     header.append(heading);
 
     const controls = pathElement('nav', '', 'tree-more');
     controls.setAttribute('aria-label', 'Previous and next steps');
-    if (step > 1) controls.append(pathLink('Previous: ' + stages[step - 2], stepHref(fork, step - 1)));
+    if (step > 1) controls.append(pathLink('Previous: ' + stages[step - 2], stepHref(fork, step - 1, origin)));
     if (step < stages.length) {
-      controls.append(pathLink('Next: ' + stages[step], stepHref(fork, step + 1), 'primary'));
+      controls.append(pathLink('Next: ' + stages[step], stepHref(fork, step + 1, origin), 'primary'));
     } else {
-      controls.append(pathLink('Back to The Tree', '#tree', 'primary'));
+      controls.append(pathLink(origin?.label || 'Back to The Tree', origin?.href || '#tree', 'primary'));
     }
 
-    article.append(trail, header, stepNavigation(fork, step), lessonContent(fork, step), controls);
+    article.append(trail, header, stepNavigation(fork, step, origin), lessonContent(fork, step, origin), controls);
     get('tree').replaceChildren(article);
     return heading;
   }
@@ -195,13 +196,13 @@ const ideaTree = (() => {
     has: route => Boolean(matchStep(route) || matchStudy(route))
       || (route?.startsWith('map/') && historyMap.has(route.slice(4)))
       || (route?.startsWith('ideas/') && ideaMap.has(route.slice(6))),
-    render(hash) {
+    render(hash, origin) {
       const route = hash.slice('tree/'.length);
       if (route === 'roadmap') return curriculumView.renderRoadmap();
       const study = matchStudy(route);
       if (study) return renderStudy(study);
       const match = matchStep(route);
-      if (match) return detail(match);
+      if (match) return detail(match, origin);
       if (route === 'history' || route.startsWith('map/')) {
         const heading = historyMap.render(route.slice(4));
         const header = get('tree').querySelector('.history-masthead');

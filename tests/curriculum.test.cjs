@@ -7,19 +7,19 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
-const context = vm.createContext({});
+const context = vm.createContext({ URLSearchParams });
 for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'capstones', 'progress']) {
   const code = fs.readFileSync(path.join(root, 'curriculum', file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives', 'text-lessons']) {
+for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives', 'reading-place', 'text-lessons']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
-const { ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings } = vm.runInContext(
-  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings })', context
+const { ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings, readingPlace } = vm.runInContext(
+  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings, readingPlace })', context
 );
 
 function memoryStorage() {
@@ -171,6 +171,14 @@ test('every guided text has a lesson link, and archive links distinguish exact p
   assert.equal(textLessons.forReading('what-makes-it-right').links[0].href, '#tree/doubt');
   assert.equal(textLessons.forExcerpt(8438, 'A passage from an earlier section.').links[0].href, '#path/virtue-ethics/1');
   assert.equal(textLessons.forExcerpt(8103, aristotle.passages[0].text).links.length, 0);
+});
+
+test('a lesson can return to the exact text route with its original filters', () => {
+  const source = '#excerpt/8438/72?q=flourishing&author=Aristotle';
+  const lesson = readingPlace.lessonHref('#path/virtue-ethics/1', source);
+  assert.equal(readingPlace.fromText(new URLSearchParams(lesson.split('?')[1])).href, source);
+  assert.equal(readingPlace.fromText(new URLSearchParams({ text: 'https://example.org' })), null);
+  assert.equal(readingPlace.fromText(new URLSearchParams({ text: 'path/absurdism/1' })), null);
 });
 
 test('opening and writing lessons earn no evidence; checks award independent evidence', () => {

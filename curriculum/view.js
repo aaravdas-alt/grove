@@ -6,8 +6,13 @@ const curriculumView = (() => {
   const progress = curriculum.makeProgress(storage);
   const label = ability => ability[0].toUpperCase() + ability.slice(1);
   const pathHref = id => '#curriculum/path/' + id;
-  const lessonHref = (id, path) => '#curriculum/lesson/' + id + (path ? '?path=' + path.id : '');
-  const lessonLink = (id, path) => pathLink(curriculum.lessons.get(id).title, lessonHref(id, path), 'lk');
+  function lessonHref(id, path, origin) {
+    const params = new URLSearchParams();
+    if (path) params.set('path', path.id);
+    if (origin?.text) params.set('text', origin.text);
+    return '#curriculum/lesson/' + id + (params.size ? '?' + params : '');
+  }
+  const lessonLink = (id, path, origin) => pathLink(curriculum.lessons.get(id).title, lessonHref(id, path, origin), 'lk');
   const el = pathElement;
 
   function list(tag, nodes, className) {
@@ -290,7 +295,7 @@ const curriculumView = (() => {
       availability.textContent = missing.length ? 'You can continue now or review the material below first.' : 'You have assessment evidence for all direct prerequisites.';
       prereqs.replaceChildren(...lesson.before.map(id => {
         const item = el('li', '', 'curriculum-row');
-        item.append(lessonLink(id, path), el('span', missing.includes(id) ? 'Suggested review' : 'Assessed', 'curriculum-meta'));
+        item.append(lessonLink(id, path, origin), el('span', missing.includes(id) ? 'Suggested review' : 'Assessed', 'curriculum-meta'));
         return item;
       }));
       const earned = progress.evidence(lesson);
@@ -305,9 +310,9 @@ const curriculumView = (() => {
       const following = ids[ids.indexOf(lesson.id) + 1];
       const links = [];
       if (recommendation && recommendation !== lesson.id && recommendation !== following) {
-        links.push(pathLink('Recommended · ' + curriculum.lessons.get(recommendation).title, lessonHref(recommendation, path), 'lk'));
+        links.push(pathLink('Recommended · ' + curriculum.lessons.get(recommendation).title, lessonHref(recommendation, path, origin), 'lk'));
       }
-      if (following) links.push(pathLink('Next · ' + curriculum.lessons.get(following).title, lessonHref(following, path), 'btn'));
+      if (following) links.push(pathLink('Next · ' + curriculum.lessons.get(following).title, lessonHref(following, path, origin), 'btn'));
       else links.push(pathLink('Return to learning path', pathHref(path.id), 'btn'));
       next.replaceChildren(...links);
     }
