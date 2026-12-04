@@ -713,6 +713,20 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 .archive-reader { max-width: 860px; }
 .archive-passage-label { color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
 .archive-summary { margin: 20px 0 0; }
+.text-lessons {
+  margin-block: 20px;
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.text-lessons h2 { margin-bottom: 12px; font: 500 15px/1.3 var(--sans); }
+.text-lessons ul {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px 20px; margin: 0; padding: 0; list-style: none;
+}
+.text-lessons li { display: grid; justify-items: start; align-content: start; }
+.text-lessons li span { color: var(--mute); font-size: 14px; }
 .archive-original { padding: clamp(28px, 4vw, 48px); margin-top: 8px; border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); box-shadow: var(--card-shadow); font-family: var(--serif); overflow-wrap: anywhere; }
 .archive-original p + p { margin-top: 1em; }
 .excerpt-navigation { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0; }
