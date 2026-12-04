@@ -5,49 +5,57 @@ const pathPerspectives = {
     scenario: 'You and your friends spent a year growing a school garden. It has to be removed when the building is repaired. A friend asks why you would plant another one if everything you make eventually disappears.',
     prompt: 'How might an absurdist respond to your friend, and why?',
     heading: 'How Camus might think about it',
-    explanation: 'Camus would notice the gap between wanting the work to have an ultimate purpose and having no assurance that it does. He calls that tension the absurd. He could acknowledge the disappointment, decide that planting together is worth doing, and start another garden without assuming the loss happened for a reason. He could also choose a different project. What matters for Camus is facing the lack of a final guarantee while still choosing how to live.'
+    explanation: 'Camus would notice the gap between wanting the work to have an ultimate purpose and having no assurance that it does. He calls that tension the absurd. He could acknowledge the disappointment, decide that planting together is worth doing, and start another garden without assuming the loss happened for a reason. He could also choose a different project. What matters for Camus is facing the lack of a final guarantee while still choosing how to live.',
+    nextStep: 'The school offers space for a new garden, but only for one season. Would you plant it? Explain what the short time changes about your reason for doing it.'
   },
   buddhism: {
     scenario: 'A close friend cancels plans you were looking forward to. The disappointment keeps growing as you replay how the evening was supposed to go.',
     prompt: 'How might someone following early Buddhist teachings respond, and why?',
     heading: 'How early Buddhist teachings approach it',
-    explanation: 'A Buddhist response can acknowledge the disappointment and notice the extra strain of insisting that the evening had to unfold a certain way. Plans and feelings change. Seeing that can give you room to stop rehearsing the loss and respond to your friend with care. You can still ask what happened and make new plans.'
+    explanation: 'A Buddhist response can acknowledge the disappointment and notice the extra strain of insisting that the evening had to unfold a certain way. Plans and feelings change. Seeing that can give you room to stop rehearsing the loss and respond to your friend with care. You can still ask what happened and make new plans.',
+    nextStep: 'Your friend cancels again the following week. How could you loosen your grip on the evening you imagined and still be honest about what you need from the friendship?'
   },
   stoicism: {
     scenario: 'You practiced for a school presentation. A technical problem cut it short, and you worry your classmates now think you were unprepared.',
     prompt: 'How might a Stoic respond, and why?',
     heading: 'How Epictetus might think about it',
-    explanation: 'Epictetus would separate your judgment and your next choice from a technical failure and the opinions of others. You could ask for another chance to present and consider what you would change. You can work on how you prepare and respond, while your classmates’ final opinions depend on them.'
+    explanation: 'Epictetus would separate your judgment and your next choice from a technical failure and the opinions of others. You could ask for another chance to present and consider what you would change. You can work on how you prepare and respond, while your classmates’ final opinions depend on them.',
+    nextStep: 'You learn the glitch happened because you skipped an equipment check. What would a Stoic take responsibility for now, and what still depends on other people?'
   },
   existentialism: {
     scenario: 'You’ve always agreed to take notes for a team. Now you want to lead part of the project, but someone says that taking notes is just your role.',
     prompt: 'How might an existentialist respond, and why?',
     heading: 'How Sartre might think about it',
-    explanation: 'Sartre would take your past choices and the team’s expectations seriously while asking what you choose to make of them now. Calling yourself the note-taker can describe an arrangement. Treating it as your fixed identity can hide your role in maintaining or challenging it. You might propose leading the next meeting and own the commitments that follow from that choice.'
+    explanation: 'Sartre would take your past choices and the team’s expectations seriously while asking what you choose to make of them now. Calling yourself the note-taker can describe an arrangement. Treating it as your fixed identity can hide your role in maintaining or challenging it. You might propose leading the next meeting and own the commitments that follow from that choice.',
+    nextStep: 'Your teammates agree to let you lead if you help someone else learn to take notes first. What would you choose, and what would that choice commit you to?'
   },
   daoism: {
     scenario: 'Your study group has stopped sharing ideas. You’ve tried filling every silence with another question, and people are getting quieter.',
     prompt: 'How might someone guided by the Dao De Jing respond, and why?',
     heading: 'How a Daoist approach might work',
-    explanation: 'The Dao De Jing gives reasons to look for what extra effort may be disturbing. You could leave a little silence, try pairs, or notice which topic already gets people talking and follow that interest. The idea of acting without forcing can involve a small deliberate change that gives the group room to find its own way forward.'
+    explanation: 'The Dao De Jing gives reasons to look for what extra effort may be disturbing. You could leave a little silence, try pairs, or notice which topic already gets people talking and follow that interest. The idea of acting without forcing can involve a small deliberate change that gives the group room to find its own way forward.',
+    nextStep: 'One person tells you they stay quiet because they aren’t sure what the group is trying to do. What small change could give them room to contribute?'
   },
   confucianism: {
     scenario: 'A new student joins a club. Everyone says hello at the start of the meeting, but the student sits alone and leaves without getting to participate.',
     prompt: 'How might someone guided by the Analects respond, and why?',
     heading: 'How Confucius might think about it',
-    explanation: 'The Analects gives ordinary gestures a role in cultivating genuine regard for others. A greeting can be a beginning. You could introduce the student to the group and make space for them to speak or join the activity. Repeating a welcome in a form that actually includes people can teach the group what considerate membership involves.'
+    explanation: 'The Analects gives ordinary gestures a role in cultivating genuine regard for others. A greeting can be a beginning. You could introduce the student to the group and make space for them to speak or join the activity. Repeating a welcome in a form that actually includes people can teach the group what considerate membership involves.',
+    nextStep: 'The new student says they would rather watch for the first meeting. What would a considerate welcome look like now?'
   },
   utilitarianism: {
     scenario: 'Your class can spend its project budget on a celebration most students will enjoy or on fixing an access problem that keeps a few students out of the club room.',
     prompt: 'How might a utilitarian reason through the decision, and why?',
     heading: 'How Mill might think about it',
-    explanation: 'Mill would ask who is affected and how much each option would change their lives. A celebration brings real enjoyment. Making the room accessible could enable students to participate in something they would otherwise miss, week after week. A utilitarian has to compare the size and duration of those effects and consider alternatives, such as a smaller celebration that leaves enough money for the fix.'
+    explanation: 'Mill would ask who is affected and how much each option would change their lives. A celebration brings real enjoyment. Making the room accessible could enable students to participate in something they would otherwise miss, week after week. A utilitarian has to compare the size and duration of those effects and consider alternatives, such as a smaller celebration that leaves enough money for the fix.',
+    nextStep: 'The school offers the club a different room that everyone can enter, but it is available less often. How would that change the comparison between the two spending choices?'
   },
   'virtue-ethics': {
     scenario: 'A teammate takes credit for work a quieter friend did. You could interrupt in front of everyone, talk to the teammate afterward, or stay silent.',
     prompt: 'How might someone applying Aristotle’s virtue ethics respond, and why?',
     heading: 'How Aristotle might think about it',
-    explanation: 'Aristotle would ask what courage and fairness call for in these circumstances. Silence could leave the friend without credit. A public accusation could do harm if you are unsure what happened. Practical wisdom helps you notice the difference between those cases. If the facts are clear, you might calmly name your friend’s contribution and give them space to explain their work.'
+    explanation: 'Aristotle would ask what courage and fairness call for in these circumstances. Silence could leave the friend without credit. A public accusation could do harm if you are unsure what happened. Practical wisdom helps you notice the difference between those cases. If the facts are clear, you might calmly name your friend’s contribution and give them space to explain their work.',
+    nextStep: 'Your friend asks you to handle it privately. How might courage and fairness guide what you do now?'
   }
 };
 
@@ -65,12 +73,12 @@ const perspectiveExercise = (() => {
     const status = el('p', '', 'note-status');
     status.setAttribute('role', 'status');
 
-    function response(field, prompt) {
+    function response(field, prompt, feedback, required = false) {
       const input = el('textarea');
       const draft = 'perspective-' + field;
       input.id = surface + '-' + draft;
       input.rows = 3;
-      input.required = true;
+      input.required = required;
       input.maxLength = 8000;
       input.value = progress.read(id, draft) || '';
       const label = el('label', prompt);
@@ -79,17 +87,16 @@ const perspectiveExercise = (() => {
         input.setCustomValidity('');
         const saved = progress.write(id, draft, input.value);
         const message = saved ? 'Drafts saved on this device.' : 'Drafts are available until you reload.';
-        if (status.textContent !== message) status.textContent = message;
+        if (feedback.textContent !== message) feedback.textContent = message;
       });
-      form.append(label, input);
-      return input;
+      return { label, input };
     }
 
-    const own = response('own', 'What would you do, and why?');
-    const view = response('philosopher', example.prompt);
+    const own = response('own', 'What would you do, and why?', status, true);
+    const view = response('philosopher', example.prompt, status, true);
     const compare = el('button', 'Compare perspectives', 'btn-ghost');
     compare.type = 'submit';
-    form.append(compare, status);
+    form.append(own.label, own.input, view.label, view.input, compare, status);
     const explanation = el('div', '', 'perspective-explanation');
     explanation.id = surface + '-perspective-explanation';
     explanation.hidden = progress.read(id, 'perspective-compared') !== true;
@@ -97,11 +104,17 @@ const perspectiveExercise = (() => {
     heading.tabIndex = -1;
     compare.setAttribute('aria-controls', explanation.id);
     compare.setAttribute('aria-expanded', String(!explanation.hidden));
+    const nextStep = el('div', '', 'perspective-next-step');
+    const nextStatus = el('p', '', 'note-status');
+    nextStatus.setAttribute('role', 'status');
+    const reflection = response('next', example.nextStep, nextStatus);
+    nextStep.append(el('h3', 'Next step · Change one detail'), reflection.label, reflection.input, nextStatus);
     explanation.append(heading, el('p', example.explanation),
-      el('p', 'Compare the reasons in both of your answers. You can revise either one.'));
+      el('p', 'Compare the reasons in both of your answers. You can revise either one.', 'perspective-guidance'),
+      nextStep);
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const empty = [own, view].find(input => !input.value.trim());
+      const empty = [own.input, view.input].find(input => !input.value.trim());
       if (empty) {
         empty.setCustomValidity('Write a short response first.');
         empty.reportValidity();

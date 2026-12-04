@@ -144,7 +144,7 @@ test('each idea and historical movement starts a published lesson or a topic int
 test('perspective exercises pair a scenario with a specific philosophical interpretation', () => {
   for (const path of readingPaths) {
     const example = pathPerspectives[path.id];
-    assert.ok(example?.scenario && example.prompt && example.heading && example.explanation, path.id);
+    assert.ok(example?.scenario && example.prompt && example.heading && example.explanation && example.nextStep, path.id);
   }
   for (const lesson of curriculum.lessons.values()) {
     if (lesson.perspective) assert.ok(pathPerspectives[lesson.perspective], lesson.id);
