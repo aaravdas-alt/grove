@@ -14,12 +14,12 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives']) {
+for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives', 'text-lessons']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
-const { ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives } = vm.runInContext(
-  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives })', context
+const { ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings } = vm.runInContext(
+  '({ ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings })', context
 );
 
 function memoryStorage() {
@@ -158,6 +158,19 @@ test('the Absurdism case connects both interpretations to their readings', () =>
   assert.equal(comparison.views[0].source[1], '#path/absurdism/2/context');
   assert.equal(comparison.views[1].source[1], '#read/within-your-control');
   assert.ok(comparison.views.every(view => view.reason));
+});
+
+test('every guided text has a lesson link, and archive links distinguish exact passages from work matches', () => {
+  for (const reading of readings) assert.ok(textLessons.forReading(reading.id).links.length, reading.id);
+  const passage = textLessons.forExcerpt(8438, 'Quality is considered as well as quantity.');
+  assert.equal(passage.heading, 'Lessons on this work', 'A quote from another author cannot produce an exact match');
+  const aristotle = readings.find(reading => reading.id === 'good-life');
+  const exact = textLessons.forExcerpt(8438, aristotle.passages[0].text.toUpperCase());
+  assert.equal(exact.heading, 'Lessons for this passage');
+  assert.equal(exact.links[0].href, '#path/virtue-ethics/1');
+  assert.equal(textLessons.forReading('what-makes-it-right').links[0].href, '#tree/doubt');
+  assert.equal(textLessons.forExcerpt(8438, 'A passage from an earlier section.').links[0].href, '#path/virtue-ethics/1');
+  assert.equal(textLessons.forExcerpt(8103, aristotle.passages[0].text).links.length, 0);
 });
 
 test('opening and writing lessons earn no evidence; checks award independent evidence', () => {

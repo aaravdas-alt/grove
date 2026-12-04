@@ -855,7 +855,8 @@ const archive = (() => {
         ? passageSummary('Epictetus argues that a tyrant can restrain your body, while your judgments and choices remain within your power.')
         : passageSummary(keySentence(text, data.stopWords), true);
       summary.classList.add('archive-summary');
-      view.append(summary, original, assistant, controls, fullText);
+      const lessons = textLessons.render(textLessons.forExcerpt(book.id, text));
+      view.append(summary, lessons, original, assistant, controls, fullText);
       const targets = [...original.querySelectorAll('p')];
       targets.forEach((target) => { target.dataset.studyKind = 'quote'; });
       studyTools.attach(view, {

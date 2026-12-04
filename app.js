@@ -592,6 +592,7 @@ function renderReader(reading, origin) {
   find('.reader-byline .citation').textContent = reading.section;
   find('.reader-context').textContent = reading.context;
   find('.guide-question').textContent = reading.question;
+  find('.reader-question').after(textLessons.render(textLessons.forReading(reading.id)));
   find('.reader-source').href = reading.source;
   find('.next-source').href = reading.source;
   find('.edition').textContent = reading.edition + ', from Project Gutenberg';
