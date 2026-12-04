@@ -1,7 +1,7 @@
 'use strict';
 
 const accounts = (() => {
-  const keys = ['philosophy-in-pages-v1', 'pages-notebook-v1', 'pages-reading-settings-v1', 'pages-puzzle-responses-v1', 'pages-path-reflections-v1'];
+  const keys = ['philosophy-in-pages-v1', 'pages-notebook-v1', 'pages-reading-settings-v1', 'pages-path-reflections-v1'];
   const guestKey = 'pages-guest-data-v1';
   const ownerKey = 'pages-account-owner-v1';
   const levels = { beginner: 'Beginner', familiar: 'Some familiarity', experienced: 'Experienced' };
@@ -53,14 +53,12 @@ const accounts = (() => {
     for (const entry of state[keys[1]]?.entries || []) output['notebook:' + entry.id] = entry;
     if (state[keys[1]]?.migrated) output['meta:migrated'] = true;
     if (state[keys[2]]) output['settings:reading'] = state[keys[2]];
-    for (const [id, value] of Object.entries(state[keys[3]] || {})) output['puzzles:' + id] = value;
-    for (const [id, value] of Object.entries(state[keys[4]] || {})) output['reflections:' + id] = value;
+    for (const [id, value] of Object.entries(state[keys[3]] || {})) output['reflections:' + id] = value;
     return output;
   }
   function stateFrom(values) {
     const prefs = { saved: [], notes: {}, paths: {} };
     const notebook = { entries: [], migrated: Boolean(values['meta:migrated']) };
-    const puzzles = {};
     const reflections = {};
     for (const [key, value] of Object.entries(values)) {
       const split = key.indexOf(':');
@@ -71,11 +69,10 @@ const accounts = (() => {
       if (group === 'notes') prefs.notes[id] = value;
       if (group === 'paths') prefs.paths[id] = value;
       if (group === 'notebook') notebook.entries.push(value);
-      if (group === 'puzzles') puzzles[id] = value;
       if (group === 'reflections') reflections[id] = value;
     }
     return { [keys[0]]: prefs, [keys[1]]: notebook,
-      [keys[2]]: values['settings:reading'] || null, [keys[3]]: puzzles, [keys[4]]: reflections };
+      [keys[2]]: values['settings:reading'] || null, [keys[3]]: reflections };
   }
   function pendingKey() { return 'pages-account-pending:' + user.username; }
   function message(text) { if (status) status.textContent = text; }

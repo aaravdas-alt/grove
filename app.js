@@ -884,11 +884,8 @@ function stepPosition(hash) {
   if (match) return { group: 'path/' + match[1], index: Number(match[2]) };
   match = /^#tree\/([a-z-]+)(?:\/(\d+))?$/.exec(bare);
   if (match && !['history', 'ideas', 'map'].includes(match[1])) return { group: 'tree/' + match[1], index: Number(match[2] || 1) };
-  match = /^#questions\/(ask|puzzle)\/([a-z-]+)$/.exec(bare);
-  if (match) {
-    const list = match[1] === 'ask' ? explorationQuestions : explorationPuzzles;
-    return { group: 'questions/' + match[1], index: list.findIndex((item) => item.id === match[2]) };
-  }
+  match = /^#questions\/ask\/([a-z-]+)$/.exec(bare);
+  if (match) return { group: 'questions/ask', index: explorationQuestions.findIndex((item) => item.id === match[1]) };
   return null;
 }
 
@@ -897,7 +894,7 @@ function pageOf(hash) {
   const bare = hash.slice(1).split('?')[0];
   if (['', 'home'].includes(bare)) return 'home';
   if (['library', 'paths', 'archive'].includes(bare)) return 'library';
-  if (['questions', 'questions/puzzles'].includes(bare)) return 'questions';
+  if (bare === 'questions') return 'questions';
   return null;
 }
 
@@ -923,6 +920,11 @@ function route() {
   passageAssistant.stop();
   get('saved-status').replaceChildren();
   const revision = ++routeRevision;
+  // Send bookmarks for retired standalone puzzles to the learning paths.
+  if (/^#questions\/(?:puzzles(?:\?|$)|puzzle\/)/.test(location.hash)) {
+    history.replaceState(history.state, '', '#curriculum');
+    lastHash = location.hash;
+  }
   const [hash, params] = location.hash.slice(1).split('?');
   const options = new URLSearchParams(params);
   const query = (options.get('q') || '').trim().slice(0, 160);
@@ -931,7 +933,6 @@ function route() {
   const showTexts = hash === 'archive' || options.get('texts') === '1';
   const reading = hash.startsWith('read/') && readings.find((item) => item.id === hash.slice(5));
   const showQuestionsView = hash === 'questions' || hash.startsWith('questions/');
-  const showPuzzleIndex = hash === 'questions/puzzles';
   const archivePassage = /^excerpt\/(\d+)\/(\d+)$/.exec(hash);
   const pathPage = /^path\/([a-z-]+)\/(\d+)(\/context)?$/.exec(hash);
   const path = pathPage && readingPaths.find((item) => item.id === pathPage[1]);
@@ -994,7 +995,6 @@ function route() {
     pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ', The Tree';
   } else if (showQuestionsView) {
     heading = showQuestions(hash);
-    if (showPuzzleIndex) heading = get('puzzle-list-title');
     pageTitle = heading.id === 'questions-title' ? 'Questions' : heading.textContent;
   } else if (next === 'notebook') {
     heading = studyTools.renderNotebook();
@@ -1014,7 +1014,7 @@ function route() {
   }
   heading.tabIndex = -1;
   document.title = (pageTitle ? pageTitle + ' – ' : '') + 'Grove';
-  if (showPuzzleIndex || (next === 'library' && (query || byAuthor || showTexts || showPaths || searchGuidance.hasFilters(filters)))) {
+  if (next === 'library' && (query || byAuthor || showTexts || showPaths || searchGuidance.hasFilters(filters))) {
     heading.focus({ preventScroll: true });
     if (inPage) holdNavDuringScroll();
     heading.scrollIntoView({ block: 'start', behavior: inPage ? 'smooth' : 'auto' });
@@ -1096,8 +1096,7 @@ accounts.ready.then(() => {
       preferences.paths[path.id] = { index: 3, completedSteps: 3 };
     }
   }
-  questionIndex(get('exploration-questions'), explorationQuestions, 'ask');
-  questionIndex(get('exploration-puzzles'), explorationPuzzles, 'puzzle');
+  questionIndex(get('exploration-questions'));
   addIcons(document);
   studyTools.init();
   searchGuidance.init();
