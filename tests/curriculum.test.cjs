@@ -1,0 +1,198 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const context = vm.createContext({});
+for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'capstones', 'progress']) {
+  const code = fs.readFileSync(path.join(root, 'curriculum', file + '.js'), 'utf8');
+  vm.runInContext(code, context, { filename: file + '.js' });
+}
+const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
+const treeFile = fs.readFileSync(path.join(root, 'tree-downward.js'), 'utf8');
+const ideaGroups = vm.runInContext(treeFile.split('const ideaMap =')[0] + '\nideaGroups', context);
+
+function memoryStorage() {
+  const data = new Map();
+  return {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value)
+  };
+}
+
+function completeLesson(progress, id) {
+  const lesson = curriculum.lessons.get(id);
+  for (const [ability, [, ...options]] of Object.entries(lesson.checks)) {
+    const index = options.findIndex(option => option[2] === true);
+    assert.equal(progress.answer(id, ability, index).correct, true);
+  }
+  const review = Object.fromEntries(Object.entries(lesson.review).map(([ability, criteria]) => [
+    ability, criteria.map(() => true)
+  ]));
+  assert.equal(progress.review(id, lesson.model, review), true);
+  assert.equal(progress.complete(id), true);
+}
+
+test('each published lesson has one module, valid sources, and usable assessments', () => {
+  const assigned = curriculumPlan.modules.flatMap(module => module.lessons);
+  assert.equal(assigned.length, curriculum.lessons.size);
+  assert.equal(new Set(assigned).size, assigned.length);
+  for (const module of curriculum.modules.values()) {
+    assert.ok(module.level >= 1 && module.level <= 5);
+    assert.ok(module.lessons.length >= 2);
+    for (const id of module.lessons) {
+      const lesson = curriculum.lessons.get(id);
+      assert.ok(lesson, id);
+      assert.ok(lesson.sections.length >= 3, id);
+      assert.ok(lesson.sources.length >= 2, id);
+      for (const [source] of lesson.sources) assert.ok(curriculumSources[source], source);
+      for (const ability of ['recognition', 'application']) {
+        const [prompt, ...options] = lesson.checks[ability];
+        assert.ok(prompt && options.length >= 3);
+        assert.equal(options.filter(option => option[2] === true).length, 1, id);
+        assert.ok(options.every(([text, feedback]) => text && feedback));
+      }
+      assert.ok(lesson.review.comprehension.length);
+      assert.ok(lesson.review.evaluation.length);
+      if (module.level === 5) assert.ok(lesson.review.synthesis.length);
+      else assert.ok(lesson.argument.premises.length && lesson.objection && lesson.response);
+    }
+  }
+});
+
+test('prerequisites form a directed acyclic graph and precede lessons in every published path', () => {
+  const visited = new Set();
+  const active = new Set();
+  function walk(id) {
+    assert.ok(!active.has(id), 'cycle at ' + id);
+    if (visited.has(id)) return;
+    const lesson = curriculum.lessons.get(id);
+    assert.ok(lesson, 'unknown prerequisite ' + id);
+    active.add(id);
+    lesson.before.forEach(walk);
+    active.delete(id);
+    visited.add(id);
+  }
+  for (const id of curriculum.lessons.keys()) walk(id);
+
+  const published = [...curriculum.paths.values()].filter(path => path.capstone);
+  assert.equal(published.length, 3);
+  assert.equal(curriculum.paths.size, 10);
+  for (const path of published) {
+    assert.equal(path.modules.length, path.milestones.length);
+    const ids = curriculum.sequence(path);
+    assert.equal(ids.at(-1), path.capstone);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(curriculum.lessonModules.get(path.capstone).level, 5);
+    assert.ok(new Set(curriculum.lessons.get(path.capstone).before.map(id => curriculum.lessonModules.get(id).id)).size > 1);
+    for (const [index, id] of ids.entries()) {
+      for (const prerequisite of curriculum.lessons.get(id).before) {
+        assert.ok(ids.slice(0, index).includes(prerequisite), id + ' requires ' + prerequisite);
+      }
+    }
+  }
+});
+
+test('Tree links identify the relation and the roadmap targets published lessons', () => {
+  const nodes = ideaGroups.flatMap(group => group.nodes);
+  const nodeIds = new Set(nodes.map(node => node.id));
+  const types = new Set();
+  for (const node of nodes) {
+    for (const [id, description, type] of node.links || []) {
+      assert.ok(nodeIds.has(id), id);
+      assert.ok(description);
+      assert.ok(['influence', 'opposition', 'conceptual'].includes(type));
+      types.add(type);
+    }
+  }
+  assert.equal(types.size, 3);
+  for (const [node, ids] of Object.entries(curriculumPlan.tree)) {
+    assert.ok(nodeIds.has(node), node);
+    for (const id of ids) assert.ok(curriculum.lessons.has(id), id);
+  }
+});
+
+test('opening and writing lessons earn no evidence; checks award independent evidence', () => {
+  const progress = curriculum.makeProgress(memoryStorage());
+  const lesson = curriculum.lessons.get('question-and-argument');
+  const id = lesson.id;
+  assert.equal(progress.complete(id), false);
+  assert.equal(progress.evidence(lesson).length, 0);
+  progress.write(id, 'initial', 'Schools should protect attention.');
+  progress.draft(id, 'This is my draft.');
+  assert.equal(progress.evidence(lesson).length, 0);
+
+  assert.equal(progress.answer(id, 'recognition', -1), null);
+  assert.equal(progress.answer(id, 'recognition', 0).correct, false);
+  assert.equal(progress.evidence(lesson).length, 0);
+  assert.equal(progress.answer(id, 'recognition', 1).correct, true);
+  assert.equal(progress.evidence(lesson).join(','), 'recognition');
+  assert.equal(progress.answer(id, 'recognition', 2).correct, false);
+  assert.equal(progress.evidence(lesson).join(','), 'recognition');
+  assert.equal(progress.complete(id), false);
+});
+
+test('self-review depends on a nonblank current response and all criteria for an ability', () => {
+  const progress = curriculum.makeProgress(memoryStorage());
+  const lesson = curriculum.lessons.get('meaning-capstone');
+  const id = lesson.id;
+  const rubric = { comprehension: [true], evaluation: [false], synthesis: [true, false] };
+  assert.equal(progress.review(id, '  ', rubric), false);
+  assert.equal(progress.review(id, lesson.model, rubric), true);
+  assert.equal(progress.evidence(lesson).join(','), 'comprehension');
+  progress.draft(id, lesson.model);
+  assert.equal(progress.evidence(lesson).join(','), 'comprehension');
+  progress.draft(id, 'A revised argument.');
+  assert.equal(progress.evidence(lesson).length, 0);
+  completeLesson(progress, id);
+  assert.equal(progress.evidence(lesson).join(','), curriculum.abilities.join(','));
+});
+
+test('early completion is allowed and does not hide unmet prerequisites from recommendations', () => {
+  const storage = memoryStorage();
+  const progress = curriculum.makeProgress(storage);
+  const path = curriculum.paths.get('freedom');
+  const ids = curriculum.sequence(path);
+  completeLesson(progress, path.capstone);
+  assert.equal(progress.next(ids), 'question-and-argument');
+  assert.ok(progress.missing(path.capstone).includes('frankfurt-and-sourcehood'));
+  for (const id of ids.slice(0, -1)) {
+    assert.equal(progress.next(ids), id);
+    completeLesson(progress, id);
+  }
+  assert.equal(progress.next(ids), null);
+  const restored = curriculum.makeProgress(storage);
+  assert.equal(restored.next(ids), null);
+  assert.equal(restored.missing(path.capstone).length, 0);
+  assert.equal(restored.next(curriculum.sequence(curriculum.paths.get('meaning'))), 'felt-and-worthwhile');
+});
+
+test('progress and drafts persist across instances without touching reading-path preferences', () => {
+  const storage = memoryStorage();
+  storage.setItem('philosophy-in-pages-v1', '{"paths":{"stoicism":{"completedSteps":4}}}');
+  const progress = curriculum.makeProgress(storage);
+  completeLesson(progress, 'deduction');
+  progress.write('deduction', 'initial', 'A first response.');
+  progress.write('deduction', 'revisit', 'A second response.');
+  const restored = curriculum.makeProgress(storage);
+  assert.equal(restored.complete('deduction'), true);
+  assert.equal(restored.read('deduction', 'initial'), 'A first response.');
+  assert.equal(restored.read('deduction', 'revisit'), 'A second response.');
+  assert.equal(storage.getItem('philosophy-in-pages-v1'), '{"paths":{"stoicism":{"completedSteps":4}}}');
+});
+
+test('when storage is blocked, feedback and recommendations still work for this session', () => {
+  const storage = {
+    getItem() { throw new Error('Blocked'); },
+    setItem() { throw new Error('Blocked'); }
+  };
+  const progress = curriculum.makeProgress(storage);
+  assert.equal(progress.write('deduction', 'initial', 'Session draft'), false);
+  assert.equal(progress.read('deduction', 'initial'), 'Session draft');
+  assert.equal(progress.answer('deduction', 'recognition', 0).saved, false);
+  assert.equal(progress.evidence(curriculum.lessons.get('deduction')).join(','), 'recognition');
+});

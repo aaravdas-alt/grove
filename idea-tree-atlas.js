@@ -141,6 +141,7 @@ const ideaTree = (() => {
       || (route?.startsWith('ideas/') && ideaMap.has(route.slice(6))),
     render(hash) {
       const route = hash.slice('tree/'.length);
+      if (route === 'roadmap') return curriculumView.renderRoadmap();
       const match = matchStep(route);
       if (match) return detail(match);
       if (route === 'history' || route.startsWith('map/')) {

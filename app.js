@@ -938,24 +938,25 @@ function route() {
   const stepIndex = pathPage ? Number(pathPage[2]) - 1 : -1;
   const step = path?.steps[stepIndex];
   const origin = (reading || step) && readingOrigin(options);
+  const curriculumRoute = curriculumView.resolve(hash);
   const showTree = hash === 'tree' || hash.startsWith('tree/');
   const showPaths = hash === 'paths' || (hash.startsWith('path/') && !step);
   const pathView = pathPage?.[3] && step?.excerpt ? 'path-context' : 'path-reader';
   const home = !hash || hash === 'home';
   const legalPage = ['privacy', 'terms', 'accessibility'].includes(hash) && hash;
   const known = home || legalPage || ['library', 'archive', 'paths', 'saved', 'notebook'].includes(hash) || reading || archivePassage
-    || showQuestionsView || showTree || hash.startsWith('path/');
-  const nextView = !known ? 'not-found' : home ? 'home' : legalPage ? legalPage : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
+    || showQuestionsView || showTree || curriculumRoute || hash.startsWith('path/');
+  const nextView = !known ? 'not-found' : home ? 'home' : legalPage ? legalPage : curriculumRoute ? 'curriculum' : step ? pathView : reading ? 'reader' : archivePassage ? 'excerpt' : showQuestionsView ? 'questions' : showTree ? 'tree' : hash === 'saved' ? 'saved' : hash === 'notebook' ? 'notebook' : 'library';
   const next = nextView;
   // Staying on the same page (Library to Paths, say) scrolls smoothly and keeps what's already drawn.
   const inPage = currentView === next && Boolean(pageOf(routedHash)) && pageOf(routedHash) === pageOf(location.hash);
   routedHash = location.hash;
   if (reading && currentView !== 'reader') returnView = ['saved', 'home'].includes(currentView) ? currentView : 'library';
   if (archivePassage && currentView !== 'excerpt') returnFromExcerpt = currentView === 'saved' ? 'saved' : 'library';
-  for (const view of [get('home'), library, saved, notebookView, get('tree'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) view.hidden = view.id !== next;
+  for (const view of [get('home'), library, saved, notebookView, get('tree'), get('curriculum'), questions, reader, excerpt, pathReader, pathContext, get('not-found'), get('privacy'), get('terms'), get('accessibility')]) view.hidden = view.id !== next;
   // Each page sets its own ambient light colours.
   document.body.dataset.view = next;
-  const navPage = origin ? origin.nav : step || showPaths ? 'paths'
+  const navPage = origin ? origin.nav : step || showPaths || curriculumRoute ? 'paths'
     : next === 'reader' ? returnView : next === 'excerpt' ? returnFromExcerpt : next;
   setActiveNav(navPage);
 
@@ -985,6 +986,9 @@ function route() {
       () => routeRevision === revision, filters);
     heading = get('excerpt-title');
     pageTitle = 'Passage';
+  } else if (curriculumRoute) {
+    heading = curriculumView.render(curriculumRoute, options);
+    pageTitle = heading.textContent;
   } else if (showTree) {
     heading = ideaTree.render(hash);
     pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ', The Tree';
