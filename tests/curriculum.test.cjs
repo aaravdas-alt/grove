@@ -151,6 +151,15 @@ test('perspective exercises pair a scenario with a specific philosophical interp
   }
 });
 
+test('the Absurdism case connects both interpretations to their readings', () => {
+  const { comparison } = pathPerspectives.absurdism;
+  assert.match(comparison.situation, /one season/);
+  assert.equal(comparison.views.length, 2);
+  assert.equal(comparison.views[0].source[1], '#path/absurdism/2/context');
+  assert.equal(comparison.views[1].source[1], '#read/within-your-control');
+  assert.ok(comparison.views.every(view => view.reason));
+});
+
 test('opening and writing lessons earn no evidence; checks award independent evidence', () => {
   const progress = curriculum.makeProgress(memoryStorage());
   const lesson = curriculum.lessons.get('question-and-argument');

@@ -754,6 +754,16 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
   background: var(--marble); border-radius: var(--r-md);
 }
 .perspective-next-step textarea { margin: 0; }
+.perspective-comparison { margin-top: 8px; }
+.perspective-comparison > p { margin-top: 12px; }
+.perspective-comparison-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px; margin-block: 12px 18px;
+}
+.perspective-comparison-grid section { padding: 16px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.perspective-comparison-grid h4 { margin: 0; font: 500 22px/1.1 var(--serif); }
+.perspective-comparison-grid p { margin-block: 8px; }
+.perspective-comparison textarea { display: block; margin: 8px 0 0; }
 /* Reflection prompts: one tinted card, a small label, the question in serif, then the box. */
 .reflection-editor {
   margin: 0 0 36px; padding: clamp(22px, 3vw, 32px); border-radius: var(--r-md);

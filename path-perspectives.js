@@ -6,7 +6,24 @@ const pathPerspectives = {
     prompt: 'How might an absurdist respond to your friend, and why?',
     heading: 'How Camus might think about it',
     explanation: 'Camus would notice the gap between wanting the work to have an ultimate purpose and having no assurance that it does. He calls that tension the absurd. He could acknowledge the disappointment, decide that planting together is worth doing, and start another garden without assuming the loss happened for a reason. He could also choose a different project. What matters for Camus is facing the lack of a final guarantee while still choosing how to live.',
-    nextStep: 'The school offers space for a new garden, but only for one season. Would you plant it? Explain what the short time changes about your reason for doing it.'
+    nextStep: 'The school offers space for a new garden, but only for one season. Would you plant it? Explain what the short time changes about your reason for doing it.',
+    comparison: {
+      title: 'Compare with Stoicism',
+      situation: 'Suppose both Camus and Epictetus decide to plant the garden for one season. What could lead each of them to that choice?',
+      views: [
+        {
+          title: 'Camus · Absurdism',
+          reason: 'Camus might plant the garden because he can choose to spend that season growing something with his friends. He can do the work while keeping the larger question of ultimate purpose open. A ruined garden still hurts, and he needs no story that makes its loss part of a plan.',
+          source: ['Read Camus on revolt', '#path/absurdism/2/context']
+        },
+        {
+          title: 'Epictetus · Stoicism',
+          reason: 'Epictetus might plant the garden because cooperating with his friends is a good way to act now. He can judge how to help, divide the work fairly, and keep his commitments. Whether the school renews permission lies beyond his choice. He can judge the quality of his action even if the garden eventually goes away.',
+          source: ['Read Epictetus on what’s up to us', '#read/within-your-control']
+        }
+      ],
+      prompt: 'Both might plant the garden. How would you explain the difference in their reasons to a friend?'
+    }
   },
   buddhism: {
     scenario: 'A close friend cancels plans you were looking forward to. The disappointment keeps growing as you replay how the evening was supposed to go.',
@@ -112,6 +129,22 @@ const perspectiveExercise = (() => {
     explanation.append(heading, el('p', example.explanation),
       el('p', 'Compare the reasons in both of your answers. You can revise either one.', 'perspective-guidance'),
       nextStep);
+    if (example.comparison) {
+      const { title, situation, views, prompt } = example.comparison;
+      const detail = el('details', '', 'path-answer perspective-comparison');
+      const viewpoints = el('div', '', 'perspective-comparison-grid');
+      for (const { title, reason, source } of views) {
+        const card = el('section');
+        card.append(el('h4', title), el('p', reason), pathLink(...source, 'lk'));
+        viewpoints.append(card);
+      }
+      const comparisonStatus = el('p', '', 'note-status');
+      comparisonStatus.setAttribute('role', 'status');
+      const draft = response('comparison', prompt, comparisonStatus);
+      detail.open = Boolean(draft.input.value.trim());
+      detail.append(el('summary', title), el('p', situation), viewpoints, draft.label, draft.input, comparisonStatus);
+      explanation.append(detail);
+    }
     form.addEventListener('submit', event => {
       event.preventDefault();
       const empty = [own.input, view.input].find(input => !input.value.trim());
