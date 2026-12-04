@@ -342,12 +342,18 @@ function renderExplore(query, byAuthor, filters) {
   get('clear-search').hidden = !searching;
   get('clear-search').href = archive.exploreLink('', false, byAuthor);
   get('paths').hidden = searching;
-  renderLibraryIntro();
   if (!searching) {
     renderPaths();
     get('paths-list').querySelectorAll('.path-card-link').forEach(tilt);
     renderLibrary();
   }
+  const passageFirst = Boolean(query && !byAuthor && filters.level !== 'introductory');
+  const textResults = get('text-results');
+  if (passageFirst) get('archive-guides').before(textResults);
+  else get('idea-results').after(textResults);
+  library.dataset.passageFirst = String(passageFirst);
+  renderLibraryIntro();
+  searchGuidance.renderExplanation(passageFirst && !searchGuidance.hasFilters(filters) ? searchGuidance.intent(query) : null);
   const count = searchGuidance.renderGuides(query, byAuthor, filters);
   renderIdeaMatches(query, byAuthor);
   const guideAuthors = searchGuidance.records().map(({ author }) => author);

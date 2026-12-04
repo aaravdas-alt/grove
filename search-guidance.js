@@ -2,6 +2,27 @@
 
 const searchGuidance = (() => {
   const topics = [
+    {
+      label: 'Aristotle’s Nicomachean Ethics', query: 'Nicomachean Ethics',
+      forms: ['nicomachean ethics', 'nicomanchiean ethics', 'nicomachean ethic'],
+      archiveTitle: 'The Nicomachean ethics of Aristotle',
+      guides: ['read/good-life', 'path/virtue-ethics/2'],
+      explanation: 'Aristotle asks what makes a human life go well. He calls it eudaimonia, or flourishing, and argues that it comes from thinking and acting well over a whole life. Virtues such as courage develop through practice. Judgment helps us tell when speaking up is courageous and when picking a fight is reckless.',
+      readingLinks: [
+        ['Book I · What is flourishing?', 'Follow Aristotle’s argument for why living well is something we do over a whole life.', '#read/good-life'],
+        ['Book II · How do we become virtuous?', 'Read how Aristotle connects repeated actions to the character we develop.', '#path/virtue-ethics/2/context']
+      ]
+    },
+    {
+      label: 'Ontological nihilism', query: 'ontological nihilism',
+      forms: ['ontological nihilism', 'ontological nihlism'],
+      guides: [],
+      explanation: 'Ontology asks what exists. In its strongest form, ontological nihilism says there are no entities at all. A philosopher can still ask whether reality has patterns we can describe without naming things. For instance, the word “it” in “it’s raining” needn’t name a thing doing the raining. The challenge is to extend that idea to the rest of what we say about the world.',
+      readingLinks: [
+        ['Jason Turner · Ontological Nihilism, §1', 'See how Turner distinguishes denying all entities from denying particular kinds, such as objects made of parts.', 'https://jasonturner.arizona.edu/storage/Nihilism.pdf'],
+        ['Nothingness · Stanford Encyclopedia of Philosophy', 'Compare the nearby question of whether there could have been a world with nothing in it.', 'https://plato.stanford.edu/entries/nothingness/']
+      ]
+    },
     { label: 'Is it ever okay to lie?', query: 'lying promises moral duty', forms: ['lie', 'lies', 'lying', 'honesty', 'deception', 'false promise'],
       guides: ['read/kant-universal-rule', 'path/utilitarianism/1'] },
     { label: 'Determinism and free will', query: 'determinism', forms: ['determinism', 'deterministic', 'compatibilism', 'compatibilist', 'causal necessity', 'causal determinism'],
@@ -151,6 +172,20 @@ const searchGuidance = (() => {
     return matches.length;
   }
 
+  function renderExplanation(topic) {
+    const section = get('search-explanation');
+    section.hidden = !topic?.explanation;
+    if (section.hidden) return;
+    get('search-explanation-title').textContent = topic.label;
+    get('search-explanation-text').textContent = topic.explanation;
+    get('search-explanation-readings').replaceChildren(...topic.readingLinks.map(([title, description, href]) => {
+      const item = pathElement('li');
+      const reading = href.startsWith('#') ? pathLink(title, href, 'lk') : pathSource(title, href);
+      item.append(reading, pathElement('p', description));
+      return item;
+    }));
+  }
+
   function setAuthors(names) {
     authors = [...new Set(names)].sort((a, b) => a.localeCompare(b));
     const select = get('search-within-author');
@@ -214,5 +249,5 @@ const searchGuidance = (() => {
   }
 
   return { init, intent, normalized, records, cleanFilters, filtersFromURL, filtersFromForm,
-    hasFilters, applyFilters, renderGuides, setAuthors, hideSuggestions };
+    hasFilters, applyFilters, renderGuides, renderExplanation, setAuthors, hideSuggestions };
 })();
