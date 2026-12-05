@@ -14,7 +14,7 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives', 'reading-place', 'text-lessons']) {
+for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives', 'reading-place', 'text-lessons']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
@@ -139,6 +139,38 @@ test('each idea and historical movement starts a published lesson or a topic int
       if (query) assert.equal(new URLSearchParams(query).get('tree'), section + '/' + node.id);
     }
   }
+});
+
+test('every Tree term has a distinct lesson, practice prompt, and follow-up', () => {
+  const { ideaMap, treeTermPrompts, treeTermFurther } = vm.runInContext('({ ideaMap, treeTermPrompts, treeTermFurther })', context);
+  const routes = new Set();
+  const titles = new Set();
+  for (const { id } of ideaMap.ideas()) {
+    const topic = ideaMap.entry(id);
+    for (const [title, explanation] of topic.concepts) {
+      const route = ideaTree.termRoute(topic, title);
+      assert.ok(explanation && treeTermPrompts[title]?.trim(), title);
+      assert.ok(!routes.has(route), route);
+      assert.ok(ideaTree.has(route), route);
+      routes.add(route);
+      titles.add(title);
+      const [label, href] = treeTermFurther[title] || topic.read;
+      assert.ok(label, title);
+      if (href.startsWith('#curriculum/lesson/')) {
+        assert.ok(curriculum.lessons.has(href.split('/')[2]), href);
+      } else if (href.startsWith('#path/')) {
+        const [, path, step] = href.split('/');
+        assert.ok(readingPaths.find(item => item.id === path)?.steps[Number(step) - 1], href);
+      } else if (href.startsWith('#read/')) {
+        assert.ok(readings.some(reading => reading.id === href.split('/')[1]), href);
+      } else {
+        assert.equal(new URL(href).protocol, 'https:', href);
+      }
+    }
+  }
+  assert.deepEqual(new Set(Object.keys(treeTermPrompts)), titles);
+  assert.ok(ideaTree.has('term/composition/mereological-nihilism'));
+  assert.ok(!ideaTree.has('term/composition/unknown-term'));
 });
 
 test('perspective exercises pair a scenario with a specific philosophical interpretation', () => {
