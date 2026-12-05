@@ -35,3 +35,11 @@ Grove’s optional accounts run on the Node.js function at `/api/account`. The s
 3. Run `npm ci` and `npm run accounts:migrate` with the connection string in your environment. The migration is safe to rerun. Deploy and check that `GET /api/account` returns `{"user":null}` in a fresh browser.
 
 Run `npm test` to test the account lifecycle on an isolated PostgreSQL runtime without production credentials. Sign-up uses a username and password, with a one-time recovery code displayed on screen. Signed-in users can sync their saved readings, notebook, reflections, reading settings and curriculum work. Guest import adds missing records and leaves existing account records intact.
+
+### Hosting accounts separately
+
+Deploy the same repository as a Node.js web service on Render with Node 22 or newer. Use `npm ci` to build and `npm run accounts:serve` to start. Set `GROVE_PUBLIC_ORIGIN` to `https://readgrove.vercel.app` and set the database URL and rate-limit secret on the account host. Run `npm run accounts:migrate` before starting the service. On Render services with a pre-deploy command, use that for migrations. A GET request to `/api/account` can be used as the Render health check.
+
+After Render assigns the service its HTTPS URL, add a rewrite in `vercel.json` from `/account-service` to that URL's `/api/account` endpoint. Change the URL in `accounts.js` to `/account-service` and bump the asset revisions in `index.html`. A separate path avoids the existing Vercel function taking precedence over the rewrite. Use the site's Git deployment to publish the change. Leave account responses uncached.
+
+On the public Grove site, verify that a fresh browser can sign up, that the session cookie sticks to Grove's address, and that notebook data appears after signing in from a second browser. The service accepts account form submissions only from the exact origin set in `GROVE_PUBLIC_ORIGIN`.

@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "accounts:migrate": "node scripts/migrate-accounts.cjs"
+    "accounts:migrate": "node scripts/migrate-accounts.cjs",
+    "accounts:serve": "node scripts/serve-accounts.mjs"
   },
   "dependencies": {
     "pg": "8.23.1"

@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { once } = require('node:events');
 const { readFile } = require('node:fs/promises');
 const { test, before, after } = require('node:test');
 
@@ -124,4 +125,42 @@ test('authentication rate limits are persisted in the database', async () => {
     assert.equal((await request('signup', body, {}, { ip: '192.0.2.2' })).status, 400);
   }
   assert.equal((await request('signup', body, {}, { ip: '192.0.2.2' })).status, 429);
+});
+
+test('the standalone HTTP service accepts Grove, preserves its session cookie and syncs progress', async t => {
+  const { createAccountServer } = await import('../scripts/serve-accounts.mjs');
+  const server = createAccountServer(handle, origin, true);
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const endpoint = `http://127.0.0.1:${server.address().port}/api/account`;
+  const send = (action, body, headers = {}) => fetch(`${endpoint}?action=${action}`, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { Origin: origin, 'Content-Type': 'application/json', 'X-Forwarded-For': '192.0.2.30', ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  });
+
+  const signupBody = { username: 'Hosted_Reader', password, experience: 'beginner', ageConfirmed: 'on' };
+  const foreignOrigin = await send('signup', signupBody, { Origin: 'https://other.test' });
+  assert.equal(foreignOrigin.status, 403);
+  await foreignOrigin.body.cancel();
+
+  const created = await send('signup', signupBody);
+  assert.equal(created.status, 200);
+  assert.equal(created.headers.get('Cache-Control'), 'private, no-store');
+  const { user } = await created.json();
+  const setCookie = created.headers.get('Set-Cookie');
+  assert.match(setCookie, /^__Host-grove_session=.*; Path=\/; HttpOnly; SameSite=Lax; Max-Age=2592000; Secure$/);
+  const firstSession = { Cookie: setCookie.split(';')[0], 'X-Grove-Account': user.id };
+  const operations = [{ key: 'saved:examined-life', value: true }];
+  const saved = await send('state', { operations, import: true }, firstSession);
+  assert.equal(saved.status, 200);
+  assert.deepEqual(await saved.json(), { ok: true });
+
+  const signedIn = await send('login', { username: signupBody.username, password });
+  assert.equal(signedIn.status, 200);
+  assert.equal((await signedIn.json()).user.id, user.id);
+  const secondSession = { ...firstSession, Cookie: signedIn.headers.get('Set-Cookie').split(';')[0] };
+  const state = await send('state', undefined, secondSession);
+  assert.deepEqual(await state.json(), { records: { 'saved:examined-life': true } });
 });

@@ -153,10 +153,8 @@ async function transaction(pool, work) {
   }
 }
 
-async function limit(db, key, request, username, action) {
-  // Vercel supplies this header at its edge. The socket-free fallback groups local requests.
-  const forwarded = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim();
-  const address = isIP(forwarded || '') ? forwarded : 'unknown';
+async function limit(db, key, clientAddress, username, action) {
+  const address = isIP(clientAddress || '') ? clientAddress : 'unknown';
   const bucket = Math.floor(Date.now() / (15 * 60 * 1000));
   const limits = action === 'signup' ? [['signup:' + address, 8]]
     : [['auth:' + address, 35], ['username:' + username, 20]];
@@ -170,10 +168,10 @@ async function limit(db, key, request, username, action) {
   if (randomBytes(1)[0] < 8) await db.query('DELETE FROM grove_account_attempts WHERE bucket < $1', [bucket - 1]);
 }
 
-async function authenticate(pool, request, body, action, rateKey) {
+async function authenticate(pool, request, body, action, rateKey, clientAddress) {
   const username = validUsername(body.username);
   const password = validPassword(body.password);
-  await limit(pool, rateKey, request, username, action);
+  await limit(pool, rateKey, clientAddress, username, action);
   if (action === 'signup') {
     if (body.ageConfirmed !== 'on') throw new AccountError(400, 'You must be at least 13 to create a Grove account.');
     const experience = validExperience(body.experience);
@@ -254,7 +252,7 @@ function stateUpdate(records, body) {
   }
 }
 
-async function accountAction(pool, request, body, action, rateKey) {
+async function accountAction(pool, request, body, action, rateKey, clientAddress) {
   const identity = await requireSession(pool, request);
   if (action === 'logout') {
     await pool.query('DELETE FROM grove_sessions WHERE token_hash = $1', [sessionHash(request)]);
@@ -262,7 +260,7 @@ async function accountAction(pool, request, body, action, rateKey) {
   }
   if (action === 'password' || action === 'delete') {
     const password = validPassword(body.password);
-    await limit(pool, rateKey, request, identity.username, action);
+    await limit(pool, rateKey, clientAddress, identity.username, action);
     const { rows: [existing] } = await pool.query('SELECT id, password_hash FROM grove_accounts WHERE id = $1', [identity.id]);
     if (!await passwordMatches(password, existing?.password_hash) || !existing) throw new AccountError(401, 'Password is incorrect.');
     if (action === 'password') return replacePassword(pool, request, existing, validPassword(body.newPassword), 'password_hash');
@@ -290,7 +288,7 @@ async function accountAction(pool, request, body, action, rateKey) {
 }
 
 export function createAccountHandler(pool, rateKey) {
-  return async request => {
+  return async (request, { clientAddress = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() } = {}) => {
     try {
       const url = new URL(request.url);
       const action = url.searchParams.get('action') || 'session';
@@ -304,8 +302,8 @@ export function createAccountHandler(pool, rateKey) {
         return json({ user: account && publicUser(account) });
       }
       const body = request.method === 'POST' ? await readBody(request) : {};
-      if (['login', 'signup', 'recover'].includes(action)) return await authenticate(pool, request, body, action, rateKey);
-      return await accountAction(pool, request, body, action, rateKey);
+      if (['login', 'signup', 'recover'].includes(action)) return await authenticate(pool, request, body, action, rateKey, clientAddress);
+      return await accountAction(pool, request, body, action, rateKey, clientAddress);
     } catch (error) {
       if (error instanceof AccountError) return json({ error: error.message }, error.status);
       console.error('Grove account service failed.', error.code || error.name);
