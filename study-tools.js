@@ -9,6 +9,7 @@ const studyTools = (() => {
   let glossaryDialog;
   let exportDialog;
   let notebookFilter = '';
+  let notebookTheme = '';
   let notebookPersistent = true;
 
   function node(tag, text, className) {
@@ -326,6 +327,39 @@ const studyTools = (() => {
     return anchor;
   }
 
+  const themeKey = tag => tag.trim().toLocaleLowerCase();
+
+  function themeButton(label, key, className) {
+    const control = button(label, () => {
+      notebookTheme = key;
+      renderNotebook();
+      get('notebook-themes').querySelector('[aria-pressed="true"]')?.focus();
+    }, className);
+    control.setAttribute('aria-pressed', String(notebookTheme === key));
+    return control;
+  }
+
+  function renderThemes(entries) {
+    const labels = new Map();
+    for (const entry of entries) {
+      for (const tag of entry.tags || []) {
+        const key = themeKey(tag);
+        if (key && !labels.has(key)) labels.set(key, tag.trim());
+      }
+    }
+    if (!labels.has(notebookTheme)) notebookTheme = '';
+    const themes = get('notebook-themes');
+    themes.hidden = !labels.size;
+    if (!labels.size) {
+      themes.replaceChildren();
+      return '';
+    }
+    const ordered = [...labels].sort((a, b) => a[1].localeCompare(b[1]));
+    themes.replaceChildren(themeButton('All themes', '', 'chip'),
+      ...ordered.map(([key, label]) => themeButton(label, key, 'chip')));
+    return labels.get(notebookTheme) || '';
+  }
+
   function notebookCard(entry) {
     const article = node('article', '', 'notebook-card');
     const head = node('header', '', 'notebook-card-head');
@@ -338,8 +372,9 @@ const studyTools = (() => {
     if (entry.note) reading.append(node('p', entry.note, 'notebook-note'));
     if (entry.objection) reading.append(node('p', 'A question or objection', 'notebook-label'), node('p', entry.objection, 'notebook-objection'));
     if (entry.tags?.length) {
-      const tags = node('p', '', 'notebook-tags');
-      tags.append(...entry.tags.map((tag) => node('span', tag, 'notebook-tag')));
+      const tags = node('div', '', 'notebook-tags');
+      tags.append(...entry.tags.filter(tag => themeKey(tag))
+        .map(tag => themeButton(tag, themeKey(tag), 'chip')));
       reading.append(tags);
     }
     article.append(reading);
@@ -395,14 +430,20 @@ const studyTools = (() => {
 
   function renderNotebook() {
     const state = loadNotebook();
-    const filter = notebookFilter.toLocaleLowerCase();
-    const entries = state.entries.filter((entry) => [entry.title, entry.author, entry.work, entry.quote,
-      entry.note, entry.objection, ...(entry.tags || [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(filter));
+    const filter = notebookFilter.trim().toLocaleLowerCase();
+    const theme = renderThemes(state.entries);
+    const entries = state.entries.filter((entry) => {
+      if (theme && !entry.tags?.some(tag => themeKey(tag) === notebookTheme)) return false;
+      return [entry.title, entry.author, entry.work, entry.quote,
+        entry.note, entry.objection, ...(entry.tags || [])].filter(Boolean).join(' ').toLocaleLowerCase().includes(filter);
+    });
     get('notebook-list').replaceChildren(...entries.map(notebookCard));
-    get('notebook-count').textContent = state.entries.length + (state.entries.length === 1 ? ' note' : ' notes') + ', saved on this device';
+    get('notebook-count').textContent = theme || filter
+      ? entries.length + (entries.length === 1 ? ' note' : ' notes') + (theme ? ' tagged “' + theme + '”' : ' found')
+      : state.entries.length + (state.entries.length === 1 ? ' note' : ' notes') + ', saved on this device';
     get('notebook-empty-card').hidden = entries.length > 0;
-    get('notebook-empty-card').querySelector('.btn').hidden = Boolean(filter);
-    get('notebook-empty').textContent = filter ? 'No notes match “' + filter.trim() + '”. Try one word, or a thinker’s name.' : 'Notes you write while reading appear here. Highlight a passage or save a reflection to add one.';
+    get('notebook-empty-card').querySelector('.btn').hidden = Boolean(filter || theme);
+    get('notebook-empty').textContent = theme ? 'No notes in this theme match your search.' : filter ? 'No notes match “' + filter.trim() + '”. Try one word, or a thinker’s name.' : 'Notes you write while reading appear here. Highlight a passage or save a reflection to add one.';
     get('notebook-export').disabled = state.entries.length === 0;
     get('notebook-undo').hidden = !undoEntry;
     return get('notebook-title');
