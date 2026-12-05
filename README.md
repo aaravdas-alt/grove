@@ -26,4 +26,4 @@ The standard is in [`docs/DESIGN.md`](docs/DESIGN.md) (look and motion) and [`do
 
 ## Known gap
 
-Accounts call a server function at `/api/account` that is not in this repository, so the Sign in button stays hidden and everything is saved in the browser on this device. Add the function back to turn accounts on.
+The Sign in dialog explains that Grove currently saves progress in this browser. Once the account service is deployed at `/api/account`, set `data-accounts="enabled"` on the `<html>` element to enable the account forms and sync.

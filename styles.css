@@ -106,12 +106,22 @@ svg { width: 18px; height: 18px; flex: none; display: block; }
 /* ---------- Navigation: a floating glass pill ---------- */
 .site-header {
   position: fixed; top: 18px; left: 50%; z-index: 50; display: flex; align-items: center; gap: 4px;
-  padding: 6px 6px 6px 18px; border-radius: var(--r-pill); transform: translateX(-50%);
+  padding: 6px; border-radius: var(--r-pill); transform: translateX(-50%);
   background: var(--glass-bg); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
   border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
   animation: nav-drop 1s var(--out) 100ms backwards;
 }
 @keyframes nav-drop { from { opacity: 0; transform: translateX(-50%) translateY(-24px) scale(.94); } }
+.header-start { display: flex; align-items: center; gap: 14px; }
+.account-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--paper); color: var(--patina-deep);
+  font: 500 14px/1.2 var(--sans); white-space: nowrap; cursor: pointer;
+  transition: transform .5s var(--spring), background-color .3s var(--out), color .3s var(--out), border-color .3s var(--out);
+}
+.account-button svg { width: 14px; height: 14px; transition: transform .5s var(--spring); }
+.account-button:enabled:active { transform: scale(.96); transition-duration: .1s; }
+.account-button:disabled { cursor: wait; }
 .brand { display: flex; align-items: center; min-height: 44px; margin-right: 10px; }
 .wordmark { display: block; width: 80px; height: auto; color: var(--ink); }
 .nav { position: relative; display: flex; align-items: center; gap: 2px; }
@@ -128,8 +138,14 @@ svg { width: 18px; height: 18px; flex: none; display: block; }
 .nav-link svg { width: 21px; height: 21px; }
 .nav-link[aria-current="page"] { color: var(--marble); }
 .header-tools { display: flex; align-items: center; gap: 2px; margin-left: 6px; padding-left: 8px; border-left: 1px solid var(--line); }
-.header-tools .text-button { min-height: 44px; padding: 0 12px; font-size: 14px; text-decoration: none; }
+@media (min-width: 980px) {
+  .site-header { padding-left: 18px; }
+  .account-button { position: absolute; left: calc(50% - 50vw + var(--gutter)); }
+}
 @media (hover: hover) and (pointer: fine) {
+  .account-button:enabled:hover { background: var(--patina); border-color: var(--patina); color: var(--on-patina); }
+  .account-button:enabled:hover:not(:active) { transform: translateY(-2px); }
+  .account-button:enabled:hover svg { transform: translateX(2px); }
   .nav-link:not([aria-current]):hover { color: var(--ink); background: var(--line); }
 }
 
@@ -919,6 +935,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: vt-in-l
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .account-button:enabled:hover:not(:active), .account-button:enabled:active, .account-button:enabled:hover svg { transform: none; }
   .arch { clip-path: none; }
   .arch img { transform: none; }
   .qw { opacity: 1; }
@@ -960,6 +977,7 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: vt-in-l
     background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none;
     view-transition-name: none;
   }
+  #home { scroll-margin-top: 64px; }
   .header-tools { border: 0; margin: 0; padding: 0; }
   /* Centred with margins, not a transform, so its entrance animation can't push it off screen. */
   .nav {

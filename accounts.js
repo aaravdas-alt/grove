@@ -13,6 +13,7 @@ const accounts = (() => {
   let dialog;
   let status;
   let button;
+  let available = false;
 
   function read(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
@@ -111,7 +112,11 @@ const accounts = (() => {
     try {
       const result = await request('');
       user = result.user;
-      if (!user) { guest(); return; }
+      if (!user) {
+        guest();
+        available = true;
+        return;
+      }
       if (!read(ownerKey, null)) write(guestKey, localState());
       pending = read(pendingKey(), {});
       await flush();
@@ -120,13 +125,15 @@ const accounts = (() => {
       applyState(stateFrom(baseline));
       write(ownerKey, user.username);
       document.documentElement.dataset.experience = user.experience;
+      available = true;
     } catch (error) {
       user = null;
       guest();
       message(error.message);
     }
   }
-  const ready = Promise.resolve();
+  const enabled = document.documentElement.dataset.accounts === 'enabled';
+  const ready = enabled ? initialize() : Promise.resolve();
 
   function node(tag, text, className) {
     const value = document.createElement(tag);
@@ -203,12 +210,21 @@ const accounts = (() => {
     const body = node('div', '', 'account-body');
     const title = node('h2', user ? 'Your account' : mode === 'signup' ? 'Create your Grove account' : mode === 'recover' ? 'Reset your password' : 'Sign in to Grove');
     title.id = 'account-title';
+    title.tabIndex = -1;
     const close = action('Close', () => { if (!dialog.dataset.recovery) dialog.close(); });
     const header = node('div', '', 'account-dialog-header');
     header.append(title, close);
     status = node('p', '', 'account-status');
     status.setAttribute('role', 'status');
     dialog.replaceChildren(header, body, status);
+    if (dialog.open) title.focus({ preventScroll: true });
+    if (!available) {
+      const explanation = enabled
+        ? 'Sign-in is temporarily unavailable. Your notes and lesson progress are saved in this browser.'
+        : 'Grove accounts aren’t available yet. Your notes and lesson progress are saved in this browser.';
+      body.append(node('p', explanation, 'account-intro'), action('Continue browsing', () => dialog.close(), 'primary'));
+      return;
+    }
     if (user) {
       body.append(node('p', 'Signed in as ' + user.username));
       const form = node('form');
@@ -288,12 +304,14 @@ const accounts = (() => {
   }
   function init() {
     button = document.getElementById('account-button');
-    button.hidden = true;
     dialog = node('dialog', '', 'account-dialog');
+    dialog.id = 'account-dialog';
     dialog.setAttribute('aria-labelledby', 'account-title');
     document.body.append(dialog);
     dialog.addEventListener('cancel', e => { if (dialog.dataset.recovery) e.preventDefault(); });
     button.addEventListener('click', () => { render(); dialog.showModal(); });
+    button.querySelector('.account-button-label').textContent = user ? 'Account' : 'Sign in';
+    button.disabled = false;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') flush().catch(() => {});
     });
