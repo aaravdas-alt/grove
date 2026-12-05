@@ -32,6 +32,74 @@ const ideaTree = (() => {
     return topic && intro ? { topic, intro, origin: section + '/' + id } : null;
   }
 
+  function termSlug(title) {
+    return title.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+
+  function termRoute(topic, title) {
+    return 'term/' + topic.id + '/' + termSlug(title);
+  }
+
+  function conceptLinks(topic) {
+    const concepts = pathElement('dl', '', 'sheet-concepts');
+    for (const [title, explanation] of topic.concepts) {
+      const item = pathElement('div');
+      const heading = pathElement('dt');
+      heading.append(pathLink(title, '#tree/' + termRoute(topic, title), 'text-link'));
+      item.append(heading, pathElement('dd', explanation));
+      concepts.append(item);
+    }
+    return concepts;
+  }
+
+  function matchTerm(route) {
+    const match = /^term\/([a-z-]+)\/([a-z0-9-]+)$/.exec(route);
+    if (!match) return null;
+    const topic = ideaMap.entry(match[1]);
+    const concept = topic?.concepts?.find(([title]) => termSlug(title) === match[2]);
+    return concept ? { topic, concept, route } : null;
+  }
+
+  function studySource([label, href], origin) {
+    return href.startsWith('#') ? pathLink(label, href + '?tree=' + origin, 'text-link') : pathSource(label, href);
+  }
+
+  function renderTerm({ topic, concept: [title, explanation], route }) {
+    const article = pathElement('article', '', 'tree-detail');
+    const header = pathElement('header', '', 'tree-problem');
+    const heading = pathElement('h1', title);
+    header.append(pathLink('Back to ' + topic.title, '#tree/ideas/' + topic.id, 'back-link'), heading);
+    const content = pathElement('section', '', 'tree-lesson');
+    content.append(pathElement('p', explanation, 'tree-scene'));
+    const exercise = promptBox('Try the idea', treeTermPrompts[title]);
+    const response = treeTermResponses[title];
+    if (response) {
+      const example = pathElement('details', '', 'tree-check');
+      example.append(pathElement('summary', 'Compare your reasoning'), pathElement('p', response));
+      exercise.append(example);
+    }
+    const further = pathElement('section', '', 'tree-related');
+    further.append(pathElement('h2', 'Go deeper'), studySource(treeTermFurther[title] || topic.read, route));
+    if (topic.concepts.length > 1) {
+      const siblings = list('Other terms in ' + topic.title, 'tree-review-links');
+      for (const [other] of topic.concepts) {
+        if (other === title) continue;
+        const item = pathElement('li');
+        item.append(pathLink(other, '#tree/' + termRoute(topic, other), 'text-link'));
+        siblings.append(item);
+      }
+      further.append(siblings);
+    }
+    const onward = pathElement('nav', '', 'tree-more');
+    onward.setAttribute('aria-label', 'Continue learning');
+    const parent = startLesson('ideas', topic);
+    parent.textContent = 'Study ' + topic.title;
+    onward.append(parent);
+    article.append(header, content, exercise, further, onward);
+    get('tree').replaceChildren(article);
+    return heading;
+  }
+
   function renderStudy({ topic, intro, origin }) {
     const article = pathElement('article', '', 'tree-detail');
     const header = pathElement('header', '', 'tree-problem');
@@ -40,22 +108,14 @@ const ideaTree = (() => {
     const content = pathElement('section', '', 'tree-lesson');
     content.append(pathElement('p', topic.idea, 'tree-scene'));
     if (topic.concepts?.length) {
-      const concepts = pathElement('dl', '', 'sheet-concepts');
-      for (const [title, text] of topic.concepts) {
-        const item = pathElement('div');
-        item.append(pathElement('dt', title), pathElement('dd', text));
-        concepts.append(item);
-      }
-      content.append(concepts);
+      content.append(conceptLinks(topic));
     } else if (topic.detail) {
       content.append(pathElement('p', topic.detail));
     }
     const worked = promptBox('A worked example', intro.example);
     worked.append(pathElement('p', intro.explanation));
-    const [title, href] = intro.source || topic.read;
     const further = pathElement('div', '', 'tree-more');
-    const source = href.startsWith('#') ? pathLink(title, href + '?tree=study/' + origin) : pathSource(title, href);
-    further.append(source, pathLink('Explore the curriculum', '#curriculum', 'btn-ghost'));
+    further.append(studySource(intro.source || topic.read, 'study/' + origin), pathLink('Explore the curriculum', '#curriculum', 'btn-ghost'));
     article.append(header, content, worked, further);
     get('tree').replaceChildren(article);
     return heading;
@@ -193,12 +253,23 @@ const ideaTree = (() => {
 
   return {
     startLesson,
-    has: route => Boolean(matchStep(route) || matchStudy(route))
+    conceptLinks,
+    termRoute,
+    has: route => Boolean(matchStep(route) || matchStudy(route) || matchTerm(route))
       || (route?.startsWith('map/') && historyMap.has(route.slice(4)))
       || (route?.startsWith('ideas/') && ideaMap.has(route.slice(6))),
     render(hash, origin) {
       const route = hash.slice('tree/'.length);
       if (route === 'roadmap') return curriculumView.renderRoadmap();
+      const term = matchTerm(route);
+      if (term) return renderTerm(term);
+      if (route.startsWith('term/')) {
+        const heading = pathElement('h1', 'Term unavailable');
+        const article = pathElement('article', '', 'tree-detail');
+        article.append(pathLink('Back to The Tree', '#tree', 'back-link'), heading);
+        get('tree').replaceChildren(article);
+        return heading;
+      }
       const study = matchStudy(route);
       if (study) return renderStudy(study);
       const match = matchStep(route);

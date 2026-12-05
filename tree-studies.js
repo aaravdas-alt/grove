@@ -20,6 +20,11 @@ const treeStudyDestinations = {
 
 // The remaining topics have a short introduction built around a worked case.
 const treeIntroductions = {
+  composition: {
+    title: 'Does assembling a table create a new object?',
+    example: 'Start with a pile of wood, then assemble a table. Loosen its screws one by one. If an object comes into existence during assembly and goes out of existence during disassembly, what fact marks each change?',
+    explanation: 'This is the Special Composition Question. One answer says there is always a whole, including a scattered whole when the parts lie on the floor. Another says there is never a whole, even once the wood is arranged like a table. A third makes composition depend on a condition. If that condition is being joined together, the loose screws put pressure on where exactly it starts to apply. Try the three term lessons and work out which cost you find easiest to accept.'
+  },
   nihilism: {
     title: 'When inherited reasons lose their force',
     example: 'A student gives up the belief that everyone has a predetermined purpose. They still care for a younger sibling and think there are reasons to keep showing up.',
