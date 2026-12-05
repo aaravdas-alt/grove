@@ -87,7 +87,6 @@
 .notebook-label { margin-top: 14px; color: var(--mute); font-size: 13px; font-weight: 500; }
 .notebook-objection { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .notebook-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.notebook-tag { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: var(--r-pill); background: var(--line); font-size: 13px; }
 .notebook-edit { margin-top: 12px; }
 .notebook-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 20px; }
 
@@ -151,3 +150,5 @@ html[data-reading-width="wide"] .archive-reader, html[data-reading-width="wide"]
   .reflection-comparison-grid > * + * { padding-top: 18px; border-top: 1px solid var(--line); }
   .notebook-toolbar > button { flex: 1; }
 }
+
+.notebook-themes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
