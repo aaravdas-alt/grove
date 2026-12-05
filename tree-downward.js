@@ -153,6 +153,17 @@ const ideaGroups = [
         ],
         read: ['Read about realism', 'https://plato.stanford.edu/entries/realism/'],
         links: [['idealism', 'Compare Kant on the world as we experience it', 'conceptual'], ['pragmatism', 'Compare truth as what works in inquiry', 'conceptual']]
+      },
+      {
+        id: 'composition', title: 'Parts and wholes', names: 'Peter van Inwagen · David Lewis · Peter Unger',
+        idea: 'When do several things make up one more thing?',
+        concepts: [
+          ['Mereological nihilism', 'On this view, no objects compose a larger object. A common version explains the appearance of a table by appealing to partless things arranged tablewise. The view leaves the arrangement to explain what we touch and see.'],
+          ['Unrestricted composition', 'On this view, any things compose a whole, even a shoe and the Moon. The same rule applies to tables and scattered parts. A scattered whole need not be something we ordinarily name or use.'],
+          ['Restricted composition', 'On these views, things compose a whole only under certain conditions. Peter van Inwagen proposes that material parts compose something when their activity constitutes a life. Other proposals appeal to conditions like physical bonding or functional unity.']
+        ],
+        read: ['Read about the Special Composition Question', 'https://plato.stanford.edu/entries/mereology/#ComQue'],
+        links: [['identity', 'Ask what persists when an object’s parts change', 'conceptual']]
       }
     ]
   },
@@ -654,13 +665,7 @@ const ideaMap = (() => {
     start.classList.add('sheet-start-lesson');
     parts.push(start);
 
-    const concepts = pathElement('dl', '', 'sheet-concepts');
-    for (const [term, explanation] of node.concepts) {
-      const item = pathElement('div');
-      item.append(pathElement('dt', term), pathElement('dd', explanation));
-      concepts.append(item);
-    }
-    parts.push(pathElement('h3', 'Key concepts'), concepts);
+    parts.push(pathElement('h3', 'Key concepts'), ideaTree.conceptLinks(node));
 
     const reads = pathElement('ul', '', 'sheet-links');
     const [readLabel, readHref] = node.read;
