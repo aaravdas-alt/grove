@@ -152,12 +152,6 @@ function renderHome() {
   get('now-title').textContent = reading.title;
   get('now-source').append(byline(reading.author, reading.work), ' ' + reading.section);
 
-  const lede = get('hero-lede');
-  const summary = (books) => 'Short passages from the great philosophers, each with a plain-English note beside it. '
-    + readings.length + ' readings, ' + readingPaths.length + ' guided paths'
-    + (books ? ' and ' + books + ' full texts to search.' : '.');
-  lede.textContent = summary();
-
   // The famous line, lit word by word as it scrolls through the window.
   const famous = reading.passages.find((item) => /unexamined life is not worth living/.test(item.text)) || reading.passages[0];
   const line = famous.text.match(/unexamined life is not worth living/);
@@ -222,7 +216,6 @@ function renderHome() {
   get('home-stats').replaceChildren(stat(readings.length, 'core readings'), stat(readingPaths.length, 'reading paths'),
     stat(ideas, 'ideas on The Tree'), books, passageCount);
   archive.counts().then(({ books: bookTotal, passages: passageTotal }) => {
-    lede.textContent = summary(bookTotal);
     setCount(books.querySelector('dd'), bookTotal);
     setCount(passageCount.querySelector('dd'), passageTotal);
   }).catch(() => { books.remove(); passageCount.remove(); });
