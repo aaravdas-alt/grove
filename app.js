@@ -245,10 +245,14 @@ function drawTeaser(svg) {
   const angles = { meaning: 215, freedom: 180, ethics: 145, knowledge: 325, society: 0, mind: 35 };
   const tints = { meaning: '#E0805C', knowledge: '#9DB4C8', ethics: '#D9B65A', society: '#C3A6C6', freedom: '#7FB8B6', mind: '#B9C27A' };
   const curve = (x1, y1, x2, y2) => 'M' + x1 + ' ' + y1 + ' C' + (x1 + x2) / 2 + ' ' + y1 + ' ' + (x1 + x2) / 2 + ' ' + y2 + ' ' + x2 + ' ' + y2;
-  const make = (tag, attributes, range) => {
+  const leafCount = ideaGroups.reduce((total, group) => total + group.nodes.length, 0);
+  const lastReveal = Math.max(32 + (ideaGroups.length - 1) * 3, 48 + (leafCount - 1) * 1.2);
+  // On the drawing’s cover timeline, 50% is where its center meets the viewport center.
+  const positionOnTimeline = time => 'cover ' + (time / lastReveal * 50) + '%';
+  const make = (tag, attributes, start, end) => {
     const node = document.createElementNS(ns, tag);
     for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-    if (range) node.style.animationRange = range;
+    if (start !== undefined) node.style.animationRange = positionOnTimeline(start) + ' ' + positionOnTimeline(end);
     return node;
   };
   const lines = [], dots = [];
@@ -257,14 +261,14 @@ function drawTeaser(svg) {
     const angle = angles[group.id];
     const bx = cx + 290 * Math.cos(angle * rad), by = cy + 200 * Math.sin(angle * rad);
     lines.push(make('path', { class: 'drw', pathLength: 1, d: curve(cx, cy, bx, by), stroke: 'rgba(243,242,238,.55)', 'stroke-width': 1.6 },
-      'cover ' + (10 + index * 3) + '% cover ' + (28 + index * 3) + '%'));
-    dots.push(make('circle', { class: 'pop', cx: bx, cy: by, r: 11, fill: tints[group.id] }, 'cover ' + (26 + index * 3) + '% cover ' + (32 + index * 3) + '%'));
+      10 + index * 3, 28 + index * 3));
+    dots.push(make('circle', { class: 'pop', cx: bx, cy: by, r: 11, fill: tints[group.id] }, 26 + index * 3, 32 + index * 3));
     group.nodes.forEach((node, position) => {
       const a = (angle + (position - (group.nodes.length - 1) / 2) * 4.5) * rad;
       const ix = cx + 500 * Math.cos(a), iy = cy + 375 * Math.sin(a);
       lines.push(make('path', { class: 'drw', pathLength: 1, d: curve(bx, by, ix, iy), stroke: 'rgba(243,242,238,.28)', 'stroke-width': 1.2 },
-        'cover ' + (30 + k * 1.2) + '% cover ' + (44 + k * 1.2) + '%'));
-      dots.push(make('circle', { class: 'pop', cx: ix, cy: iy, r: 5, fill: '#F3F2EE' }, 'cover ' + (42 + k * 1.2) + '% cover ' + (48 + k * 1.2) + '%'));
+        30 + k * 1.2, 44 + k * 1.2));
+      dots.push(make('circle', { class: 'pop', cx: ix, cy: iy, r: 5, fill: '#F3F2EE' }, 42 + k * 1.2, 48 + k * 1.2));
       k++;
     });
   });
