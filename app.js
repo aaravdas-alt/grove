@@ -147,7 +147,7 @@ function renderHome() {
   if (homeDrawn) return;
   homeDrawn = true;
   const reading = readings.find((item) => item.id === featuredReading) || readings[0];
-  for (const id of ['hero-action', 'now-reading', 'closer-action']) get(id).href = '#read/' + reading.id;
+  for (const id of ['now-reading', 'closer-action']) get(id).href = '#read/' + reading.id;
   get('now-time').textContent = reading.minutes + ' min';
   get('now-title').textContent = reading.title;
   get('now-source').append(byline(reading.author, reading.work), ' ' + reading.section);
