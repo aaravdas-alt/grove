@@ -16,7 +16,7 @@ body[data-view="curriculum"] {
 .curriculum-home-links, .curriculum-next { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .curriculum-entry {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
-  margin-bottom: 22px; padding: clamp(18px, 3vw, 32px);
+  margin-top: 24px; padding: clamp(18px, 3vw, 32px);
   background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
 .curriculum-entry p { margin-top: 6px; color: var(--mute); }

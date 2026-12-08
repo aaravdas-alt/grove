@@ -164,38 +164,39 @@ const pathReflections = (() => {
     refresh();
     return { element: section, refresh };
   }
-  function attach(path, index, content, lessonReflection) {
+  function attach(path, index, controls, caseNotes) {
     const journal = history(path);
     const compare = comparison(path);
     const update = () => { journal.refresh(); compare.refresh(); };
     const opening = entriesFor(path.id).find(entry => entry.stage === 'opening');
+    const optional = pathElement('details', '', 'path-writing');
+    optional.append(pathElement('summary', 'Write or revisit a reflection'));
     if (!opening) {
       const start = editor(path, index, 'opening', openingQuestions[path.id],
         index === 0 ? 'Before you begin' : 'Before you continue', update);
       if (index > 0) {
         start.querySelector('h2').after(pathElement('p', 'You haven’t recorded a first answer to this path’s question yet. Write one now, and Grove will date it so you can compare later.', 'reflection-intro'));
       }
-      content.prepend(start);
+      optional.append(start);
     } else if (index === 0) {
       const start = record(opening, 'Your starting point');
       start.classList.add('reflection-starting-point');
-      content.prepend(start);
+      optional.append(start);
     }
     const step = path.steps[index];
     const reflection = editor(path, index, 'lesson', step.prompt,
       'Pause and reflect', update);
-    // Keep model answers available after the reader has considered the question.
-    if (step.answer) {
-      const example = pathElement('details', '', 'path-answer');
-      example.append(pathElement('summary', 'See a sample answer'), pathElement('p', step.answer));
-      reflection.append(example);
-    }
-    lessonReflection.replaceWith(reflection);
-    const controls = content.querySelector('.path-controls');
+    optional.append(reflection);
     if (index === path.steps.length - 1) {
-      controls.before(editor(path, index, 'closing', openingQuestions[path.id], 'Return to your first question', update), compare.element);
+      optional.append(editor(path, index, 'closing', openingQuestions[path.id], 'Return to your first question', update), compare.element);
     }
-    controls.before(journal.element);
+    if (caseNotes) {
+      const notes = pathElement('details', '', 'path-case-notes');
+      notes.append(pathElement('summary', 'Write about the opening case'), caseNotes);
+      optional.append(notes);
+    }
+    optional.append(journal.element);
+    controls.before(optional);
   }
   return { attach, save, entriesFor, openingQuestions };
 })();

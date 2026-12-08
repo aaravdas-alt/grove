@@ -82,11 +82,116 @@ const perspectiveExercise = (() => {
   const progress = curriculum.makeProgress(storage);
   const el = pathElement;
 
-  function render(id, surface) {
+  function choiceGroup(id, field, prompt, items, onChange) {
+    const group = el('fieldset', '', 'path-activity-choices');
+    group.append(el('legend', prompt));
+    items.forEach((text, index) => {
+      const label = el('label');
+      const input = el('input');
+      input.type = 'radio';
+      input.name = field;
+      input.checked = progress.read(id, field) === index;
+      input.addEventListener('change', () => onChange(progress.write(id, field, index)));
+      label.append(input, el('span', text));
+      group.append(label);
+    });
+    return group;
+  }
+
+  function check(path, index) {
+    const [prompt, ...options] = pathDeepChecks[path.id][index - 1];
+    const field = 'deep-check-' + index;
+    const feedback = el('p', '', 'path-activity-feedback');
+    feedback.setAttribute('role', 'status');
+    const reveal = (saved = true) => {
+      const answer = options[progress.read(path.id, field) ?? -1];
+      feedback.textContent = answer ? answer[1] + (saved ? '' : ' Your choice is available until you reload.') : '';
+    };
+    const section = el('section', '', 'path-activity path-activity-followup');
+    section.append(el('h2', 'Test the idea'),
+      choiceGroup(path.id, field, prompt, options.map(([label]) => label), reveal), feedback);
+    reveal();
+    return section;
+  }
+
+  function guided(path, closing = false) {
+    const journey = pathJourneys[path.id];
+    const example = pathPerspectives[path.id];
+    const start = el('section', '', 'path-activity');
+    const startHeading = el('h2', 'Try the opening case');
+    const finish = el('section', '', 'path-activity path-activity-followup');
+    const feedback = el('p', '', 'path-activity-feedback');
+    feedback.setAttribute('role', 'status');
+    const review = el('p', '', 'path-activity-feedback');
+    review.setAttribute('aria-live', 'polite');
+    const status = el('p', '', 'note-status');
+    status.setAttribute('role', 'status');
+    const current = field => progress.read(path.id, 'case-' + field);
+    const caption = (options, index) => Number.isInteger(index) ? options[index] : null;
+    let openingChoices = [];
+
+    function compare() {
+      const baseline = current('baseline');
+      const first = caption(journey.answers, baseline ? baseline.first : current('first'));
+      const reason = caption(journey.reasons, baseline ? baseline.reason : current('reason'));
+      const final = caption(journey.answers, current(closing ? 'path-end' : 'final'));
+      openingChoices.forEach(group => { group.disabled = Boolean(baseline); });
+      if (baseline) startHeading.textContent = 'Your opening choices';
+      const lines = [];
+      if (first) lines.push('Before reading: ' + first + (reason ? ' · ' + reason : ''));
+      if (final) lines.push((closing ? 'After the path: ' : 'After reading: ') + final);
+      review.replaceChildren(...lines.map(line => el('span', line)));
+      review.hidden = lines.length === 0;
+    }
+
+    function choices(field, prompt, items, onChange = compare) {
+      return choiceGroup(path.id, 'case-' + field, prompt, items, saved => {
+        const message = saved ? '' : 'Your choice is available until you reload.';
+        if (status.textContent !== message) status.textContent = message;
+        onChange();
+      });
+    }
+
+    function saveBaseline() {
+      const first = current('first');
+      const reason = current('reason');
+      if (!current('baseline') && Number.isInteger(first)) {
+        progress.write(path.id, 'case-baseline', { first, reason });
+      }
+      compare();
+    }
+
+    if (closing) {
+      finish.append(el('h2', 'Return to the opening case'), el('p', example.scenario), review,
+        choices('path-end', journey.question, journey.answers, saveBaseline), status);
+      compare();
+      return { finish };
+    }
+
+    openingChoices = [
+      choices('first', journey.question, journey.answers),
+      choices('reason', 'What matters most to you here?', journey.reasons)
+    ];
+    start.append(startHeading, el('p', example.scenario), ...openingChoices);
+    const showFeedback = () => {
+      const answer = journey.options[current('test') ?? -1];
+      feedback.textContent = answer?.[1] || '';
+    };
+    finish.append(el('h2', example.heading), el('p', example.explanation),
+      el('h3', 'Change one detail'), el('p', journey.change),
+      choices('test', journey.test, journey.options.map(([label]) => label), showFeedback), feedback,
+      el('h3', 'Revisit the opening question'), review,
+      choices('final', journey.question, journey.answers, saveBaseline), status);
+    showFeedback();
+    compare();
+    return { start, finish };
+  }
+
+  function render(id, surface, optional = false) {
     const example = pathPerspectives[id];
     if (!example) return document.createDocumentFragment();
     const section = el('section', '', 'perspective-exercise');
-    const form = el('form');
+    const form = el(optional ? 'div' : 'form', '', 'perspective-responses');
     const status = el('p', '', 'note-status');
     status.setAttribute('role', 'status');
 
@@ -109,26 +214,24 @@ const perspectiveExercise = (() => {
       return { label, input };
     }
 
-    const own = response('own', 'What would you do, and why?', status, true);
-    const view = response('philosopher', example.prompt, status, true);
-    const compare = el('button', 'Compare perspectives', 'btn-ghost');
-    compare.type = 'submit';
-    form.append(own.label, own.input, view.label, view.input, compare, status);
+    const own = response('own', 'What would you do, and why?', status, !optional);
+    const view = response('philosopher', example.prompt, status, !optional);
+    form.append(own.label, own.input, view.label, view.input);
     const explanation = el('div', '', 'perspective-explanation');
     explanation.id = surface + '-perspective-explanation';
-    explanation.hidden = progress.read(id, 'perspective-compared') !== true;
+    explanation.hidden = !optional && progress.read(id, 'perspective-compared') !== true;
     const heading = el('h3', example.heading);
     heading.tabIndex = -1;
-    compare.setAttribute('aria-controls', explanation.id);
-    compare.setAttribute('aria-expanded', String(!explanation.hidden));
     const nextStep = el('div', '', 'perspective-next-step');
     const nextStatus = el('p', '', 'note-status');
     nextStatus.setAttribute('role', 'status');
     const reflection = response('next', example.nextStep, nextStatus);
     nextStep.append(el('h3', 'Next step · Change one detail'), reflection.label, reflection.input, nextStatus);
-    explanation.append(heading, el('p', example.explanation),
-      el('p', 'Compare the reasons in both of your answers. You can revise either one.', 'perspective-guidance'),
-      nextStep);
+    if (!optional) {
+      explanation.append(heading, el('p', example.explanation),
+        el('p', 'Compare the reasons in both of your answers. You can revise either one.', 'perspective-guidance'));
+    }
+    explanation.append(nextStep);
     if (example.comparison) {
       const { title, situation, views, prompt } = example.comparison;
       const detail = el('details', '', 'path-answer perspective-comparison');
@@ -145,22 +248,31 @@ const perspectiveExercise = (() => {
       detail.append(el('summary', title), el('p', situation), viewpoints, draft.label, draft.input, comparisonStatus);
       explanation.append(detail);
     }
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const empty = [own.input, view.input].find(input => !input.value.trim());
-      if (empty) {
-        empty.setCustomValidity('Write a short response first.');
-        empty.reportValidity();
-        return;
-      }
-      progress.write(id, 'perspective-compared', true);
-      explanation.hidden = false;
-      compare.setAttribute('aria-expanded', 'true');
-      heading.focus();
-    });
-    section.append(el('h2', 'Work through this situation'), el('p', example.scenario), form, explanation);
+    if (!optional) {
+      const compare = el('button', 'Compare perspectives', 'btn-ghost');
+      compare.type = 'submit';
+      compare.setAttribute('aria-controls', explanation.id);
+      compare.setAttribute('aria-expanded', String(!explanation.hidden));
+      form.append(compare);
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const empty = [own.input, view.input].find(input => !input.value.trim());
+        if (empty) {
+          empty.setCustomValidity('Write a short response first.');
+          empty.reportValidity();
+          return;
+        }
+        progress.write(id, 'perspective-compared', true);
+        explanation.hidden = false;
+        compare.setAttribute('aria-expanded', 'true');
+        heading.focus();
+      });
+      section.append(el('h2', 'Work through this situation'), el('p', example.scenario));
+    }
+    form.append(status);
+    section.append(form, explanation);
     return section;
   }
 
-  return { render };
+  return { guided, check, render };
 })();

@@ -40,12 +40,12 @@ const ideaTree = (() => {
     return 'term/' + topic.id + '/' + termSlug(title);
   }
 
-  function conceptLinks(topic) {
+  function conceptLinks(topic, origin) {
     const concepts = pathElement('dl', '', 'sheet-concepts');
     for (const [title, explanation] of topic.concepts) {
       const item = pathElement('div');
       const heading = pathElement('dt');
-      heading.append(pathLink(title, '#tree/' + termRoute(topic, title), 'text-link'));
+      heading.append(pathLink(title, '#tree/' + termRoute(topic, title) + (origin?.query || ''), 'text-link'));
       item.append(heading, pathElement('dd', explanation));
       concepts.append(item);
     }
@@ -64,11 +64,12 @@ const ideaTree = (() => {
     return href.startsWith('#') ? pathLink(label, href + '?tree=' + origin, 'text-link') : pathSource(label, href);
   }
 
-  function renderTerm({ topic, concept: [title, explanation], route }) {
+  function renderTerm({ topic, concept: [title, explanation], route }, origin) {
     const article = pathElement('article', '', 'tree-detail');
     const header = pathElement('header', '', 'tree-problem');
     const heading = pathElement('h1', title);
-    header.append(pathLink('Back to ' + topic.title, '#tree/ideas/' + topic.id, 'back-link'), heading);
+    header.append(pathLink(origin?.label || 'Back to ' + topic.title,
+      origin?.href || '#tree/ideas/' + topic.id, 'back-link'), heading);
     const content = pathElement('section', '', 'tree-lesson');
     content.append(pathElement('p', explanation, 'tree-scene'));
     const exercise = promptBox('Try the idea', treeTermPrompts[title]);
@@ -79,13 +80,15 @@ const ideaTree = (() => {
       exercise.append(example);
     }
     const further = pathElement('section', '', 'tree-related');
-    further.append(pathElement('h2', 'Go deeper'), studySource(treeTermFurther[title] || topic.read, route));
+    const source = studySource(treeTermFurther[title] || topic.read, route);
+    if (origin?.path && source.hash && !source.target) source.href = readingPlace.withPathOrigin(source.hash, origin.path);
+    further.append(pathElement('h2', 'Go deeper'), source);
     if (topic.concepts.length > 1) {
       const siblings = list('Other terms in ' + topic.title, 'tree-review-links');
       for (const [other] of topic.concepts) {
         if (other === title) continue;
         const item = pathElement('li');
-        item.append(pathLink(other, '#tree/' + termRoute(topic, other), 'text-link'));
+        item.append(pathLink(other, '#tree/' + termRoute(topic, other) + (origin?.query || ''), 'text-link'));
         siblings.append(item);
       }
       further.append(siblings);
@@ -93,6 +96,7 @@ const ideaTree = (() => {
     const onward = pathElement('nav', '', 'tree-more');
     onward.setAttribute('aria-label', 'Continue learning');
     const parent = startLesson('ideas', topic);
+    if (origin?.path) parent.href = readingPlace.withPathOrigin(parent.hash, origin.path);
     parent.textContent = 'Study ' + topic.title;
     onward.append(parent);
     article.append(header, content, exercise, further, onward);
@@ -100,15 +104,16 @@ const ideaTree = (() => {
     return heading;
   }
 
-  function renderStudy({ topic, intro, origin }) {
+  function renderStudy({ topic, intro, origin }, pathOrigin) {
     const article = pathElement('article', '', 'tree-detail');
     const header = pathElement('header', '', 'tree-problem');
     const heading = pathElement('h1', intro.title);
-    header.append(pathLink('Back to ' + topic.title, '#tree/' + origin, 'back-link'), heading);
+    header.append(pathLink(pathOrigin?.label || 'Back to ' + topic.title,
+      pathOrigin?.href || '#tree/' + origin, 'back-link'), heading);
     const content = pathElement('section', '', 'tree-lesson');
     content.append(pathElement('p', topic.idea, 'tree-scene'));
     if (topic.concepts?.length) {
-      content.append(conceptLinks(topic));
+      content.append(conceptLinks(topic, pathOrigin));
     } else if (topic.detail) {
       content.append(pathElement('p', topic.detail));
     }
@@ -262,7 +267,7 @@ const ideaTree = (() => {
       const route = hash.slice('tree/'.length);
       if (route === 'roadmap') return curriculumView.renderRoadmap();
       const term = matchTerm(route);
-      if (term) return renderTerm(term);
+      if (term) return renderTerm(term, origin);
       if (route.startsWith('term/')) {
         const heading = pathElement('h1', 'Term unavailable');
         const article = pathElement('article', '', 'tree-detail');
@@ -271,7 +276,7 @@ const ideaTree = (() => {
         return heading;
       }
       const study = matchStudy(route);
-      if (study) return renderStudy(study);
+      if (study) return renderStudy(study, origin?.path ? origin : null);
       const match = matchStep(route);
       if (match) return detail(match, origin);
       if (route === 'history' || route.startsWith('map/')) {

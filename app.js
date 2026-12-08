@@ -757,6 +757,8 @@ function renderReader(reading, origin) {
 }
 
 function readingOrigin(options) {
+  const path = readingPlace.fromPath(options);
+  if (path) return path;
   const text = readingPlace.fromText(options);
   if (text) return text;
   const treeId = options.get('tree');
@@ -1000,7 +1002,7 @@ function route() {
     heading = renderPathContext(path, stepIndex, origin);
     pageTitle = step.title + ' in context';
   } else if (step) {
-    heading = renderPath(path, stepIndex, origin);
+    heading = renderPath(path, stepIndex, origin, hash + (origin?.query || ''));
     pageTitle = step.title + ', ' + path.title;
   } else if (reading) {
     renderReader(reading, origin);
@@ -1017,7 +1019,7 @@ function route() {
     heading = curriculumView.render(curriculumRoute, options, origin);
     pageTitle = heading.textContent;
   } else if (showTree) {
-    heading = ideaTree.render(hash, readingPlace.fromText(options));
+    heading = ideaTree.render(hash, readingPlace.fromPath(options) || readingPlace.fromText(options));
     pageTitle = heading.textContent === 'The Tree' ? 'The Tree' : heading.textContent + ', The Tree';
   } else if (showQuestionsView) {
     heading = showQuestions(hash);

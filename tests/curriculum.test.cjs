@@ -14,13 +14,49 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-perspectives', 'reading-place', 'text-lessons']) {
+for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-journeys', 'path-deep-checks', 'path-perspectives', 'reading-place', 'text-lessons']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
 const { ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings, readingPlace } = vm.runInContext(
   '({ ideaGroups, philosophyHistory, ideaTree, readingPaths, pathPerspectives, textLessons, readings, readingPlace })', context
 );
+
+test('every core philosophy introduces a case and links to published deep dives', () => {
+  const journeys = vm.runInContext('pathJourneys', context);
+  const deepChecks = vm.runInContext('pathDeepChecks', context);
+  for (const { id, steps } of readingPaths) {
+    const journey = journeys[id];
+    assert.ok(pathPerspectives[id].scenario && journey.question && journey.change && journey.test, id);
+    assert.ok(journey.answers.length >= 2 && journey.reasons.length >= 2, id);
+    assert.ok(journey.options.every(([label, reasoning]) => label && reasoning), id);
+    assert.ok(journey.dives[1] && Object.keys(journey.dives).length >= 2, id);
+    assert.equal(deepChecks[id].length, steps.length - 1, id);
+    for (const [prompt, ...choices] of deepChecks[id]) {
+      assert.ok(prompt && choices.length >= 2 && choices.every(([answer, feedback]) => answer && feedback), id);
+    }
+    for (const [lesson, [question, connection, href]] of Object.entries(journey.dives)) {
+      assert.ok(steps[Number(lesson) - 1], id);
+      assert.ok(question && connection, id);
+      const target = href.startsWith('#tree/')
+        ? ideaTree.has(href.slice('#tree/'.length))
+        : href.startsWith('#curriculum/lesson/') && curriculum.lessons.has(href.slice('#curriculum/lesson/'.length));
+      assert.ok(target, href);
+    }
+  }
+});
+
+test('deep dives keep a validated return link to their originating path lesson', () => {
+  const source = 'path/buddhism/2?tree=ideas/buddhism';
+  const [, query] = readingPlace.withPathOrigin('#curriculum/lesson/the-absurd?path=meaning', source).split('?');
+  const params = new URLSearchParams(query);
+  assert.equal(params.get('path'), 'meaning');
+  const origin = readingPlace.fromPath(params);
+  assert.equal(origin.href, '#' + source);
+  assert.equal(origin.label, 'Back to Buddhism');
+  assert.equal(readingPlace.fromPath(new URLSearchParams({ pathFrom: 'path/buddhism/999' })), null);
+  assert.equal(readingPlace.fromPath(new URLSearchParams({ pathFrom: 'https://example.com/' })), null);
+});
 
 function memoryStorage() {
   const data = new Map();
