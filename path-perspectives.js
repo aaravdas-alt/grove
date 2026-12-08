@@ -103,13 +103,14 @@ const perspectiveExercise = (() => {
     const field = 'deep-check-' + index;
     const feedback = el('p', '', 'path-activity-feedback');
     feedback.setAttribute('role', 'status');
-    const reveal = (saved = true) => {
+    const reveal = (saved = true, animate = false) => {
       const answer = options[progress.read(path.id, field) ?? -1];
       feedback.textContent = answer ? answer[1] + (saved ? '' : ' Your choice is available until you reload.') : '';
+      if (animate && answer) animateFeedback(feedback);
     };
     const section = el('section', '', 'path-activity path-activity-followup');
     section.append(el('h2', 'Test the idea'),
-      choiceGroup(path.id, field, prompt, options.map(([label]) => label), reveal), feedback);
+      choiceGroup(path.id, field, prompt, options.map(([label]) => label), saved => reveal(saved, true)), feedback);
     reveal();
     return section;
   }
@@ -159,6 +160,7 @@ const perspectiveExercise = (() => {
         progress.write(path.id, 'case-baseline', { first, reason });
       }
       compare();
+      if (!review.hidden) animateFeedback(review);
     }
 
     if (closing) {
@@ -173,13 +175,14 @@ const perspectiveExercise = (() => {
       choices('reason', 'What matters most to you here?', journey.reasons)
     ];
     start.append(startHeading, el('p', example.scenario), ...openingChoices);
-    const showFeedback = () => {
+    const showFeedback = (animate = false) => {
       const answer = journey.options[current('test') ?? -1];
       feedback.textContent = answer?.[1] || '';
+      if (animate && answer) animateFeedback(feedback);
     };
     finish.append(el('h2', example.heading), el('p', example.explanation),
       el('h3', 'Change one detail'), el('p', journey.change),
-      choices('test', journey.test, journey.options.map(([label]) => label), showFeedback), feedback,
+      choices('test', journey.test, journey.options.map(([label]) => label), () => showFeedback(true)), feedback,
       el('h3', 'Revisit the opening question'), review,
       choices('final', journey.question, journey.answers, saveBaseline), status);
     showFeedback();
