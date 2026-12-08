@@ -214,6 +214,7 @@ const curriculumView = (() => {
       const result = progress.answer(lesson.id, ability, index);
       if (!result) return;
       message(result.correct, result.feedback);
+      animateFeedback(status);
       if (!result.saved) status.append(' ' + savedMessage(false));
       refresh();
     });

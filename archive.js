@@ -548,6 +548,7 @@ const archive = (() => {
     const list = get('archive-list');
     button.disabled = true;
     button.textContent = 'Loading works…';
+    list.setAttribute('aria-busy', 'true');
     const group = page.groups.slice(page.offset, page.offset + pageSize);
     try {
       const cards = await Promise.all(group.map((matches) => resultGroup(matches, page)));
@@ -558,6 +559,7 @@ const archive = (() => {
       if (page.offset > pageSize) cards[0]?.querySelector('a').focus();
     } finally {
       if (resultPage === page) {
+        list.removeAttribute('aria-busy');
         button.disabled = false;
         button.textContent = 'Show more works';
       }
@@ -573,6 +575,9 @@ const archive = (() => {
     const details = element('details');
     details.append(element('summary', '', (matches.length - 1) + ' more matching ' + (matches.length === 2 ? 'passage' : 'passages') + ' in this work'));
     const additional = element('div');
+    const status = element('p', 'archive-group-status');
+    status.setAttribute('role', 'status');
+    const passages = element('div');
     const more = element('button', 'secondary-button', 'Show more passages in this work');
     more.type = 'button';
     let offset = 1;
@@ -581,23 +586,31 @@ const archive = (() => {
       if (loading) return;
       loading = true;
       more.disabled = true;
+      more.textContent = 'Loading passages…';
+      status.replaceChildren(loadingMessage('Loading passages…'));
+      passages.setAttribute('aria-busy', 'true');
       try {
         const entries = await Promise.all(matches.slice(offset, offset + 5).map(async (match) =>
           excerptCard(match.book, match.position, match.text || await excerptText(match.book, match.position), page.query, page.terms, undefined, page.filters, match.curatedReason)));
         if (resultPage !== page) return;
         more.remove();
-        additional.append(...entries);
+        passages.append(...entries);
         offset += entries.length;
         if (offset < matches.length) additional.append(more);
+        status.replaceChildren();
       } catch {
-        additional.append(element('p', '', 'These passages could not load. Close and reopen this group to try again.'));
+        status.textContent = 'Couldn’t load these passages.';
+        additional.append(more);
       } finally {
+        passages.removeAttribute('aria-busy');
         loading = false;
         more.disabled = false;
+        more.textContent = 'Show more passages in this work';
       }
     }
     details.addEventListener('toggle', () => { if (details.open && offset === 1) appendMatches(); });
     more.addEventListener('click', appendMatches);
+    additional.append(status, passages);
     details.append(additional);
     card.append(details);
     return card;
@@ -654,16 +667,23 @@ const archive = (() => {
     return passages.filter(({ text }) => passageMinutes(text) <= Number(filters.minutes));
   }
 
-  function showError() {
+  function loadingMessage(text) {
+    const message = element('span', 'archive-loading-status');
+    message.append(icon('loading'), text);
+    return message;
+  }
+
+  function showError(onRetry) {
     const retry = element('button', 'text-button', 'Try again');
     retry.type = 'button';
-    retry.addEventListener('click', () => route());
+    retry.addEventListener('click', onRetry);
     get('archive-status').replaceChildren('Couldn’t load the text collection. ', retry);
   }
 
   async function show(query, byAuthor, guideAuthors, hasGuides, filters = {}) {
     const revision = ++archiveRevision;
     const list = get('archive-list');
+    const loading = get('archive-loading');
     const status = get('archive-status');
     const title = get('archive-results-title');
     const suggestion = get('search-suggestion');
@@ -677,8 +697,10 @@ const archive = (() => {
     more.hidden = true;
     list.classList.toggle('browse-grid', !query || byAuthor);
     list.replaceChildren();
+    list.setAttribute('aria-busy', 'true');
+    loading.hidden = false;
     title.textContent = query ? byAuthor ? 'Works by author' : 'Search results' : 'Text collection';
-    status.textContent = query ? 'Searching texts…' : 'Loading the collection…';
+    status.replaceChildren(loadingMessage(query ? 'Searching texts…' : 'Loading the collection…'));
     const topic = !byAuthor && searchGuidance.intent(query);
     const interpretation = get('search-interpretation');
     interpretation.hidden = !topic;
@@ -752,7 +774,7 @@ const archive = (() => {
       let matches = keyword;
       let fallback = false;
       if (!directLookup) {
-        status.textContent = 'Checking passage relevance…';
+        status.replaceChildren(loadingMessage('Checking passage relevance…'));
         const semanticMatches = semanticCandidates(data, semantic)
           .filter(({ book }) => !filters.author || matchesAuthor(filters.author, book.author));
         const candidates = await filteredMatches(await shortlist(keyword, semanticMatches), filters);
@@ -782,14 +804,26 @@ const archive = (() => {
       resultPage = { groups: [...groups.values()], query, terms, filters, offset: 0 };
       await showNext(resultPage);
     } catch {
-      if (revision === archiveRevision) showError();
+      if (revision === archiveRevision) showError(() => show(query, byAuthor, guideAuthors, hasGuides, filters));
+    } finally {
+      if (revision === archiveRevision) {
+        list.removeAttribute('aria-busy');
+        loading.hidden = true;
+      }
     }
   }
 
   function init() {
     catalog().then((data) => searchGuidance.setAuthors(data.books.map(({ author }) => author))).catch(() => {});
     get('archive-more').addEventListener('click', () => {
-      if (resultPage) showNext(resultPage).catch(showError);
+      if (resultPage) {
+        const page = resultPage;
+        showNext(page).catch(() => {
+          if (resultPage !== page) return;
+          const more = get('archive-more');
+          more.textContent = 'Retry loading works';
+        });
+      }
       else showMoreBooks();
     });
   }
@@ -803,7 +837,11 @@ const archive = (() => {
     title.tabIndex = -1;
     const header = element('div', 'reader-header');
     header.append(title);
-    view.replaceChildren(back, header);
+    const loading = element('div', 'loading-preview');
+    loading.setAttribute('aria-hidden', 'true');
+    loading.append(element('span'), element('span'), element('span'));
+    header.setAttribute('aria-busy', 'true');
+    view.replaceChildren(back, header, loading);
     try {
       const data = await catalog();
       const book = data.byId.get(number);
@@ -873,6 +911,9 @@ const archive = (() => {
       if (!isCurrent()) return;
       title.textContent = 'Couldn’t load this passage';
       header.append(element('p', 'reader-byline', 'Reload the page to try again, or go back to the library to find another passage.'));
+    } finally {
+      header.removeAttribute('aria-busy');
+      loading.remove();
     }
   }
 
@@ -887,6 +928,5 @@ const archive = (() => {
     })).then((cards) => cards.filter(Boolean));
   }
 
-  const counts = () => catalog().then((data) => ({ books: data.books.length, passages: data.passages }));
-  return { counts, exploreLink, init, matchesAuthor, show, showExcerpt, savedCards };
+  return { exploreLink, init, matchesAuthor, show, showExcerpt, savedCards };
 })();

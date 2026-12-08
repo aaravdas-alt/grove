@@ -33,7 +33,7 @@
 .reading-dialog > .secondary-button { margin-top: 20px; }
 .reading-dialog > .read-link { margin-top: 12px; }
 .notebook-export-dialog { width: min(800px, calc(100% - 32px)); }
-.export-text { width: 100%; margin-top: 18px; padding: 14px; resize: vertical; font: 14px/1.6 var(--mono) !important; }
+.export-text { width: 100%; margin-top: 18px; padding: 14px; resize: vertical; font: 14px/1.6 var(--sans) !important; }
 .definition-example { margin-top: 12px; color: var(--mute); }
 .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
 .study-field { display: grid; gap: 6px; margin: 16px 0; font-size: 14px; font-weight: 500; }

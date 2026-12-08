@@ -216,7 +216,7 @@ const searchGuidance = (() => {
     for (const suggestion of suggestions) {
       const item = document.createElement('li');
       const anchor = document.createElement('a');
-      anchor.textContent = suggestion.label;
+      anchor.append(icon('search'), suggestion.label);
       anchor.href = archive.exploreLink(suggestion.query, false, searchByAuthor.checked, filters);
       anchor.addEventListener('click', hideSuggestions);
       anchor.addEventListener('keydown', (event) => {

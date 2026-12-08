@@ -14,6 +14,7 @@ const icons = {
   question: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><path d="M12 16.8h.01"/>',
   notebook: '<path d="M6 3.8h11a1 1 0 0 1 1 1v14.4a1 1 0 0 1-1 1H6zM9 3.8v16.4M12 8h3.5M12 11.5h3.5"/>',
   settings: '<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  loading: '<path d="M21 12a9 9 0 1 1-9-9"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>'
 };
 
@@ -128,7 +129,7 @@ function renderLibrary() {
   get('reading-list').replaceChildren(...results.map(makeCard));
   get('results-title').textContent = topic === topics[0] ? 'Core readings' : topic + ' readings';
   get('result-count').textContent = results.length === readings.length
-    ? readings.length + ' short readings, each with notes beside every passage.'
+    ? readings.length + ' readings'
     : results.length + (results.length === 1 ? ' reading' : ' readings') + ' of ' + readings.length;
   get('no-results').hidden = results.length !== 0;
   const topicLink = get('archive-topic-link');
@@ -143,99 +144,54 @@ let homeDrawn = false;
 
 function renderHome() {
   renderPaths('home-rail');
-  get('home-rail').querySelectorAll('.path-card-link').forEach(tilt);
   if (homeDrawn) return;
   homeDrawn = true;
   const reading = readings.find((item) => item.id === featuredReading) || readings[0];
-  for (const id of ['now-reading', 'closer-action']) get(id).href = '#read/' + reading.id;
-  get('now-time').textContent = reading.minutes + ' min';
-  get('now-title').textContent = reading.title;
-  get('now-source').append(byline(reading.author, reading.work), ' ' + reading.section);
-
-  // The famous line, lit word by word as it scrolls through the window.
-  const famous = reading.passages.find((item) => /unexamined life is not worth living/.test(item.text)) || reading.passages[0];
-  const line = famous.text.match(/unexamined life is not worth living/);
-  const quoteText = line ? 'The ' + line[0] + '.' : famous.text;
-  get('home-quote').replaceChildren(...quoteText.split(' ').flatMap((word, index, list) => {
-    const span = pathElement('span', word, 'qw');
-    span.style.animationRange = 'cover ' + (18 + index * 5) + '% cover ' + (26 + index * 5) + '%';
-    return index < list.length - 1 ? [span, ' '] : [span];
-  }));
-  get('home-quote-cite').append(reading.author === 'Plato' ? 'Socrates, in Plato’s ' : reading.author + ', ',
-    pathElement('cite', reading.work), ' ' + reading.section);
-
-  // A real reading: its passages on paper, the note beside them on ink.
-  get('demo-text').textContent = reading.passages.length + ' passages from ' + reading.author + '’s ' + reading.work
-    + ', each with the note Grove shows beside it.';
+  get('demo-title').textContent = reading.title;
+  get('demo-reader-link').href = '#read/' + reading.id;
+  get('demo-cite').append(byline(reading.author, reading.work), ' ' + reading.section);
   const seg = get('passage-seg');
-  const passages = get('demo-passages');
-  const notes = get('demo-notes');
   const buttons = reading.passages.map((passage, index) => {
     const button = pathElement('button', passage.title);
     button.type = 'button';
-    button.addEventListener('click', () => show(index));
+    button.addEventListener('click', () => show(index, true));
     return button;
   });
   seg.append(...buttons);
-  reading.passages.forEach((passage) => {
-    const text = pathElement('div', '', 'swap');
-    const caption = pathElement('p', '', 'swap-label');
-    caption.append(byline(reading.author, reading.work), ' ' + reading.section);
-    text.append(caption, pathElement('p', '“' + passage.text + '”', 'passage-text'));
-    passages.append(text);
-    const note = pathElement('div', '', 'swap');
-    note.append(pathElement('p', 'In plain words', 'notes-title'), pathElement('p', passage.plain, 'notes-plain'),
-      pathElement('p', 'A term to know', 'notes-label'), pathElement('p', passage.term),
-      pathElement('p', 'How it fits the argument', 'notes-label'), pathElement('p', passage.role));
-    notes.append(note);
-  });
-  function show(index) {
-    buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
-    [...passages.children].forEach((item, position) => { item.dataset.on = String(position === index); });
-    [...notes.children].forEach((item, position) => { item.dataset.on = String(position === index); });
-    slidePill(seg.querySelector('.seg-thumb'), buttons[index]);
-  }
-  requestAnimationFrame(() => show(Math.max(0, reading.passages.indexOf(famous))));
 
-  const lessons = [...new Set(readingPaths.map((path) => path.steps.length))];
-  get('home-paths-text').textContent = readingPaths.length + ' guided paths, from ' + readingPaths[0].title + ' to '
-    + readingPaths.at(-1).title + '. ' + (lessons.length === 1 ? 'Each has ' + lessons[0] + ' short lessons.' : '');
+  function show(index, animate = false) {
+    if (buttons[index].getAttribute('aria-pressed') === 'true') return;
+    const passage = reading.passages[index];
+    buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+    get('demo-quote').textContent = '“' + passage.text + '”';
+    get('demo-note').textContent = passage.plain;
+    slidePill(seg.querySelector('.seg-thumb'), buttons[index]);
+    if (animate) animateFeedback(get('demo-passage'));
+  }
+  const featured = reading.passages.findIndex(passage => /unexamined life is not worth living/.test(passage.text));
+  show(Math.max(0, featured));
+  get('home-paths-text').textContent = 'Start with a case, then work through the ideas behind your answer.';
   dragToScroll(get('home-rail'));
 
-  // Counts from the data. They count up as the row scrolls in, where the browser supports it.
   const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
-  const stat = (value, label) => {
-    const item = pathElement('div', '', 'stat');
-    const number = pathElement('dd', '', 'stat-n count');
-    item.append(number, pathElement('dt', label));
-    setCount(number, value);
-    return item;
-  };
-  const books = stat(0, 'books and essays');
-  const passageCount = stat(0, 'passages you can search');
-  get('home-stats').replaceChildren(stat(readings.length, 'core readings'), stat(readingPaths.length, 'reading paths'),
-    stat(ideas, 'ideas on The Tree'), books, passageCount);
-  archive.counts().then(({ books: bookTotal, passages: passageTotal }) => {
-    setCount(books.querySelector('dd'), bookTotal);
-    setCount(passageCount.querySelector('dd'), passageTotal);
-  }).catch(() => { books.remove(); passageCount.remove(); });
-
   get('teaser-text').textContent = 'A map of ' + ideas + ' ideas on ' + ideaGroups.length
     + ' branches, all growing from one question: how should we understand and live in the world?';
   drawTeaser(get('teaser'));
 
   get('home-questions').replaceChildren(...explorationQuestions.slice(0, 5).map((question) => {
     const row = pathLink('', '#questions/ask/' + question.id, 'q-row');
-    const circle = pathElement('span', '', 'circ');
-    circle.setAttribute('aria-hidden', 'true');
-    row.append(pathElement('span', question.title, 'q-title'), pathElement('span', question.intro, 'q-intro'), circle);
+    const arrow = icon('arrow-right');
+    row.append(pathElement('span', question.title, 'q-title'), pathElement('span', question.intro, 'q-intro'), arrow);
     return row;
   }));
 }
 
-function setCount(element, value) {
-  element.dataset.n = value.toLocaleString();
-  element.style.setProperty('--to', value);
+function animateFeedback(element) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  element.getAnimations().forEach(animation => animation.cancel());
+  element.animate([{ opacity: .55, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], {
+    duration: Number.parseFloat(getComputedStyle(element).getPropertyValue('--dur')), easing: 'ease-out'
+  });
 }
 
 // The Tree in miniature, drawn in light lines on the dark panel as it scrolls into view.
@@ -282,49 +238,10 @@ function drawTeaser(svg) {
   svg.replaceChildren(orbit, ...lines, root, label(424, 'How should'), label(456, 'we live?'), ...dots);
 }
 
-// Cards lean toward the pointer and catch the light, then settle back when it leaves.
-function tilt(card) {
-  if (card.dataset.tilt || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  card.dataset.tilt = 'on';
-  card.addEventListener('pointermove', (event) => {
-    const box = card.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - .5;
-    const y = (event.clientY - box.top) / box.height - .5;
-    card.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
-    card.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg');
-    card.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%');
-    card.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%');
-  });
-  card.addEventListener('pointerleave', () => {
-    card.style.setProperty('--ry', '0deg');
-    card.style.setProperty('--rx', '0deg');
-  });
-}
-
-// The page's ambient light follows the pointer, easing toward it rather than snapping.
-function ambientLight() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(pointer: fine)').matches) return;
-  const root = document.documentElement;
-  const target = { x: 70, y: 20 }, current = { x: 70, y: 20 };
-  let frame = 0;
-  const step = () => {
-    current.x += (target.x - current.x) * .06;
-    current.y += (target.y - current.y) * .06;
-    root.style.setProperty('--mx', current.x.toFixed(2) + '%');
-    root.style.setProperty('--my', current.y.toFixed(2) + '%');
-    frame = Math.abs(target.x - current.x) + Math.abs(target.y - current.y) > .05 ? requestAnimationFrame(step) : 0;
-  };
-  window.addEventListener('pointermove', (event) => {
-    target.x = event.clientX / innerWidth * 100;
-    target.y = event.clientY / innerHeight * 100;
-    frame ||= requestAnimationFrame(step);
-  }, { passive: true });
-}
-
 function updateSearchMode(byAuthor) {
   searchByAuthor.checked = byAuthor;
   get('search-all').checked = !byAuthor;
-  search.placeholder = byAuthor ? 'Try Mill, Plato or Beauvoir' : 'What are you wondering about?';
+  search.placeholder = byAuthor ? 'e.g. Plato' : 'Topic, title, or author';
   get('query-label').textContent = byAuthor ? 'Search by author name' : 'Search passages, titles, or authors';
 }
 
@@ -334,14 +251,12 @@ function renderExplore(query, byAuthor, filters) {
   searchGuidance.hideSuggestions();
   search.value = query;
   const searching = Boolean(query || searchGuidance.hasFilters(filters));
-  get('collection-intro').hidden = searching;
   get('guided-readings').hidden = searching;
   get('clear-search').hidden = !searching;
   get('clear-search').href = archive.exploreLink('', false, byAuthor);
   get('paths').hidden = searching;
   if (!searching) {
     renderPaths();
-    get('paths-list').querySelectorAll('.path-card-link').forEach(tilt);
     renderLibrary();
   }
   const passageFirst = Boolean(query && !byAuthor && filters.level !== 'introductory');
@@ -349,7 +264,7 @@ function renderExplore(query, byAuthor, filters) {
   if (passageFirst) get('archive-guides').before(textResults);
   else get('idea-results').after(textResults);
   library.dataset.passageFirst = String(passageFirst);
-  renderLibraryIntro();
+  placeSearchMode();
   searchGuidance.renderExplanation(passageFirst && !searchGuidance.hasFilters(filters) ? searchGuidance.intent(query) : null);
   const count = searchGuidance.renderGuides(query, byAuthor, filters);
   renderIdeaMatches(query, byAuthor);
@@ -400,24 +315,6 @@ function renderIdeaMatches(query, byAuthor) {
     item.append(link);
     return item;
   }));
-}
-
-let libraryIntroDrawn = false;
-
-function renderLibraryIntro() {
-  placeSearchMode();
-  if (libraryIntroDrawn) return;
-  libraryIntroDrawn = true;
-  get('search-tries').replaceChildren(...['free will', 'a good life', 'doubt', 'justice', 'Stoicism', 'happiness'].map((query) => {
-    const chip = pathLink(query, archive.exploreLink(query), 'chip');
-    return chip;
-  }));
-  const count = get('collection-count');
-  archive.counts().then(({ books, passages }) => {
-    setCount(count, books);
-    count.classList.add('count');
-    get('collection-text').textContent = 'books and essays, with ' + passages.toLocaleString() + ' passages you can search by phrase or by meaning.';
-  }).catch(() => { get('collection-intro').hidden = true; });
 }
 
 // The search mode switch is a segmented control: its thumb sits under the checked option.
@@ -502,7 +399,6 @@ function makeCard(reading) {
   const card = get('card-template').content.firstElementChild.cloneNode(true);
   card.querySelector('.card-topic').textContent = reading.topic;
   card.querySelector('.card-time').textContent = reading.minutes + ' min';
-  card.querySelector('.preview').dataset.art = reading.art;
   const title = card.querySelector('.card-link');
   title.href = '#read/' + reading.id;
   title.textContent = reading.title;
@@ -1046,8 +942,8 @@ function route() {
     heading.focus({ preventScroll: true });
     if (inPage) holdNavDuringScroll();
     heading.scrollIntoView({ block: 'start', behavior: inPage ? 'smooth' : 'auto' });
-  } else if (currentView || step) {
-    heading.focus({ preventScroll: true });
+  } else if (currentView || step || home) {
+    if (currentView || step) heading.focus({ preventScroll: true });
     if (inPage) holdNavDuringScroll();
     window.scrollTo({ top: 0, behavior: inPage ? 'smooth' : 'auto' });
   }
@@ -1158,7 +1054,6 @@ accounts.ready.then(() => {
   document.fonts?.ready.then(placePills);
   closeDialogsFromBackdrop();
   readingPlace.init();
-  ambientLight();
   window.addEventListener('hashchange', navigate);
   route();
   accounts.init();

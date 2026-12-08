@@ -589,23 +589,13 @@ function renderPaths(target = 'paths-list') {
     const progress = preferences.paths[path.id];
     const last = Number.isInteger(progress?.index) && path.steps[progress.index] ? progress.index : 0;
     const complete = (progress?.completedSteps ?? 0) >= path.steps.length;
-    const label = complete ? 'Read again' : progress ? 'Continue' : 'Start introduction';
     const resume = progress?.completedSteps === 5 && last < 5 ? 5 : last;
     const index = complete ? 0 : resume;
     const card = pathElement('li', '', 'path-card');
     const link = pathLink('', pathHref(path, index), 'path-card-link');
     const title = pathElement('h3', path.title);
-    title.id = 'path-title-' + path.id;
+    title.id = target + '-title-' + path.id;
     link.setAttribute('aria-labelledby', title.id);
-    const status = complete ? 'Completed' : progress
-      ? pathStage(path, index)
-      : (path.steps.length - 1) + ' deep dives';
-    const meta = pathElement('span', status, 'path-meta');
-    meta.id = 'path-status-' + path.id;
-    link.setAttribute('aria-describedby', meta.id);
-    const footer = pathElement('div', '', 'path-card-footer');
-    const action = pathElement('span', label, 'path-action');
-    footer.append(meta, action);
     const image = pathElement('img', '', 'path-card-image');
     image.src = 'path-art/' + path.id + '.webp?v=grove-15';
     image.alt = '';
@@ -613,14 +603,18 @@ function renderPaths(target = 'paths-list') {
     image.height = 400;
     image.loading = 'lazy';
     image.decoding = 'async';
-    // On hover, the first lessons rise into the bottom of the arch.
-    const peek = pathElement('ol', '', 'path-peek');
-    peek.setAttribute('aria-hidden', 'true');
-    for (const step of path.steps.slice(0, 3)) peek.append(pathElement('li', step.title));
     const art = pathElement('div', '', 'path-art');
-    art.append(image, peek);
+    art.append(image);
     const copy = pathElement('div', '', 'path-card-copy');
-    copy.append(title, pathElement('p', path.description, 'path-description'), footer);
+    const heading = pathElement('div', '', 'path-card-heading');
+    heading.append(title, icon('arrow-right'));
+    copy.append(heading, pathElement('p', path.description, 'path-description'));
+    if (progress) {
+      const meta = pathElement('p', complete ? 'Completed' : 'Continue · ' + pathStage(path, index), 'path-card-progress');
+      meta.id = target + '-status-' + path.id;
+      link.setAttribute('aria-describedby', meta.id);
+      copy.append(meta);
+    }
     link.append(art, copy);
     card.append(link);
     return card;
