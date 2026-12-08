@@ -73,5 +73,20 @@ const readingPlace = (() => {
     return href + '?' + new URLSearchParams({ text: source.slice(1) });
   }
 
-  return { init, open, leave, fromText, lessonHref };
+  function fromPath(options) {
+    const source = options.get('pathFrom');
+    const match = source?.length <= 2048 && /^path\/([a-z-]+)\/([1-9]\d*)(?:\?[^#]*)?$/.exec(source);
+    const path = match && readingPaths.find(item => item.id === match[1] && item.steps[Number(match[2]) - 1]);
+    if (!path) return null;
+    return {
+      href: '#' + source, label: 'Back to ' + path.title, nav: 'paths',
+      query: '?' + new URLSearchParams({ pathFrom: source }), path: source
+    };
+  }
+
+  function withPathOrigin(href, source) {
+    return href + (href.includes('?') ? '&' : '?') + new URLSearchParams({ pathFrom: source });
+  }
+
+  return { init, open, leave, fromText, lessonHref, fromPath, withPathOrigin };
 })();

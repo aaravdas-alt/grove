@@ -10,6 +10,7 @@ const curriculumView = (() => {
     const params = new URLSearchParams();
     if (path) params.set('path', path.id);
     if (origin?.text) params.set('text', origin.text);
+    if (origin?.path) params.set('pathFrom', origin.path);
     return '#curriculum/lesson/' + id + (params.size ? '?' + params : '');
   }
   const lessonLink = (id, path, origin) => pathLink(curriculum.lessons.get(id).title, lessonHref(id, path, origin), 'lk');

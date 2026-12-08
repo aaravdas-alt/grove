@@ -563,6 +563,10 @@ function pathHref(path, index, { context = false, origin } = {}) {
     + (context ? '/context' : '') + (origin?.query || '');
 }
 
+function pathStage(path, index) {
+  return index === 0 ? 'Introduction' : 'Deep dive ' + index + ' of ' + (path.steps.length - 1);
+}
+
 function pathSource(text, url) {
   const link = pathLink(text, url, 'source-link');
   link.target = '_blank';
@@ -585,7 +589,7 @@ function renderPaths(target = 'paths-list') {
     const progress = preferences.paths[path.id];
     const last = Number.isInteger(progress?.index) && path.steps[progress.index] ? progress.index : 0;
     const complete = (progress?.completedSteps ?? 0) >= path.steps.length;
-    const label = complete ? 'Read again' : progress ? 'Continue' : 'Start path';
+    const label = complete ? 'Read again' : progress ? 'Continue' : 'Start introduction';
     const resume = progress?.completedSteps === 5 && last < 5 ? 5 : last;
     const index = complete ? 0 : resume;
     const card = pathElement('li', '', 'path-card');
@@ -594,8 +598,8 @@ function renderPaths(target = 'paths-list') {
     title.id = 'path-title-' + path.id;
     link.setAttribute('aria-labelledby', title.id);
     const status = complete ? 'Completed' : progress
-      ? 'Lesson ' + (index + 1) + ' of ' + path.steps.length
-      : path.steps.length + ' lessons';
+      ? pathStage(path, index)
+      : (path.steps.length - 1) + ' deep dives';
     const meta = pathElement('span', status, 'path-meta');
     meta.id = 'path-status-' + path.id;
     link.setAttribute('aria-describedby', meta.id);
@@ -624,11 +628,11 @@ function renderPaths(target = 'paths-list') {
   get(target).replaceChildren(...cards);
 }
 
-function renderPath(path, index, origin) {
+function renderPath(path, index, origin, returnHash) {
   const step = path.steps[index];
   const progress = { index, completedSteps: preferences.paths[path.id]?.completedSteps ?? 0 };
   // A passage opened for comparison is a side trip from the reader's own path.
-  if (origin?.nav !== 'tree') {
+  if (origin?.nav !== 'tree' && !origin?.path) {
     preferences.paths[path.id] = progress;
     persist();
   }
@@ -644,7 +648,7 @@ function renderPath(path, index, origin) {
   back.classList.add('rise');
   const label = pathElement('p', path.title, 'path-label rise');
   label.style.setProperty('--d', '60ms');
-  const meta = pathElement('p', 'Lesson ' + (index + 1) + ' of ' + path.steps.length, 'path-meta rise');
+  const meta = pathElement('p', pathStage(path, index), 'path-meta rise');
   meta.style.setProperty('--d', '160ms');
   // How far along the path: one segment per lesson.
   const steps = pathElement('div', '', 'path-steps rise');
@@ -660,6 +664,8 @@ function renderPath(path, index, origin) {
   header.append(copy, plate);
 
   const content = pathElement('article', '', 'path-lesson');
+  const activity = index === 0 ? perspectiveExercise.guided(path) : null;
+  if (activity) content.append(activity.start);
   if (step.excerpt) {
     const [quotation, attribution, url] = step.excerpt;
     const excerpt = pathQuotation(quotation, attribution, url);
@@ -677,10 +683,19 @@ function renderPath(path, index, origin) {
     content.append(workedExample);
   }
 
-  if (index === 0) content.append(perspectiveExercise.render(path.id, 'path'));
-
-  const reflection = pathElement('section');
-  content.append(reflection);
+  if (activity) content.append(activity.finish);
+  else {
+    const exercise = perspectiveExercise.check(path, index);
+    if (step.answer) {
+      const solution = pathElement('details', '', 'path-answer');
+      const worked = pathElement('details', '', 'path-answer');
+      worked.append(pathElement('summary', 'See how someone could reason through it'), pathElement('p', step.answer));
+      solution.append(pathElement('summary', 'Try another case'), pathElement('p', step.prompt), worked);
+      exercise.append(solution);
+    }
+    content.append(exercise);
+    if (index === path.steps.length - 1) content.append(perspectiveExercise.guided(path, true).finish);
+  }
 
   if (step.source[1] !== step.excerpt?.[2]) {
     const source = step.source[1].startsWith('#')
@@ -690,6 +705,15 @@ function renderPath(path, index, origin) {
     content.append(source);
   }
 
+  const dive = pathJourneys[path.id].dives[index + 1];
+  if (dive) {
+    const [question, connection, href] = dive;
+    const deeper = pathElement('section', '', 'path-related-dive');
+    deeper.append(pathElement('h2', 'Go deeper'),
+      pathLink(question, readingPlace.withPathOrigin(href, returnHash)), pathElement('p', connection));
+    content.append(deeper);
+  }
+
   const controls = pathElement('nav', '', 'path-controls');
   controls.setAttribute('aria-label', 'Lesson navigation');
   if (index > 0) {
@@ -697,20 +721,25 @@ function renderPath(path, index, origin) {
     controls.append(previous);
   }
   if (index < path.steps.length - 1) {
-    const next = pathLink('Next lesson', pathHref(path, index + 1, { origin }), 'primary');
-    controls.append(next);
+    const next = pathLink(path.steps[index + 1].title, pathHref(path, index + 1, { origin }), 'primary');
+    const onward = pathElement('div', '', 'path-onward');
+    onward.append(pathElement('span', 'Next deep dive', 'path-meta'), next);
+    controls.append(onward);
   } else {
     const finish = pathElement('button', 'Finish path', 'primary');
     finish.type = 'button';
     finish.addEventListener('click', () => {
-      preferences.paths[path.id] = { index, completedSteps: path.steps.length };
-      persist();
-      location.hash = '#paths';
+      if (origin?.nav !== 'tree' && !origin?.path) {
+        preferences.paths[path.id] = { index, completedSteps: path.steps.length };
+        persist();
+      }
+      location.hash = origin?.href || '#paths';
     });
     controls.append(finish);
   }
   content.append(controls);
-  pathReflections.attach(path, index, content, reflection);
+  const caseNotes = activity && perspectiveExercise.render(path.id, 'path', true);
+  pathReflections.attach(path, index, controls, caseNotes);
 
   const outline = pathElement('nav', '', 'path-outline');
   outline.setAttribute('aria-label', path.title + ' contents');
@@ -718,6 +747,7 @@ function renderPath(path, index, origin) {
   for (const [position, entry] of path.steps.entries()) {
     const item = pathElement('li');
     const link = pathLink(entry.title, pathHref(path, position, { origin }));
+    if (position === 0) link.prepend(pathElement('span', 'Introduction · ', 'visually-hidden'));
     if (position === index) link.setAttribute('aria-current', 'step');
     item.append(link);
     links.append(item);

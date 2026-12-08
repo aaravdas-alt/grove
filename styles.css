@@ -766,6 +766,38 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 .path-lesson { padding: clamp(28px, 4vw, 52px); border-radius: var(--r-lg); background: var(--paper); border: 1px solid var(--line); box-shadow: var(--card-shadow); }
 .path-lesson > p { font-family: var(--serif); }
 .path-lesson > p + p { margin-top: 1em; }
+.path-activity {
+  display: grid; gap: 12px; padding: clamp(16px, 3vw, 26px);
+  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--marble);
+}
+.path-activity h2, .path-related-dive h2 { font: 500 28px/1.1 var(--serif); }
+.path-activity h3 { margin-top: 8px; font: 500 23px/1.15 var(--serif); }
+.path-activity-followup, .path-related-dive { margin-top: 28px; }
+.path-activity + .path-passage { margin-top: 28px; }
+.path-activity-choices {
+  display: flex; flex-wrap: wrap; gap: 6px 8px; min-inline-size: 0; margin: 0; padding: 0; border: 0;
+}
+.path-activity-choices legend { margin-bottom: 8px; padding: 0; font-weight: 500; }
+.path-activity-choices label {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper);
+  font-size: 14px; cursor: pointer;
+}
+.path-activity-choices label:has(:checked) { border-color: var(--patina); }
+.path-activity-choices label:focus-within { outline: 2px solid var(--patina); outline-offset: 2px; }
+.path-activity-choices:disabled label { cursor: default; }
+.path-activity-choices:disabled label:not(:has(:checked)) { color: var(--mute); }
+.path-activity-choices input { flex: none; margin: 0; }
+.path-activity-feedback { color: var(--mute); }
+.path-activity-feedback span { display: block; }
+.path-activity .note-status:empty, .path-activity-feedback:empty { display: none; }
+.path-related-dive { padding-inline-start: 16px; border-inline-start: 2px solid var(--patina); }
+.path-related-dive p { color: var(--mute); }
+.path-writing { margin-top: 26px; border-top: 1px solid var(--line); }
+.path-writing > summary, .path-case-notes > summary { min-height: 44px; padding-block: 10px; cursor: pointer; font-weight: 500; }
+.path-writing .reflection-editor { margin-block: 16px; }
+.path-onward { display: grid; justify-items: end; gap: 6px; max-width: 100%; margin-inline-start: auto; }
+.path-onward .primary { max-width: 100%; padding-block: 8px; white-space: normal; text-align: center; }
 .path-passage { margin-bottom: 32px; }
 .path-excerpt { margin: 0 0 6px; }
 .path-excerpt blockquote { font: 400 clamp(26px, 3vw, 36px)/1.25 var(--serif); letter-spacing: -.01em; }
@@ -781,8 +813,8 @@ mark, .hit { background: linear-gradient(var(--patina), var(--patina)) no-repeat
 }
 .path-lesson > .perspective-exercise { margin-top: 36px; }
 .perspective-exercise h2 { font: 400 var(--t-h3)/1.1 var(--serif); }
-.perspective-exercise form { display: grid; justify-items: start; gap: 8px; }
-.perspective-exercise form label { font-weight: 500; }
+.perspective-responses { display: grid; justify-items: start; gap: 8px; }
+.perspective-responses label { font-weight: 500; }
 .perspective-exercise textarea { width: 100%; min-width: 0; padding: 12px; margin-bottom: 8px; }
 .perspective-exercise .note-status:empty { display: none; }
 .perspective-explanation { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
