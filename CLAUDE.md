@@ -1,6 +1,8 @@
 # Grove
 
-Philosophy reading site (formerly "Pages"). Plain HTML, CSS and JavaScript: no framework, no build step. Deployed on Vercel from `main` (project `grove`). Share link: https://readgrove.vercel.app
+Philosophy reading site (formerly "Pages"). Plain HTML, CSS and JavaScript: no framework, no build step. Share link: https://readgrove.vercel.app
+
+Owned by Aarav Das. The repo is `aaravdas-alt/grove` (it moved from `rishaank/grove`; Rishaan has push access, not admin). Vercel project `grove` in Aarav's team `pages15` deploys `main` on every push. Rishaan's Vercel account has no access, so deploy problems and Vercel settings go to Aarav. A "Vercel – grove" check on a commit means it deployed.
 
 ## Read first
 
