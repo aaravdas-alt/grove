@@ -33,7 +33,7 @@
 .reading-dialog > .secondary-button { margin-top: 20px; }
 .reading-dialog > .read-link { margin-top: 12px; }
 .notebook-export-dialog { width: min(800px, calc(100% - 32px)); }
-.export-text { width: 100%; margin-top: 18px; padding: 14px; resize: vertical; font: 14px/1.6 var(--mono) !important; }
+.export-text { width: 100%; margin-top: 18px; padding: 14px; resize: vertical; font: 14px/1.6 var(--sans) !important; }
 .definition-example { margin-top: 12px; color: var(--mute); }
 .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
 .study-field { display: grid; gap: 6px; margin: 16px 0; font-size: 14px; font-weight: 500; }
@@ -58,8 +58,8 @@
 }
 .study-evidence { background: var(--hit); border-radius: 4px; box-shadow: 0 0 0 6px var(--hit); }
 .term-link {
-  display: inline; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit;
-  text-decoration: underline dotted; text-decoration-color: var(--mute); text-underline-offset: .2em; cursor: pointer;
+  display: inline; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 400; text-align: inherit;
+  text-decoration: underline dotted; text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: .2em; cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) { .term-link:hover { text-decoration-color: currentColor; } }
 .term-list { display: flex; flex-wrap: wrap; gap: 4px 16px; }

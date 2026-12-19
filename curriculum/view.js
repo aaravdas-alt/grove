@@ -214,6 +214,7 @@ const curriculumView = (() => {
       const result = progress.answer(lesson.id, ability, index);
       if (!result) return;
       message(result.correct, result.feedback);
+      animateFeedback(status);
       if (!result.saved) status.append(' ' + savedMessage(false));
       refresh();
     });
@@ -266,7 +267,9 @@ const curriculumView = (() => {
     const sample = el('details', '', 'curriculum-disclosure');
     sample.append(el('summary', 'Compare a worked response'), el('p', lesson.model));
     detail.append(el('summary', 'Review your reasoning'), el('p', 'Check each criterion your response meets. Different conclusions can meet the same criteria.'), sample, form);
-    return panel('Write and review', node, detail);
+    const journal = el('details', '', 'curriculum-disclosure');
+    journal.append(el('summary', 'Lesson journal · optional'), el('p', 'A sentence or two is enough. You can return to develop your argument.'), node, detail);
+    return journal;
   }
 
   function lessonPage(lesson, options, origin) {
@@ -320,7 +323,7 @@ const curriculumView = (() => {
 
     page.append(top);
     if (lesson.before.length) page.append(panel('Prerequisites', availability, prereqs));
-    page.append(panel(lesson.problem, responseField(lesson, 'initial', lesson.initial).node));
+    page.append(panel(lesson.problem, el('p', lesson.initial), el('p', 'Consider your answer as you read.', 'curriculum-meta')));
     const reading = el('div', '', 'curriculum-reading');
     for (const [title, text] of lesson.sections) reading.append(panel(title, el('p', text)));
     if (lesson.quote) {
@@ -336,18 +339,24 @@ const curriculumView = (() => {
     if (lesson.example) reading.append(panel('Try a case', el('p', lesson.example)));
     if (lesson.objection) reading.append(panel('Objection and reply', el('h3', 'Objection'), el('p', lesson.objection), el('h3', 'Reply'), el('p', lesson.response)));
     page.append(reading);
-    if (lesson.perspective) page.append(perspectiveExercise.render(lesson.perspective, 'curriculum'));
+    if (lesson.perspective) {
+      const perspective = pathPerspectives[lesson.perspective];
+      const comparison = el('details', '', 'curriculum-disclosure');
+      comparison.append(el('summary', 'Explore the philosopher’s reasoning'), el('p', perspective.explanation));
+      page.append(panel('Consider this situation', el('p', perspective.scenario), el('p', perspective.prompt), comparison));
+    }
     page.append(panel('Check your understanding', ...Object.keys(lesson.checks).map(ability => check(lesson, ability, refresh))),
       writingExercise(lesson, refresh));
-    const initial = progress.read(lesson.id, 'initial');
-    const first = el('blockquote', initial || '', 'curriculum-first-answer');
-    first.hidden = !initial?.trim();
-    page.querySelector('#curriculum-initial').addEventListener('input', event => {
-      first.textContent = event.target.value;
-      first.hidden = !event.target.value.trim();
-    });
-    page.append(panel('Reconsider your first position', first, responseField(lesson, 'revisit', lesson.revisit).node),
-      panel('Assessment evidence', evidence, el('p', 'Written abilities are based on your saved self-review.', 'curriculum-meta')));
+    const earlier = ['initial', 'revisit'].map(field => progress.read(lesson.id, field)).filter(value => value?.trim());
+    const revisit = panel('Reconsider your first position', el('p', lesson.revisit),
+      el('p', 'Think back to your starting view. You can use your lesson journal to record what changed.', 'curriculum-meta'));
+    if (earlier.length) {
+      const saved = el('details', '', 'curriculum-disclosure');
+      saved.append(el('summary', 'Your previously saved reflections'), ...earlier.map(text => el('blockquote', text)));
+      revisit.append(saved);
+    }
+    page.append(revisit, panel('Assessment evidence', evidence,
+      el('p', 'Written abilities are based on your saved self-review.', 'curriculum-meta')));
     const sources = lesson.sources.map(([id, focus]) => {
       const [kind, title, href] = curriculumSources[id];
       const source = el('div');
