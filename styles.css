@@ -166,7 +166,7 @@ html[data-appearance="dark"] .btn-light { background: #F3F2EE; }
 .btn:active, .primary:active, .btn-ghost:active, .secondary-button:active { transform: scale(.96); transition-duration: .1s; }
 .lk, .text-link, .read-link, .source-link, .tree-source {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
-  color: var(--ink); font-weight: 500; font-size: 15px;
+  color: var(--ink); font-weight: 400; font-size: 15px;
 }
 /* Underlines are real text underlines, so they follow the words even when a link wraps.
    They keep a faint line that darkens on hover. */
@@ -1006,3 +1006,20 @@ html[data-direction="back"]::view-transition-new(root) { animation-name: vt-in-l
   }
   details[open]::details-content { block-size: auto; opacity: 1; }
 }
+
+/* A short, optional entry into the philosophy paths. */
+.starting-quiz { margin-bottom: 32px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); }
+.starting-quiz > summary { padding: 24px; cursor: pointer; font-weight: 600; color: var(--patina); }
+.starting-quiz-body { max-width: 760px; padding: 0 24px 24px; }
+.starting-quiz-body h3 { font-size: clamp(26px, 4vw, 36px); line-height: 1.2; text-wrap: balance; margin-bottom: 20px; }
+.starting-quiz-body h4 { font-size: 22px; margin: 24px 0 12px; }
+.starting-quiz-body p { line-height: 1.6; margin-bottom: 20px; }
+.starting-quiz-progress { color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
+.starting-quiz fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.starting-quiz legend { margin-bottom: 12px; }
+.starting-quiz-choice { display: flex; gap: 12px; align-items: baseline; padding: 16px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; line-height: 1.5; }
+.starting-quiz-choice:has(input:checked) { border-color: var(--patina); background: var(--patina-glow); }
+.starting-quiz-choice input { flex-shrink: 0; accent-color: var(--patina); }
+.starting-quiz-controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.starting-quiz-alternatives { padding-left: 20px; }
+.starting-quiz-body > .lk:last-child { display: block; margin-top: 24px; }

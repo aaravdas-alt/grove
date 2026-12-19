@@ -93,11 +93,11 @@ const pathReflections = (() => {
       ? 'Write what you think now, with a reason or an example. This first response becomes your starting point for comparison.'
       : stage === 'closing'
         ? 'Which passage changed, challenged, or strengthened your view? Explain what you think now and why.'
-        : 'Give your own reasons. Point to a passage or an example that supports or challenges your answer.',
+        : 'A sentence or two is enough. Give a reason connected to the philosophy you studied.',
       'reflection-guidance');
     guidance.id = input.id + '-help';
     input.setAttribute('aria-describedby', guidance.id);
-    const submit = pathElement('button', previous ? 'Save a new reflection' : 'Save reflection', 'secondary-button');
+    const submit = pathElement('button', previous ? 'Update reflection' : 'Save reflection', 'secondary-button');
     submit.type = 'submit';
     const status = pathElement('p', '', 'note-status');
     status.setAttribute('role', 'status');
@@ -108,7 +108,7 @@ const pathReflections = (() => {
       if (result.error) { status.textContent = result.error; input.focus(); return; }
       onSave();
       savedStatus(status);
-      submit.textContent = 'Save a new reflection';
+      submit.textContent = 'Update reflection';
       if (stage === 'opening') {
         input.readOnly = true;
         submit.hidden = true;
@@ -170,31 +170,16 @@ const pathReflections = (() => {
     const update = () => { journal.refresh(); compare.refresh(); };
     const opening = entriesFor(path.id).find(entry => entry.stage === 'opening');
     const optional = pathElement('details', '', 'path-writing');
-    optional.append(pathElement('summary', 'Write or revisit a reflection'));
-    if (!opening) {
-      const start = editor(path, index, 'opening', openingQuestions[path.id],
-        index === 0 ? 'Before you begin' : 'Before you continue', update);
-      if (index > 0) {
-        start.querySelector('h2').after(pathElement('p', 'You haven’t recorded a first answer to this path’s question yet. Write one now, and Grove will date it so you can compare later.', 'reflection-intro'));
-      }
-      optional.append(start);
-    } else if (index === 0) {
-      const start = record(opening, 'Your starting point');
-      start.classList.add('reflection-starting-point');
-      optional.append(start);
+    optional.append(pathElement('summary', 'Lesson journal · optional'));
+    const stage = index === 0 ? 'opening'
+      : index === path.steps.length - 1 ? 'closing' : 'lesson';
+    const question = stage === 'lesson' ? path.steps[index].prompt : openingQuestions[path.id];
+    if (stage === 'opening' && opening) {
+      optional.append(record(opening, 'Your starting point'));
+    } else {
+      optional.append(editor(path, index, stage, question, 'Your lesson journal', update));
     }
-    const step = path.steps[index];
-    const reflection = editor(path, index, 'lesson', step.prompt,
-      'Pause and reflect', update);
-    optional.append(reflection);
-    if (index === path.steps.length - 1) {
-      optional.append(editor(path, index, 'closing', openingQuestions[path.id], 'Return to your first question', update), compare.element);
-    }
-    if (caseNotes) {
-      const notes = pathElement('details', '', 'path-case-notes');
-      notes.append(pathElement('summary', 'Write about the opening case'), caseNotes);
-      optional.append(notes);
-    }
+    if (stage === 'closing') optional.append(compare.element);
     optional.append(journal.element);
     controls.before(optional);
   }

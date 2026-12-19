@@ -732,8 +732,7 @@ function renderPath(path, index, origin, returnHash) {
     controls.append(finish);
   }
   content.append(controls);
-  const caseNotes = activity && perspectiveExercise.render(path.id, 'path', true);
-  pathReflections.attach(path, index, controls, caseNotes);
+  pathReflections.attach(path, index, controls);
 
   const outline = pathElement('nav', '', 'path-outline');
   outline.setAttribute('aria-label', path.title + ' contents');
