@@ -166,3 +166,19 @@
   }
   .tree-sheet[data-open="true"] { transform: none; }
 }
+
+
+/* The map grows vertically with its content; only the chosen idea shows
+   cross-branch connections, to avoid drawing an unreadable web of lines. */
+.tree-cross-link { fill: none; stroke: var(--patina); stroke-width: 1.5; stroke-dasharray: 5 7; opacity: .6; }
+.tree-stage .tree-idea { max-width: 16cqw; white-space: normal; font-size: clamp(14px, 1.5cqw, 20px); overflow-wrap: anywhere; min-height: 32px; }
+.tree-idea[data-explored="true"]:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--paper) 80%, var(--c)); border-color: color-mix(in srgb, var(--c) 50%, var(--line)); }
+.tree-idea[data-explored="true"] .tree-dot { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 20%, transparent); }
+.tree-explored { flex-basis: 100%; color: var(--mute); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .view:not([hidden]) .tree-branch, .view:not([hidden]) .tree-root, .tree-idea[data-linked="true"] { animation: none !important; }
+}
+.tree-stage .tree-branch { max-width: 24cqw; white-space: normal; }
+.tree-stage .tree-branch-label { min-width: 0; }
+.tree-stage .tree-branch-name { overflow-wrap: anywhere; }

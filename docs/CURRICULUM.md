@@ -39,3 +39,11 @@ The plan defines modules, levels, paths, and Tree links. Content files supply le
 Recognition and application checks award evidence after a correct answer and give feedback for each choice. Learners review comprehension, evaluation, and synthesis work against explicit criteria and compare a worked example. Those results are self-assessed. Opening a lesson never produces mastery evidence. Recommendations follow dependencies and use assessment evidence.
 
 Progress, drafts, and review selections are stored in this browser under keys separate from existing reading-path progress. Published paths have lessons, assessments, and a capstone. Planned paths have an outline and an entry point in existing material.
+
+## Connected learning
+
+The eight philosophy reading paths remain linear and freely navigable. Each lesson now has an optional, context-specific branch into a canonical term or curriculum lesson. `concept-network.js` defines these bridges and two-way concept comparisons using stable internal lesson routes. Write the actual reason for the connection and distinguish comparison, opposition, conceptual connection, extension, and useful preparation; do not infer intellectual influence from mere similarity. Branches are disclosures, so the next core lesson remains the default action.
+
+The Tree retains six main branches, with twelve additional topics in `tree-expansion.js`. Each topic has an original worked example, explanation, further reading, and two term lessons with specific exercises and model reasoning. The map projects selected lesson relationships onto topic connections, and library results include exact term routes. Its layout grows as branches open. Exploration history in internal links preserves a bounded trail and the original reading-path return marker. Browser-local explored shading indicates an opened lesson or term, not mastery or a graded result. Curriculum assessment evidence remains separate.
+
+When adding a concept, give it a stable term route, an explanation, a worked practice response, and a credible source. Add a carefully framed bridge from an existing reading-path lesson or related term. Run `node --test tests/*.cjs` to validate the destinations, connection types, and return routes.

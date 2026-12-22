@@ -14,7 +14,7 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-journeys', 'path-deep-checks', 'path-perspectives', 'reading-place', 'text-lessons']) {
+for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-expansion', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-journeys', 'path-deep-checks', 'path-perspectives', 'reading-place', 'text-lessons', 'concept-network']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
@@ -328,4 +328,74 @@ test('when storage is blocked, feedback and recommendations still work for this 
   assert.equal(progress.read('deduction', 'initial'), 'Session draft');
   assert.equal(progress.answer('deduction', 'recognition', 0).saved, false);
   assert.equal(progress.evidence(curriculum.lessons.get('deduction')).join(','), 'recognition');
+});
+
+test('all 64 guided lessons have a contextual bridge into a real lesson', () => {
+  const { conceptNetwork, pathBridges, conceptPairs } = vm.runInContext('({ conceptNetwork, pathBridges, conceptPairs })', context);
+  for (const { id, steps } of readingPaths) {
+    assert.equal(pathBridges[id].length, steps.length);
+    steps.forEach((_, index) => {
+      const source = 'path/' + id + '/' + (index + 1);
+      const [[target, type, reason]] = [pathBridges[id][index]];
+      assert.ok(conceptNetwork.describe(target), target);
+      assert.ok(conceptNetwork.labels[type] && reason.length > 40, source);
+      assert.ok(conceptNetwork.related(source).some(edge => edge.to === target), source);
+    });
+  }
+  for (const [from, to, type, reason] of conceptPairs) {
+    assert.ok(conceptNetwork.describe(from), from);
+    assert.ok(conceptNetwork.describe(to), to);
+    assert.ok(conceptNetwork.labels[type] && reason, from);
+  }
+});
+
+test('exploration links retain their original path and support multi-hop return', () => {
+  const network = vm.runInContext('conceptNetwork', context);
+  const start = '#path/buddhism/2?tree=ideas/buddhism';
+  const first = network.follow('#tree/term/composition/mereological-nihilism', start);
+  const second = network.follow('#tree/term/emptiness/emptiness', first);
+  const third = network.follow('#tree/term/buddhism/nonself', second);
+  assert.deepEqual(Array.from(network.parseTrail(first)), [start.slice(1)]);
+  const params = new URLSearchParams(third.split('?')[1]);
+  assert.equal(params.get('pathFrom'), start.slice(1));
+  assert.equal(network.parseTrail(third).length, 3);
+  const back = network.follow('#tree/term/composition/mereological-nihilism', third);
+  assert.equal(back, first);
+  assert.deepEqual(Array.from(network.parseTrail('#tree/term/buddhism/nonself?trail=' +
+    encodeURIComponent(JSON.stringify(['https://example.com', 'tree/term/unknown/no', 'path/buddhism/2'])))), ['path/buddhism/2']);
+});
+
+test('expanded Tree contains unique terms with worked answers and exact search destinations', () => {
+  const { ideaMap, treeExpansion, treeTermResponses, conceptNetwork } = vm.runInContext('({ ideaMap, treeExpansion, treeTermResponses, conceptNetwork })', context);
+  assert.equal(treeExpansion.length, 12);
+  const results = ideaMap.searchEntries();
+  assert.equal(results.length, new Set(results.map(item => item.href)).size);
+  for (const [branch, id, , , , , , , , terms] of treeExpansion) {
+    assert.equal(ideaMap.entry(id).group.id, branch);
+    for (const [title] of terms) {
+      const entry = results.find(item => item.title === title);
+      assert.ok(entry && conceptNetwork.describe(entry.href), title);
+      assert.ok(treeTermResponses[title], title);
+    }
+  }
+  assert.ok(results.some(item => item.title === 'Mereological nihilism' && item.href === '#tree/term/composition/mereological-nihilism'));
+});
+
+test('Tree relationships reflect lesson bridges and exploration stays separate from mastery', () => {
+  const network = vm.runInContext('conceptNetwork', context);
+  const ideas = vm.runInContext('ideaMap', context);
+  for (const { id } of ideas.ideas()) {
+    for (const [target, reason, type] of network.topicLinks(id)) {
+      assert.ok(ideas.has(target) && network.labels[type] && reason, id);
+    }
+  }
+  assert.ok(network.topicLinks('buddhism').some(([id]) => id === 'composition'));
+  context.localStorage = memoryStorage();
+  const href = '#tree/term/composition/mereological-nihilism';
+  network.visit(href);
+  assert.ok(network.exploredLesson(href));
+  assert.ok(network.exploredTopic('composition'));
+  const saved = JSON.parse(context.localStorage.getItem('grove-explored-concepts-v1'));
+  assert.ok(saved.includes('topic:composition') && saved.includes(href.slice(1)));
+  assert.equal(curriculum.makeProgress(context.localStorage).evidence(curriculum.lessons.get('the-absurd')).length, 0);
 });

@@ -277,7 +277,7 @@ const curriculumView = (() => {
     if (!curriculum.sequence(path).includes(lesson.id)) {
       path = curriculumPlan.paths.find(candidate => curriculum.sequence(candidate).includes(lesson.id));
     }
-    progress.write('settings', 'path', path.id);
+    if (!origin?.path && !conceptNetwork.parseTrail(location.hash).length) progress.write('settings', 'path', path.id);
     const ids = curriculum.sequence(path);
     const module = curriculum.lessonModules.get(lesson.id);
     const [level] = curriculumPlan.levels[module.level - 1];
@@ -286,6 +286,8 @@ const curriculumView = (() => {
     const pathBack = [path.title, pathHref(path.id)];
     const top = header(lesson.title, lesson.objective, origin ? [origin.label, origin.href] : pathBack);
     if (origin) top.append(pathLink(pathBack[0], pathBack[1], 'lk'));
+    const trail = conceptNetwork.navigation();
+    if (trail) top.append(trail);
     top.append(el('p', 'Level ' + module.level + ' · ' + level + ' / ' + module.title
       + (module.level < 5 ? ' · Lesson ' + part + ' of ' + module.lessons.length : ''), 'curriculum-meta'));
     const prereqs = el('ul', '', 'curriculum-rows');
@@ -363,7 +365,10 @@ const curriculumView = (() => {
       source.append(el('span', kind, 'curriculum-meta'), pathSource(title, href), el('p', focus));
       return source;
     });
-    page.append(panel('Read the sources', list('ul', sources, 'curriculum-sources')), next);
+    page.append(panel('Read the sources', list('ul', sources, 'curriculum-sources')));
+    const branches = conceptNetwork.render('curriculum/lesson/' + lesson.id);
+    if (branches) page.append(branches);
+    page.append(next);
     refresh();
     return page;
   }

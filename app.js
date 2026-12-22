@@ -220,7 +220,7 @@ function drawTeaser(svg) {
       10 + index * 3, 28 + index * 3));
     dots.push(make('circle', { class: 'pop', cx: bx, cy: by, r: 11, fill: tints[group.id] }, 26 + index * 3, 32 + index * 3));
     group.nodes.forEach((node, position) => {
-      const a = (angle + (position - (group.nodes.length - 1) / 2) * 4.5) * rad;
+      const a = (angle + (position - (group.nodes.length - 1) / 2) * Math.min(4.5, 28 / Math.max(1, group.nodes.length - 1))) * rad;
       const ix = cx + 500 * Math.cos(a), iy = cy + 375 * Math.sin(a);
       lines.push(make('path', { class: 'drw', pathLength: 1, d: curve(bx, by, ix, iy), stroke: 'rgba(243,242,238,.28)', 'stroke-width': 1.2 },
         30 + k * 1.2, 44 + k * 1.2));
@@ -278,9 +278,9 @@ function renderIdeaMatches(query, byAuthor) {
   const normal = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
   const split = (text) => normal(text).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
   const tokens = [...new Set(split(query).filter((word) => !stopWords.has(word)))];
-  const results = tokens.length ? ideaMap.ideas().map((idea) => {
-    const text = split(byAuthor ? '' : idea.title + ' ' + idea.branch);
-    const people = split(idea.names);
+  const results = tokens.length ? ideaMap.searchEntries().map((idea) => {
+    const text = split(byAuthor ? '' : idea.title + (idea.term ? '' : ' ' + idea.branch));
+    const people = idea.term ? [] : split(idea.names);
     const rank = tokens.filter((token) => text.some((word) => word.startsWith(token)) || people.includes(token)
       || (byAuthor && people.some((word) => word.startsWith(token)))).length;
     return { idea, rank };
@@ -306,7 +306,7 @@ function renderIdeaMatches(query, byAuthor) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'guided-search-card';
-    link.href = '#tree/ideas/' + idea.id;
+    link.href = idea.href;
     const title = document.createElement('strong');
     highlight(title, idea.title);
     const meta = document.createElement('span');
@@ -948,7 +948,8 @@ function route() {
     window.scrollTo({ top: 0, behavior: inPage ? 'smooth' : 'auto' });
   }
   currentView = next;
-  if (next !== 'excerpt') readingPlace.open(hash, get(next));
+  conceptNetwork.visit(location.hash);
+  if (next !== 'excerpt') readingPlace.open(location.hash.slice(1), get(next));
   updateLibraryNav();
   updateReadProgress();
 }

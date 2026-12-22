@@ -652,6 +652,8 @@ function renderPath(path, index, origin, returnHash) {
     steps.append(pathElement('span', '', position < index ? 'done' : position === index ? 'current' : ''));
   }
   copy.append(back, label, heading, meta, steps);
+  const trail = conceptNetwork.navigation();
+  if (trail) copy.append(trail);
   const plate = pathElement('div', '', 'reader-plate path-plate');
   plate.style.backgroundImage = 'url(path-art/' + path.id + '.webp?v=grove-15)';
   plate.setAttribute('aria-hidden', 'true');
@@ -699,14 +701,9 @@ function renderPath(path, index, origin, returnHash) {
     content.append(source);
   }
 
-  const dive = pathJourneys[path.id].dives[index + 1];
-  if (dive) {
-    const [question, connection, href] = dive;
-    const deeper = pathElement('section', '', 'path-related-dive');
-    deeper.append(pathElement('h2', 'Go deeper'),
-      pathLink(question, readingPlace.withPathOrigin(href, returnHash)), pathElement('p', connection));
-    content.append(deeper);
-  }
+  // Keep the main sequence intact; advanced branches open only when requested.
+  const deeper = conceptNetwork.render(pathHref(path, index));
+  if (deeper) content.append(deeper);
 
   const controls = pathElement('nav', '', 'path-controls');
   controls.setAttribute('aria-label', 'Lesson navigation');

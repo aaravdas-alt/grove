@@ -465,6 +465,8 @@ const ideaGroups = [
   }
 ];
 
+expandTree(ideaGroups);
+
 const ideaMap = (() => {
   const historical = new Map(philosophyHistory.flatMap(era => era.nodes.map(node => [node.id, node])));
   const entries = new Map(ideaGroups.flatMap(group => group.nodes.map(node => [
@@ -476,11 +478,9 @@ const ideaMap = (() => {
   // Which side of the root each branch grows on, top to bottom.
   const sides = { left: ['meaning', 'freedom', 'ethics'], right: ['knowledge', 'society', 'mind'] };
   const rootQuestion = 'How should we understand and live in the world?';
-  const gap = 46, between = 40, margin = 60;
-  const W = 1300;
-  const H = Math.max(...Object.values(sides).map(ids => ids.reduce((sum, id) =>
-    sum + ideaGroups.find(group => group.id === id).nodes.length * gap, 0) + between * 2)) + margin * 2;
-  const CX = W / 2, CY = H / 2;
+  const gap = 68, between = 54, margin = 64;
+  const W = 1300, CX = W / 2;
+  let H, CY;
   const svgNS = 'http://www.w3.org/2000/svg';
   const names = text => (text || '').replaceAll(' · ', ', ');
   const color = group => 'var(' + colors[group.id] + ')';
@@ -491,30 +491,34 @@ const ideaMap = (() => {
   let scrim;
   let returnFocus;
 
-  // Positions on the map, in stage units (W by H). Each side stacks its branches' ideas
-  // in one column on the outer edge; each branch sits level with the middle of its ideas.
+  // Closed branches take only one compact slot. As readers open branches,
+  // the map grows vertically rather than squeezing labels into the viewport.
   const geometry = new Map();
   const dotInset = 15;
-  for (const [side, ids] of Object.entries(sides)) {
-    const sx = side === 'left' ? -1 : 1;
-    const groups = ids.map(id => ideaGroups.find(group => group.id === id));
-    const total = groups.reduce((sum, group) => sum + group.nodes.length * gap, 0) + between * (groups.length - 1);
-    let y = CY - total / 2 + gap / 2;
-    groups.forEach((group, row) => {
-      const x = CX + sx * 440;
-      const ideas = group.nodes.map((node) => {
-        const idea = { id: node.id, x, y, side, end: x - sx * dotInset };
-        y += gap;
-        return idea;
+  let layoutKey;
+  function calculateGeometry(open) {
+    const height = group => (open.has(group.id) ? Math.max(3, group.nodes.length) : 3) * gap;
+    const groupsOn = ids => ids.map(id => ideaGroups.find(group => group.id === id));
+    const total = groups => groups.reduce((sum, group) => sum + height(group), 0) + between * (groups.length - 1);
+    H = Math.max(...Object.values(sides).map(ids => total(groupsOn(ids)))) + margin * 2;
+    CY = H / 2;
+    for (const [side, ids] of Object.entries(sides)) {
+      const sx = side === 'left' ? -1 : 1;
+      const groups = groupsOn(ids);
+      let y = CY - total(groups) / 2;
+      groups.forEach((group, row) => {
+        const h = height(group), middle = y + h / 2, x = CX + sx * 440;
+        const ideas = group.nodes.map((node, index) => ({
+          id: node.id, x, y: middle + (index - (group.nodes.length - 1) / 2) * gap,
+          side, end: x - sx * dotInset
+        }));
+        const branch = { x: CX + sx * (row === 1 ? 285 : 245), y: middle };
+        geometry.set(group.id, { branch, ideas, hit: { x: sx < 0 ? 0 : CX, y: y - between / 2, width: CX, height: h + between } });
+        y += h + between;
       });
-      y += between;
-      const middle = (ideas[0].y + ideas.at(-1).y) / 2;
-      // The middle branch sits level with the root, so it stands further out to clear it.
-      const branch = { x: CX + sx * (row === 1 ? 285 : 245), y: middle };
-      const top = ideas[0].y - gap / 2 - between / 2, bottom = ideas.at(-1).y + gap / 2 + between / 2;
-      geometry.set(group.id, { branch, ideas, hit: { x: sx < 0 ? 0 : CX, y: top, width: CX, height: bottom - top } });
-    });
+    }
   }
+  calculateGeometry(state.open);
 
   const curve = (x1, y1, x2, y2) => 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' C' + ((x1 + x2) / 2).toFixed(1) + ' ' + y1.toFixed(1)
     + ' ' + ((x1 + x2) / 2).toFixed(1) + ' ' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
@@ -537,11 +541,11 @@ const ideaMap = (() => {
         parent.append(svgElement('rect', { ...geometry.get(group.id).hit, class: 'tree-hit' }));
         svg.append(parent);
       }
-      parent.append(svgElement('path', { d: curve(CX, CY, branch.x, branch.y), class: 'tree-trunk', style: 'stroke:' + stroke, pathLength: 1 }));
+      parent.append(svgElement('path', { d: curve(CX, CY, branch.x, branch.y), class: 'tree-trunk', 'data-trunk': group.id, style: 'stroke:' + stroke, pathLength: 1 }));
       ideas.forEach((idea, index) => {
         parent.append(svgElement('path', {
           d: curve(branch.x, branch.y, idea.end, idea.y), class: 'tree-twig', pathLength: 1,
-          'data-branch': group.id, style: 'stroke:' + stroke + ';--delay:' + (index * 50) + 'ms'
+          'data-branch': group.id, 'data-twig-index': index, style: 'stroke:' + stroke + ';--delay:' + (index * 50) + 'ms'
         }));
         if (full) parent.append(svgElement('circle', { cx: idea.end, cy: idea.y, r: 7, style: 'fill:' + stroke }));
       });
@@ -553,7 +557,9 @@ const ideaMap = (() => {
 
   // A still drawing of the whole tree, used on the landing page.
   function drawing() {
+    calculateGeometry(new Set(ideaGroups.map(group => group.id)));
     const svg = lines(true);
+    calculateGeometry(state.open);
     svg.classList.add('tree-drawing');
     return svg;
   }
@@ -598,6 +604,7 @@ const ideaMap = (() => {
     stage.style.aspectRatio = W + ' / ' + H;
     wrap.append(stage);
     const svg = lines(false);
+    svg.append(svgElement('g', { class: 'tree-cross-links' }));
     // Two slow rings around the root.
     svg.prepend(svgElement('circle', { cx: CX, cy: CY, r: 150, class: 'orbit' }), svgElement('circle', { cx: CX, cy: CY, r: 186, class: 'orbit rev' }));
     stage.append(svg);
@@ -686,9 +693,10 @@ const ideaMap = (() => {
     parts.push(pathElement('h3', 'Read next'), reads);
 
     parts.push(...curriculumView.treeStudies(node.id));
-    if (node.links?.length) {
+    const connections = conceptNetwork.topicLinks(node.id);
+    if (connections.length) {
       const links = pathElement('ul', '', 'sheet-connections');
-      for (const [id, label, type] of node.links) {
+      for (const [id, label, type] of connections) {
         const target = entries.get(id);
         if (!target) continue;
         const item = pathElement('li');
@@ -697,7 +705,7 @@ const ideaMap = (() => {
         button.dataset.go = id;
         button.style.setProperty('--c', color(target.group));
         const text = pathElement('span');
-        text.append(pathElement('span', target.title, 'sheet-connection-title'), pathElement('span', relationshipLabels[type] + ' · ' + label, 'sheet-connection-label'));
+        text.append(pathElement('span', target.title, 'sheet-connection-title'), pathElement('span', (relationshipLabels[type] || conceptNetwork.labels[type]) + ' · ' + label, 'sheet-connection-label'));
         button.append(pathElement('span', '', 'tree-dot'), text);
         item.append(button);
         links.append(item);
@@ -713,9 +721,35 @@ const ideaMap = (() => {
     return parts;
   }
 
+  function relayout() {
+    const key = [...state.open].sort().join(',');
+    if (key === layoutKey) return;
+    layoutKey = key;
+    calculateGeometry(state.open);
+    const stage = view.querySelector('.tree-stage');
+    stage.style.aspectRatio = W + ' / ' + H;
+    const svg = stage.querySelector('svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.querySelectorAll('circle').forEach(circle => circle.setAttribute('cy', CY));
+    stage.querySelector('.tree-root').style.top = pct(CY, H);
+    for (const group of ideaGroups) {
+      const { branch, ideas } = geometry.get(group.id);
+      const button = stage.querySelector('.tree-branch[data-branch="' + group.id + '"]');
+      button.style.top = pct(branch.y, H);
+      svg.querySelector('[data-trunk="' + group.id + '"]').setAttribute('d', curve(CX, CY, branch.x, branch.y));
+      for (const [index, idea] of ideas.entries()) {
+        const item = stage.querySelector('[data-idea="' + idea.id + '"]');
+        item.style.top = pct(idea.y, H);
+        item.style.setProperty('--dy', ((branch.y - idea.y) / W * 100).toFixed(2) + 'cqw');
+        svg.querySelector('[data-branch="' + group.id + '"][data-twig-index="' + index + '"]').setAttribute('d', curve(branch.x, branch.y, idea.end, idea.y));
+      }
+    }
+  }
+
   function sync(focusSheet) {
+    relayout();
     const node = state.selected && entries.get(state.selected);
-    const linked = new Set(node?.links?.map(([id]) => id) || []);
+    const linked = new Set(node ? conceptNetwork.topicLinks(node.id).map(([id]) => id) : []);
     view.querySelectorAll('[data-branch]').forEach((element) => {
       const open = state.open.has(element.dataset.branch);
       if (element.matches('.tree-branch, .tree-accordion-head')) element.setAttribute('aria-expanded', String(open));
@@ -729,10 +763,28 @@ const ideaMap = (() => {
         element.tabIndex = open ? 0 : -1;
       }
     });
+    const exploredCount = [...entries.keys()].filter(id => conceptNetwork.exploredTopic(id)).length;
+    view.querySelector('.tree-explored').textContent = exploredCount
+      ? exploredCount + ' of ' + entries.size + ' ideas explored on this device. Shaded ideas mark visits, not mastery.'
+      : 'Ideas you study will be shaded here.';
     view.querySelectorAll('.tree-idea').forEach((element) => {
+      const explored = conceptNetwork.exploredTopic(element.dataset.idea);
+      element.dataset.explored = String(explored);
+      element.setAttribute('aria-label', entries.get(element.dataset.idea).title + (explored ? ', explored' : ''));
       element.setAttribute('aria-pressed', String(element.dataset.idea === state.selected));
       element.dataset.linked = String(linked.has(element.dataset.idea));
     });
+    const cross = view.querySelector('.tree-cross-links');
+    cross.replaceChildren();
+    if (node) {
+      const from = geometry.get(node.group.id).ideas.find(item => item.id === node.id);
+      for (const [id] of conceptNetwork.topicLinks(node.id)) {
+        const target = entries.get(id);
+        if (!target || !state.open.has(target.group.id)) continue;
+        const to = geometry.get(target.group.id).ideas.find(item => item.id === id);
+        cross.append(svgElement('path', { d: curve(from.end, from.y, to.end, to.y), class: 'tree-cross-link' }));
+      }
+    }
     const root = view.querySelector('.tree-root');
     root.setAttribute('aria-label', (state.open.size ? 'Close every branch. ' : 'Open every branch. ') + rootQuestion);
     view.querySelector('[data-action="grow"]').disabled = state.open.size === ideaGroups.length;
@@ -756,7 +808,7 @@ const ideaMap = (() => {
     if (!node) return;
     returnFocus = from || returnFocus;
     state.open.add(node.group.id);
-    for (const [linkedId] of node.links || []) {
+    for (const [linkedId] of conceptNetwork.topicLinks(node.id)) {
       const target = entries.get(linkedId);
       if (target) state.open.add(target.group.id);
     }
@@ -789,7 +841,8 @@ const ideaMap = (() => {
     prune.dataset.action = 'prune';
     tools.append(grow, prune, pathLink('Browse by era', '#tree/history', 'lk'),
       pathLink('Learning roadmap', '#tree/roadmap', 'lk'));
-    header.append(heading, intro, tools);
+    const explored = pathElement('p', '', 'tree-explored');
+    header.append(heading, intro, tools, explored);
 
     sheet = pathElement('aside', '', 'tree-sheet glass');
     sheet.setAttribute('aria-labelledby', 'tree-sheet-title');
@@ -830,7 +883,7 @@ const ideaMap = (() => {
     if (state.selected) {
       const node = entries.get(id);
       state.open.add(node.group.id);
-      for (const [linkedId] of node.links || []) if (entries.has(linkedId)) state.open.add(entries.get(linkedId).group.id);
+      for (const [linkedId] of conceptNetwork.topicLinks(node.id)) if (entries.has(linkedId)) state.open.add(entries.get(linkedId).group.id);
       returnFocus = view.querySelector('.tree-stage [data-idea="' + id + '"]');
     } else {
       state.open.clear();
@@ -841,5 +894,12 @@ const ideaMap = (() => {
   }
 
   const ideas = () => [...entries.values()].map(node => ({ id: node.id, title: node.title, names: names(node.names), branch: node.group.title }));
-  return { has: id => entries.has(id), entry: id => entries.get(id), render, drawing, ideas };
+  function searchEntries() {
+    return [...entries.values()].flatMap(node => {
+      const shared = { names: names(node.names), branch: node.group.title };
+      return [{ ...shared, id: node.id, title: node.title, href: '#tree/ideas/' + node.id },
+        ...node.concepts.map(([title]) => ({ ...shared, title, term: true, href: '#tree/' + ideaTree.termRoute(node, title) }))];
+    });
+  }
+  return { has: id => entries.has(id), entry: id => entries.get(id), render, drawing, ideas, searchEntries };
 })();
