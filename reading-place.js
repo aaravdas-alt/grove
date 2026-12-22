@@ -6,7 +6,8 @@ const readingPlace = (() => {
     excerpt: '.archive-original > p',
     'path-context': '.path-context-original p, .path-context-text > p',
     'path-reader': '.path-lesson > p, .path-lesson > section',
-    curriculum: '.curriculum-lesson .curriculum-panel'
+    curriculum: '.curriculum-lesson .curriculum-panel, .curriculum-lesson .concept-branches',
+    tree: '.tree-detail > section, .tree-detail .concept-branches'
   };
   const prefix = 'grove-reading-place-v1:';
   const positions = new Map();
@@ -34,11 +35,12 @@ const readingPlace = (() => {
   }
 
   function open(hash, view) {
-    if (!markers[view?.id] || (view.id === 'curriculum' && !hash.startsWith('curriculum/lesson/'))) return;
+    if (!markers[view?.id] || (view.id === 'curriculum' && !hash.startsWith('curriculum/lesson/'))
+      || (view.id === 'tree' && !/^tree\/(?:term|study)\//.test(hash))) return;
     active = { hash, view };
     let position = positions.get(hash);
     if (!position) {
-      try { position = JSON.parse(localStorage.getItem(prefix + hash)); } catch { /* Start at the top. */ }
+      try { position = JSON.parse(localStorage.getItem(prefix + hash) || localStorage.getItem(prefix + hash.split('?')[0])); } catch { /* Start at the top. */ }
     }
     if (!Number.isFinite(position?.y) || position.y <= 0) return;
     const target = view.querySelectorAll(markers[view.id])[position.index];

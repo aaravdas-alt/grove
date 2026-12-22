@@ -928,5 +928,6 @@ const archive = (() => {
     })).then((cards) => cards.filter(Boolean));
   }
 
-  return { exploreLink, init, matchesAuthor, show, showExcerpt, savedCards };
+  const counts = () => catalog().then((data) => ({ books: data.books.length, passages: data.passages }));
+  return { counts, exploreLink, init, matchesAuthor, show, showExcerpt, savedCards };
 })();

@@ -147,43 +147,98 @@ function renderHome() {
   if (homeDrawn) return;
   homeDrawn = true;
   const reading = readings.find((item) => item.id === featuredReading) || readings[0];
-  get('demo-title').textContent = reading.title;
-  get('demo-reader-link').href = '#read/' + reading.id;
-  get('demo-cite').append(byline(reading.author, reading.work), ' ' + reading.section);
+  for (const id of ['now-reading', 'closer-action']) get(id).href = '#read/' + reading.id;
+  get('now-time').textContent = reading.minutes + ' min';
+  get('now-title').textContent = reading.title;
+  get('now-source').append(byline(reading.author, reading.work), ' ' + reading.section);
+
+  // The famous line, lit word by word as it scrolls through the window.
+  const famous = reading.passages.find((item) => /unexamined life is not worth living/.test(item.text)) || reading.passages[0];
+  const line = famous.text.match(/unexamined life is not worth living/);
+  const quoteText = line ? 'The ' + line[0] + '.' : famous.text;
+  get('home-quote').replaceChildren(...quoteText.split(' ').flatMap((word, index, list) => {
+    const span = pathElement('span', word, 'qw');
+    span.style.animationRange = 'cover ' + (18 + index * 5) + '% cover ' + (26 + index * 5) + '%';
+    return index < list.length - 1 ? [span, ' '] : [span];
+  }));
+  get('home-quote-cite').append(reading.author === 'Plato' ? 'Socrates, in Plato’s ' : reading.author + ', ',
+    pathElement('cite', reading.work), ' ' + reading.section);
+
+  // A real reading: its passages on paper, the note beside them on ink.
+  get('demo-text').textContent = reading.passages.length + ' passages from ' + reading.author + '’s ' + reading.work
+    + ', each with the note Grove shows beside it.';
   const seg = get('passage-seg');
+  const passages = get('demo-passages');
+  const notes = get('demo-notes');
   const buttons = reading.passages.map((passage, index) => {
     const button = pathElement('button', passage.title);
     button.type = 'button';
-    button.addEventListener('click', () => show(index, true));
+    button.addEventListener('click', () => show(index));
     return button;
   });
   seg.append(...buttons);
-
-  function show(index, animate = false) {
-    if (buttons[index].getAttribute('aria-pressed') === 'true') return;
-    const passage = reading.passages[index];
+  reading.passages.forEach((passage) => {
+    const text = pathElement('div', '', 'swap');
+    const caption = pathElement('p', '', 'swap-label');
+    caption.append(byline(reading.author, reading.work), ' ' + reading.section);
+    text.append(caption, pathElement('p', '“' + passage.text + '”', 'passage-text'));
+    passages.append(text);
+    const note = pathElement('div', '', 'swap');
+    note.append(pathElement('p', 'In plain words', 'notes-title'), pathElement('p', passage.plain, 'notes-plain'),
+      pathElement('p', 'A term to know', 'notes-label'), pathElement('p', passage.term),
+      pathElement('p', 'How it fits the argument', 'notes-label'), pathElement('p', passage.role));
+    notes.append(note);
+  });
+  function show(index) {
     buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
-    get('demo-quote').textContent = '“' + passage.text + '”';
-    get('demo-note').textContent = passage.plain;
+    [...passages.children].forEach((item, position) => { item.dataset.on = String(position === index); item.inert = position !== index; });
+    [...notes.children].forEach((item, position) => { item.dataset.on = String(position === index); item.inert = position !== index; });
     slidePill(seg.querySelector('.seg-thumb'), buttons[index]);
-    if (animate) animateFeedback(get('demo-passage'));
   }
-  const featured = reading.passages.findIndex(passage => /unexamined life is not worth living/.test(passage.text));
-  show(Math.max(0, featured));
-  get('home-paths-text').textContent = 'Start with a case, then work through the ideas behind your answer.';
+  show(Math.max(0, reading.passages.indexOf(famous)));
+  requestAnimationFrame(() => slidePill(seg.querySelector('.seg-thumb'), buttons[Math.max(0, reading.passages.indexOf(famous))]));
+
+  const lessons = [...new Set(readingPaths.map((path) => path.steps.length))];
+  get('home-paths-text').textContent = readingPaths.length + ' guided paths, from ' + readingPaths[0].title + ' to '
+    + readingPaths.at(-1).title + '. ' + (lessons.length === 1 ? 'Each has ' + lessons[0] + ' short lessons.' : '');
   dragToScroll(get('home-rail'));
 
+  // Counts from the data. They count up as the row scrolls in, where the browser supports it.
   const ideas = ideaGroups.reduce((count, group) => count + group.nodes.length, 0);
+  const stat = (value, label) => {
+    const item = pathElement('div', '', 'stat');
+    const number = pathElement('dd', '', 'stat-n count');
+    item.append(number, pathElement('dt', label));
+    setCount(number, value);
+    return item;
+  };
+  const books = stat(0, 'books and essays');
+  const passageCount = stat(0, 'passages you can search');
+  get('home-stats').replaceChildren(stat(readings.length, 'core readings'), stat(readingPaths.length, 'reading paths'),
+    stat(ideas, 'ideas on The Tree'), books, passageCount);
+  archive.counts().then(({ books: bookTotal, passages: passageTotal }) => {
+    setCount(books.querySelector('dd'), bookTotal);
+    setCount(passageCount.querySelector('dd'), passageTotal);
+  }).catch(() => { books.remove(); passageCount.remove(); });
+
   get('teaser-text').textContent = 'A map of ' + ideas + ' ideas on ' + ideaGroups.length
     + ' branches, all growing from one question: how should we understand and live in the world?';
   drawTeaser(get('teaser'));
 
   get('home-questions').replaceChildren(...explorationQuestions.slice(0, 5).map((question) => {
     const row = pathLink('', '#questions/ask/' + question.id, 'q-row');
-    const arrow = icon('arrow-right');
-    row.append(pathElement('span', question.title, 'q-title'), pathElement('span', question.intro, 'q-intro'), arrow);
+    const circle = pathElement('span', '', 'circ');
+    circle.setAttribute('aria-hidden', 'true');
+    row.append(pathElement('span', question.title, 'q-title'), pathElement('span', question.intro, 'q-intro'), circle);
     return row;
   }));
+}
+
+function setCount(element, value) {
+  element.dataset.n = value.toLocaleString();
+  element.setAttribute('aria-label', value.toLocaleString());
+  element.classList.toggle('long-count', value >= 10000);
+  element.style.setProperty('--to', value);
 }
 
 function animateFeedback(element) {
@@ -220,7 +275,7 @@ function drawTeaser(svg) {
       10 + index * 3, 28 + index * 3));
     dots.push(make('circle', { class: 'pop', cx: bx, cy: by, r: 11, fill: tints[group.id] }, 26 + index * 3, 32 + index * 3));
     group.nodes.forEach((node, position) => {
-      const a = (angle + (position - (group.nodes.length - 1) / 2) * 4.5) * rad;
+      const a = (angle + (position - (group.nodes.length - 1) / 2) * Math.min(4.5, 28 / Math.max(1, group.nodes.length - 1))) * rad;
       const ix = cx + 500 * Math.cos(a), iy = cy + 375 * Math.sin(a);
       lines.push(make('path', { class: 'drw', pathLength: 1, d: curve(bx, by, ix, iy), stroke: 'rgba(243,242,238,.28)', 'stroke-width': 1.2 },
         30 + k * 1.2, 44 + k * 1.2));
@@ -278,9 +333,9 @@ function renderIdeaMatches(query, byAuthor) {
   const normal = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
   const split = (text) => normal(text).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
   const tokens = [...new Set(split(query).filter((word) => !stopWords.has(word)))];
-  const results = tokens.length ? ideaMap.ideas().map((idea) => {
-    const text = split(byAuthor ? '' : idea.title + ' ' + idea.branch);
-    const people = split(idea.names);
+  const results = tokens.length ? ideaMap.searchEntries().map((idea) => {
+    const text = split(byAuthor ? '' : idea.title + (idea.term ? '' : ' ' + idea.branch));
+    const people = idea.term ? [] : split(idea.names);
     const rank = tokens.filter((token) => text.some((word) => word.startsWith(token)) || people.includes(token)
       || (byAuthor && people.some((word) => word.startsWith(token)))).length;
     return { idea, rank };
@@ -306,7 +361,7 @@ function renderIdeaMatches(query, byAuthor) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'guided-search-card';
-    link.href = '#tree/ideas/' + idea.id;
+    link.href = idea.href;
     const title = document.createElement('strong');
     highlight(title, idea.title);
     const meta = document.createElement('span');
@@ -948,7 +1003,8 @@ function route() {
     window.scrollTo({ top: 0, behavior: inPage ? 'smooth' : 'auto' });
   }
   currentView = next;
-  if (next !== 'excerpt') readingPlace.open(hash, get(next));
+  conceptNetwork.visit(location.hash);
+  if (next !== 'excerpt') readingPlace.open(location.hash.slice(1), get(next));
   updateLibraryNav();
   updateReadProgress();
 }

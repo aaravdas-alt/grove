@@ -45,7 +45,8 @@ const ideaTree = (() => {
     for (const [title, explanation] of topic.concepts) {
       const item = pathElement('div');
       const heading = pathElement('dt');
-      heading.append(pathLink(title, '#tree/' + termRoute(topic, title) + (origin?.query || ''), 'text-link'));
+      const href = '#tree/' + termRoute(topic, title) + (origin?.query || '');
+      heading.append(pathLink(title, conceptNetwork.follow(href), 'text-link'));
       item.append(heading, pathElement('dd', explanation));
       concepts.append(item);
     }
@@ -70,6 +71,8 @@ const ideaTree = (() => {
     const heading = pathElement('h1', title);
     header.append(pathLink(origin?.label || 'Back to ' + topic.title,
       origin?.href || '#tree/ideas/' + topic.id, 'back-link'), heading);
+    const trail = conceptNetwork.navigation();
+    if (trail) header.append(trail);
     const content = pathElement('section', '', 'tree-lesson');
     content.append(pathElement('p', explanation, 'tree-scene'));
     const exercise = promptBox('Try the idea', treeTermPrompts[title]);
@@ -82,13 +85,14 @@ const ideaTree = (() => {
     const further = pathElement('section', '', 'tree-related');
     const source = studySource(treeTermFurther[title] || topic.read, route);
     if (origin?.path && source.hash && !source.target) source.href = readingPlace.withPathOrigin(source.hash, origin.path);
-    further.append(pathElement('h2', 'Go deeper'), source);
+    if (source.hash && !source.target && conceptNetwork.describe(source.hash)) source.href = conceptNetwork.follow(source.hash);
+    further.append(pathElement('h2', 'Further reading'), source);
     if (topic.concepts.length > 1) {
       const siblings = list('Other terms in ' + topic.title, 'tree-review-links');
       for (const [other] of topic.concepts) {
         if (other === title) continue;
         const item = pathElement('li');
-        item.append(pathLink(other, '#tree/' + termRoute(topic, other) + (origin?.query || ''), 'text-link'));
+        item.append(pathLink(other, conceptNetwork.follow('#tree/' + termRoute(topic, other) + (origin?.query || '')), 'text-link'));
         siblings.append(item);
       }
       further.append(siblings);
@@ -97,9 +101,13 @@ const ideaTree = (() => {
     onward.setAttribute('aria-label', 'Continue learning');
     const parent = startLesson('ideas', topic);
     if (origin?.path) parent.href = readingPlace.withPathOrigin(parent.hash, origin.path);
+    if (conceptNetwork.describe(parent.hash)) parent.href = conceptNetwork.follow(parent.hash);
     parent.textContent = 'Study ' + topic.title;
     onward.append(parent);
-    article.append(header, content, exercise, further, onward);
+    article.append(header, content, exercise);
+    const branches = conceptNetwork.render('tree/' + route);
+    if (branches) article.append(branches);
+    article.append(further, onward);
     get('tree').replaceChildren(article);
     return heading;
   }
@@ -110,6 +118,8 @@ const ideaTree = (() => {
     const heading = pathElement('h1', intro.title);
     header.append(pathLink(pathOrigin?.label || 'Back to ' + topic.title,
       pathOrigin?.href || '#tree/' + origin, 'back-link'), heading);
+    const trail = conceptNetwork.navigation();
+    if (trail) header.append(trail);
     const content = pathElement('section', '', 'tree-lesson');
     content.append(pathElement('p', topic.idea, 'tree-scene'));
     if (topic.concepts?.length) {
@@ -121,7 +131,10 @@ const ideaTree = (() => {
     worked.append(pathElement('p', intro.explanation));
     const further = pathElement('div', '', 'tree-more');
     further.append(studySource(intro.source || topic.read, 'study/' + origin), pathLink('Explore the curriculum', '#curriculum', 'btn-ghost'));
-    article.append(header, content, worked, further);
+    article.append(header, content, worked);
+    const branches = conceptNetwork.render('tree/study/' + origin);
+    if (branches) article.append(branches);
+    article.append(further);
     get('tree').replaceChildren(article);
     return heading;
   }
