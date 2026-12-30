@@ -307,6 +307,8 @@ function renderExplore(query, byAuthor, filters) {
   search.value = query;
   const searching = Boolean(query || searchGuidance.hasFilters(filters));
   get('guided-readings').hidden = searching;
+  get('discovery-shelf').hidden = searching;
+  if (!searching) discovery.renderShelf();
   get('clear-search').hidden = !searching;
   get('clear-search').href = archive.exploreLink('', false, byAuthor);
   get('paths').hidden = searching;
@@ -519,7 +521,6 @@ function renderReader(reading, origin) {
     '<textarea id="reflection-note" maxlength="8000" placeholder="Write a few lines. Nobody else sees this."></textarea>',
     '<div class="reflection-actions"><button type="submit" class="btn">Save to notebook</button><span class="note-status" role="status"></span></div></form>',
     '<div class="reader-next">',
-    '<a class="next-card related-reading" hidden><span class="reader-end-label">Read next</span><span class="next-title"></span><span class="next-meta"></span></a>',
     '<a class="next-card next-source" target="_blank" rel="noopener noreferrer"><span class="reader-end-label">The whole text</span><span class="next-title">Read the full work</span><span class="next-meta edition"></span></a>',
     '</div></div></section>'
   ].join('');
@@ -550,16 +551,10 @@ function renderReader(reading, origin) {
     find('.extension').hidden = false;
     find('.extension').textContent = reading.extension;
   }
-  // Read next: the paired reading when there is one, otherwise the next core reading.
-  const related = readings.find((item) => item.id === reading.related)
-    || readings[(readings.indexOf(reading) + 1) % readings.length];
-  if (related && related !== reading) {
-    const relatedLink = find('.related-reading');
-    relatedLink.href = '#read/' + related.id;
-    relatedLink.querySelector('.next-title').textContent = (reading.related === related.id ? 'Compare with ' : '') + related.title;
-    relatedLink.querySelector('.next-meta').append(byline(related.author, related.work), ', ' + related.minutes + ' min');
-    relatedLink.hidden = false;
-  }
+  // The reading's authored connections are shown immediately after the passages.
+  // Keep the journal and full-work link at the end, without a duplicate next card.
+  const trail = conceptNetwork.navigation();
+  if (trail) find('.reader-hero-copy').append(trail);
   wireBookmark(find('.save-reader'), reading);
   const notes = find('textarea');
   const status = find('.note-status');
@@ -695,6 +690,8 @@ function renderReader(reading, origin) {
     explain(reading.passages[0], sections[0], sections[0].querySelector('.explain-button'), true);
   }
   const deeper = find('.reader-deeper');
+  const connections = discovery.readingSection(reading.id);
+  if (connections) deeper.before(connections);
   deeper.append(passageAssistant.panel(reading.author + ', ' + reading.work + ' ' + reading.section, () => {
     const ordered = activePassage
       ? [activePassage, ...reading.passages.filter((passage) => passage !== activePassage)]
@@ -718,13 +715,14 @@ function readingOrigin(options) {
   }
   const question = explorationQuestions.find(item => item.id === options.get('from'));
   if (question) {
-    return { href: '#questions/ask/' + question.id, label: 'Back to the question', nav: 'questions', query: '?from=' + question.id };
+    return { href: '#questions/ask/' + question.id, label: 'Back to the question', nav: 'library', query: '?from=' + question.id };
   }
   return null;
 }
 
 function setActiveNav(navPage) {
   if (navPage === 'saved') navPage = 'notebook';
+  if (navPage === 'questions') navPage = 'library';
   for (const name of ['library', 'paths', 'tree', 'notebook']) {
     const nav = get('nav-' + name);
     if (name === navPage) nav.setAttribute('aria-current', 'page');
@@ -977,6 +975,7 @@ function route() {
     pageTitle = heading.id === 'questions-title' ? 'Questions' : heading.textContent;
   } else if (next === 'notebook') {
     heading = studyTools.renderNotebook();
+    discovery.renderNotebook();
     pageTitle = 'Your notebook';
   } else if (next === 'saved') {
     renderSaved();
@@ -1004,6 +1003,7 @@ function route() {
   }
   currentView = next;
   conceptNetwork.visit(location.hash);
+  discovery.visit(location.hash);
   if (next !== 'excerpt') readingPlace.open(location.hash.slice(1), get(next));
   updateLibraryNav();
   updateReadProgress();

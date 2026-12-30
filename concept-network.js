@@ -128,6 +128,10 @@ const conceptNetwork = (() => {
   const topicForPath = id => id === 'virtue-ethics' ? 'virtue' : id;
   function describe(href) {
     const route = bare(href);
+    const reading = readings.find(item => route === 'read/' + item.id);
+    if (reading) return { title: reading.title, subtitle: reading.author + ', ' + reading.work, preview: reading.context };
+    const question = typeof explorationQuestions !== 'undefined' && explorationQuestions.find(item => route === 'questions/ask/' + item.id);
+    if (question) return { title: question.title, subtitle: 'Question', preview: question.intro };
     let match = /^path\/([a-z-]+)\/([1-9]\d*)(?:\/context)?$/.exec(route);
     if (match) {
       const path = readingPaths.find(item => item.id === match[1]);
@@ -307,7 +311,7 @@ const conceptNetwork = (() => {
 
   function visit(href) {
     const info = describe(href);
-    if (!info) return;
+    if (!info || /^(read|questions)\//.test(bare(href))) return;
     explored.add(bare(href).replace(/\/context$/, ''));
     if (info.topic) explored.add('topic:' + info.topic);
     try { localStorage.setItem(storageKey, JSON.stringify([...explored])); } catch { /* Session only. */ }

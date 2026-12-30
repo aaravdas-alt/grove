@@ -3,6 +3,7 @@
 const readingPlace = (() => {
   const markers = {
     reader: '#passages .passage',
+    questions: '#question-detail > .question-header, #question-detail > .question-scenario, #question-detail > .question-reading-list, #question-detail > .discovery-connections',
     excerpt: '.archive-original > p',
     'path-context': '.path-context-original p, .path-context-text > p',
     'path-reader': '.path-lesson > p, .path-lesson > section',
@@ -35,7 +36,8 @@ const readingPlace = (() => {
   }
 
   function open(hash, view) {
-    if (!markers[view?.id] || (view.id === 'curriculum' && !hash.startsWith('curriculum/lesson/'))
+    if (!markers[view?.id] || (view.id === 'questions' && !hash.startsWith('questions/ask/'))
+      || (view.id === 'curriculum' && !hash.startsWith('curriculum/lesson/'))
       || (view.id === 'tree' && !/^tree\/(?:term|study)\//.test(hash))) return;
     active = { hash, view };
     let position = positions.get(hash);
