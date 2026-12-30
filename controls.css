@@ -1,0 +1,166 @@
+/* Controls: restrained, editorial UI. The glass navigation, artwork, cards
+   and Tree keep their own shapes; these tokens apply only to actionable UI. */
+:root {
+  --control-radius: 8px;
+  --control-border: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --control-hover: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --control-motion: 150ms var(--ease-out);
+}
+
+/* Filled actions, outlined secondary actions, and native form controls. */
+.btn, .primary, .search-submit,
+.btn-ghost, .secondary-button, .text-button, .explain-button, .account-button,
+.chip, .topic-chip, .back-link,
+.search-refinements > summary, .result-group > details > summary, .path-answer > summary,
+select {
+  border-radius: var(--control-radius);
+  transition: background-color var(--control-motion), color var(--control-motion), border-color var(--control-motion);
+}
+.btn, .primary, .search-submit {
+  min-height: 46px;
+  padding-inline: 18px;
+  box-shadow: none;
+  font-size: 14px;
+}
+.btn-ghost, .secondary-button, .text-button, .explain-button, .account-button,
+.chip, .topic-chip, select {
+  border-color: var(--control-border);
+}
+.btn-ghost, .secondary-button, .text-button, .explain-button {
+  min-height: 44px;
+  padding-inline: 14px;
+  background: transparent;
+}
+.btn-ghost.is-dark { background: var(--ink); }
+.explain-button[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); }
+
+/* Keep the main invitation large enough to anchor the landing page. */
+.hero-choices .hero-library {
+  border-radius: var(--control-radius);
+  box-shadow: none;
+}
+
+/* Small actions and navigation shouldn't compete with the reading. */
+.back-link, .search-refinements > summary,
+.result-group > details > summary, .path-answer > summary {
+  padding-inline: 8px;
+  border-color: transparent;
+  background: transparent;
+}
+.back-link { padding-left: 0; }
+.search-refinements[open] > summary { margin-left: 0; }
+.search-refinements[open] {
+  padding: 12px 18px 18px;
+  border-radius: var(--control-radius);
+  box-shadow: none;
+  animation: none;
+}
+.search-refinements > summary::after,
+.result-group > details > summary::after, .path-answer > summary::after {
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--control-motion);
+}
+
+/* Use the browser's native select menu and arrow, including OS keyboard and
+   mobile pickers. The closed control shares the same geometry as its button. */
+select, .search-filters select, .duration select,
+.study-field select, .account-body select {
+  appearance: auto;
+  -webkit-appearance: auto;
+  background-image: none;
+  padding: 0 12px;
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: var(--control-radius);
+  border-color: var(--control-border);
+}
+select option { color: var(--ink); background: var(--paper); }
+.search-filters select, .search-filters .btn-ghost { min-height: 46px; }
+select:focus { border-color: var(--patina); box-shadow: none; }
+select:focus-visible {
+  outline: 2px solid var(--patina);
+  outline-offset: 2px;
+}
+
+/* Reserve space for the clear icon only when there is text to clear. */
+.search input[type="search"]:placeholder-shown { padding-right: 0; }
+
+/* The search suggestions are a single list, not individual floating pills. */
+.query-suggestions { border-radius: 12px; padding: 6px; border-color: var(--control-border); }
+.query-suggestions a { border-radius: 6px; padding-inline: 18px; }
+
+/* Compact, legible selectors; the nav's pill and round icon buttons remain. */
+.chip, .topic-chip {
+  min-height: 44px;
+  padding-inline: 12px;
+}
+.chip[aria-pressed="true"], .topic-chip[aria-pressed="true"],
+.notebook-sections [aria-current="page"] {
+  background: var(--ink);
+  color: var(--marble);
+  border-color: var(--ink);
+}
+.seg { border-radius: var(--control-radius); }
+.seg-thumb { border-radius: 6px; box-shadow: none; }
+.seg button, .seg label > span { border-radius: 6px; min-height: 44px; }
+
+.curriculum-disclosure summary {
+  border-color: var(--control-border);
+  border-radius: var(--control-radius);
+  min-height: 44px;
+}
+.starting-quiz-choice, .curriculum-choice { border-radius: var(--control-radius); }
+.starting-quiz-choice { border-color: var(--control-border); }
+
+/* Feedback through colour, not bouncing or movement under the pointer. */
+.btn:active, .primary:active, .search-submit:active,
+.btn-ghost:active, .secondary-button:active, .account-button:enabled:active {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover, .primary:hover, .search-submit:hover {
+    transform: none;
+    box-shadow: none;
+    background: var(--patina-deep);
+  }
+  .btn-light:hover { background: #E2E2DD; }
+  .btn-ghost:hover, .secondary-button:hover,
+  .text-button:not(:disabled):hover, .explain-button:hover,
+  .chip:hover, .topic-chip:hover, .account-button:enabled:hover {
+    transform: none;
+    background: var(--control-hover);
+    border-color: var(--mute);
+    color: var(--ink);
+  }
+  .btn-ghost.is-dark:hover,
+  .explain-button[aria-expanded="true"]:hover,
+  .chip[aria-pressed="true"]:hover, .topic-chip[aria-pressed="true"]:hover,
+  .notebook-sections [aria-current="page"]:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--marble);
+  }
+  .account-button:enabled:hover:not(:active), .account-button:enabled:hover svg { transform: none; }
+  .back-link:hover, .search-refinements > summary:hover,
+  .result-group > details > summary:hover, .path-answer > summary:hover {
+    transform: none;
+    border-color: transparent;
+    color: var(--patina-deep);
+    background: var(--patina-glow);
+  }
+  select:hover, .curriculum-disclosure summary:hover { border-color: var(--mute); }
+}
+.btn:focus-visible, .primary:focus-visible, .search-submit:focus-visible,
+.btn-ghost:focus-visible, .secondary-button:focus-visible, .text-button:focus-visible,
+.account-button:focus-visible, .explain-button:focus-visible, .chip:focus-visible,
+.topic-chip:focus-visible, .back-link:focus-visible, .seg button:focus-visible {
+  outline: 2px solid var(--patina);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .primary, .search-submit, .btn-ghost, .secondary-button, .text-button,
+  .account-button, .explain-button, .chip, .topic-chip, .back-link,
+  .search-refinements > summary, .result-group > details > summary, .path-answer > summary,
+  select { transition: none; }
+}
