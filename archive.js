@@ -898,6 +898,8 @@ const archive = (() => {
       if (lessonLinks.links.length) {
         view.append(link('read-link', 'Study in a lesson', readingPlace.lessonHref(lessonLinks.links[0].href)));
       }
+      const relatedWork = discovery.workSection(book.id);
+      if (relatedWork) view.append(relatedWork);
       view.append(assistant, controls, fullText);
       const targets = [...original.querySelectorAll('p')];
       targets.forEach((target) => { target.dataset.studyKind = 'quote'; });

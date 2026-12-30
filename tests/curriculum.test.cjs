@@ -14,7 +14,7 @@ for (const file of ['plan', 'foundations', 'meaning', 'freedom', 'knowledge', 'c
 }
 const { curriculum, curriculumPlan, curriculumSources } = vm.runInContext('({ curriculum, curriculumPlan, curriculumSources })', context);
 context.document = { createElement: () => ({}) };
-for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-expansion', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-journeys', 'path-deep-checks', 'path-perspectives', 'reading-place', 'text-lessons', 'concept-network']) {
+for (const file of ['readings', 'tree-topics', 'tree-studies', 'tree-term-lessons', 'tree-history', 'tree-expansion', 'tree-downward', 'idea-tree-atlas', 'path-lessons', 'reading-paths', 'path-journeys', 'path-deep-checks', 'path-perspectives', 'reading-place', 'text-lessons', 'questions', 'concept-network', 'discovery']) {
   const code = fs.readFileSync(path.join(root, file + '.js'), 'utf8');
   vm.runInContext(code, context, { filename: file + '.js' });
 }
@@ -398,4 +398,60 @@ test('Tree relationships reflect lesson bridges and exploration stays separate f
   const saved = JSON.parse(context.localStorage.getItem('grove-explored-concepts-v1'));
   assert.ok(saved.includes('topic:composition') && saved.includes(href.slice(1)));
   assert.equal(curriculum.makeProgress(context.localStorage).evidence(curriculum.lessons.get('the-absurd')).length, 0);
+});
+
+
+test('question shelves and every core reading have authored, published destinations', () => {
+  const { explorationQuestions, discoveryQuestions, discoveryReadingLinks, conceptNetwork, discovery } = vm.runInContext(
+    '({ explorationQuestions, discoveryQuestions, discoveryReadingLinks, conceptNetwork, discovery })', context);
+  assert.equal(new Set(explorationQuestions.map(q => q.id)).size, explorationQuestions.length);
+  assert.equal(discovery.orderedQuestions([]).length, explorationQuestions.length);
+  for (const question of explorationQuestions) {
+    assert.equal(question.routes.length, 2, question.id);
+    assert.ok(question.setup && question.intro && discoveryQuestions[question.id].length >= 2);
+    for (const [label, reason, route] of question.routes) {
+      assert.ok(label && reason && conceptNetwork.describe(route), route);
+      assert.ok(discovery.sourceLabel(route));
+    }
+    for (const [route, reason] of discoveryQuestions[question.id]) {
+      assert.ok(conceptNetwork.describe(route) && reason, route);
+    }
+  }
+  for (const reading of readings) {
+    const rows = discoveryReadingLinks[reading.id];
+    assert.equal(rows.length, 3, reading.id);
+    assert.ok(rows.some(([route]) => route.startsWith('questions/ask/')));
+    assert.ok(rows.some(([route]) => /^(tree\/term|curriculum\/lesson)\//.test(route)));
+    for (const [route, reason] of rows) assert.ok(conceptNetwork.describe(route) && reason, route);
+    const id = Number(reading.source.match(/gutenberg\.org\/(?:ebooks|files|cache\/epub)\/(\d+)/)[1]);
+    assert.ok(discovery.workReadings(id).some(item => item.id === reading.id));
+  }
+});
+
+test('a reading-to-question-to-deep-idea trail preserves return navigation', () => {
+  const { conceptNetwork } = vm.runInContext('({ conceptNetwork })', context);
+  const question = conceptNetwork.follow('#questions/ask/control', '#read/within-your-control');
+  const deep = conceptNetwork.follow('#tree/term/compatibilism/reasons-responsiveness', question);
+  assert.deepEqual(Array.from(conceptNetwork.parseTrail(deep)), ['read/within-your-control', 'questions/ask/control']);
+  const back = conceptNetwork.follow('#read/within-your-control', deep);
+  assert.equal(back, '#read/within-your-control');
+  assert.equal(conceptNetwork.parseTrail(back).length, 0);
+});
+
+test('reading trail records distinct valid pages, prioritizes new questions and can be cleared', () => {
+  const { discovery } = vm.runInContext('({ discovery })', context);
+  context.localStorage = memoryStorage();
+  discovery.clear();
+  assert.equal(discovery.orderedQuestions()[0].id, 'personal-identity');
+  discovery.visit('#questions/ask/personal-identity');
+  discovery.visit('#read/within-your-control?from=control');
+  discovery.visit('#questions/ask/personal-identity?trail=[]');
+  discovery.visit('#library?q=private+search');
+  discovery.visit('#tree/term/not-a-topic/nope');
+  assert.deepEqual(Array.from(discovery.entries()), ['questions/ask/personal-identity', 'read/within-your-control']);
+  assert.equal(discovery.orderedQuestions()[0].id, 'free-choice');
+  assert.deepEqual(JSON.parse(context.localStorage.getItem('grove-discovery-history-v1')), Array.from(discovery.entries()));
+  discovery.clear();
+  assert.equal(discovery.entries().length, 0);
+  assert.equal(context.localStorage.getItem('grove-discovery-history-v1'), '[]');
 });

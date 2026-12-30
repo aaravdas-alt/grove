@@ -60,6 +60,46 @@ const explorationQuestions = [
       ['Examine causes with Hume', 'Consider whether a choice can be caused and still express what someone wants.', '#read/choices-and-causes'],
       ['Look at real alternatives with Beauvoir', 'Ask which options a person can actually take and who has the power to expand them.', '#path/existentialism/4']
     ]
+  },
+  {
+    id: 'personal-identity',
+    title: 'Are you the same person you were years ago?',
+    intro: 'Ask what makes someone persist through changes in body, memory, and character.',
+    setup: 'Imagine meeting a future version of yourself who has forgotten your present life and adopted different values. Would being the same living person be enough to make that person you?',
+    routes: [
+      ['Start with the Buddhist account of nonself', 'Consider why changing bodily and mental processes cannot serve as a permanent, independent self.', '#path/buddhism/2'],
+      ['Consider how existentialists understand the self', 'Ask how a person takes shape through choices. This concerns self-formation rather than numerical identity alone.', '#path/existentialism/1']
+    ]
+  },
+  {
+    id: 'right-action',
+    title: 'Can doing the right thing have bad consequences?',
+    intro: 'Compare judging a principle with judging what follows from an action.',
+    setup: 'A friend asks whether you will keep a small promise. You later learn that breaking it would help several other people. Should the promise settle your decision, or should you reconsider what would happen?',
+    routes: [
+      ['Test the principle with Immanuel Kant', 'Examine whether a principle permitting false promises could be a universal law.', '#read/kant-universal-rule'],
+      ['Weigh the consequences with John Stuart Mill', 'Ask how an action affects everyone involved and what kinds of welfare are at stake.', '#read/mill-greatest-happiness']
+    ]
+  },
+  {
+    id: 'liberty',
+    title: 'When should other people limit our choices?',
+    intro: 'Compare the reasons for protecting individual liberty and respecting obligations to others.',
+    setup: 'A community wants to ban a harmless but unpopular hobby. Supporters think it sets a bad example. Opponents say adults should make their own decisions. What would count as a good reason for the ban?',
+    routes: [
+      ['Read John Stuart Mill on the limits of liberty', 'Distinguish preventing harm to others from compelling someone for their own good.', '#read/limits-of-freedom'],
+      ['Consider reciprocity with Confucius', 'Ask what you owe others when you imagine being in their place.', '#read/confucius-reciprocity']
+    ]
+  },
+  {
+    id: 'things-and-names',
+    title: 'Are things as distinct as their names suggest?',
+    intro: 'Question how our descriptions relate to the things we experience.',
+    setup: 'A wooden chair is taken apart, then rebuilt from the same pieces as a shelf. At what point did the chair stop existing? Is this a change in a thing, in its arrangement, or simply in how we describe it?',
+    routes: [
+      ['Read the Daoist question about names', 'Consider why fixed descriptions may fail to capture a changing world.', '#path/daoism/1'],
+      ['Study the problem of composition', 'Ask whether parts ever form an additional object, a separate question from the limits of language.', '#tree/term/composition/mereological-nihilism']
+    ]
   }
 ];
 
@@ -82,16 +122,19 @@ function questionIndex(list) {
 
 function renderQuestion(question) {
   const prompt = pathElement('p', question.setup, 'question-scenario');
-  const heading = pathElement('h2', 'Two places to start');
+  const heading = pathElement('h2', 'Two ways to approach the question');
   const links = pathElement('ul', '', 'question-list question-reading-list');
   for (const [label, explanation, href] of question.routes) {
     const entry = pathElement('li');
     const destination = href + '?from=' + question.id;
-    const link = pathLink(label, destination, 'read-link');
+    const link = pathLink(label, conceptNetwork.follow(destination), 'read-link');
     entry.append(link, pathElement('p', explanation));
+    const citation = discovery.sourceLabel(href);
+    if (citation) entry.append(pathElement('span', citation, 'discovery-source'));
     links.append(entry);
   }
-  return [prompt, heading, links];
+  const deeper = discovery.questionSection(question.id);
+  return [prompt, heading, links, deeper].filter(Boolean);
 }
 
 function showQuestions(hash) {
@@ -110,6 +153,8 @@ function showQuestions(hash) {
   const heading = pathElement('h1', question.title);
   const header = pathElement('header', '', 'question-header');
   header.append(back, heading, pathElement('p', question.intro));
+  const trail = conceptNetwork.navigation();
+  if (trail) header.append(trail);
   detail.replaceChildren(header, ...renderQuestion(question));
   return heading;
 }
